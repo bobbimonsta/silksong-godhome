@@ -161,6 +161,7 @@
 ```
 
 - `enter[].skipWhen` 列出表明原生流程已推进的状态名（可用 `|` 分隔）。等待 `when` 时一旦观察到其中之一，就继续下一步。加蒙德的原生冲锋和神居补发的冲锋事件共用这个判断。
+- `actionDisable` 按 `name` 停用指定 `state` 内唯一匹配的动作，保留其余动作和跳转。找不到或匹配多个时不改。补丁加 `"pantheonOnly": true` 时只在万神殿生效。例如黑寡妇的 `Final Bind Burst` 在连战中跳过 `AddSilk` 的 100 丝奖励，雕像单挑照旧。
 - `actionFirst` 和 `actionLast` 在一个状态内移动指定的已启用动作，保留其余动作的相对顺序。`holdInput` 在列出的演出状态内向角色申请独立输入锁，状态退出或本场清理时释放。
 - `arena.health` 按 `bossObjects` 中的名字给当前场景实例指定开场 HP。场景加载时会同步设置原生回满值，百分比阶段线由游戏在 FSM 启动时计算。顶层 `hp` 记录原作数值。
 - `hpCheck` 修改指定状态内 `CompareHP` 的比较值 `threshold`，沿用原来的比较符和跳转事件。如果原比较值来自 FSM 变量，`name` 填该变量名，覆盖仅作用于这一次比较。写入 `heal` 时，同一状态下的 `HealthManager.AddHP` 会使用该回复量和 `threshold` 上限。
@@ -189,7 +190,7 @@
 ## 3. 数据怎么来
 
 - **离线脚本**（`tools/arena_draft.py`，读 `dump_fsm.py` 导出的场景文本）给每个 Boss 列：Boss 物体有没有 `HealthManager`、是不是特殊死亡；Boss FSM 里收到 `ZERO HP` 后进的状态、设击败标记的状态（`end` 的候选）；等玩家进入的触发区和它的范围（`wake`、`door` 的候选，对话、环境、特效类的触发区排到最后）。
-- `door` 的草稿取开战触发区的中心（新版导出读世界范围，旧格式的导出只认 `BoxCollider2D`）。表里现在的 50 个门都是实机核对过的；最早的草稿还参考过旧版自检的实测落点和旧表的入口、`dream` / `setup` 段，核对完以后这些输入和转换代码都删掉了（`known_spawns.json` 一起删）。`enter`、`patch`、`keep`、`challenge` 不出草稿，要实打跟踪 FSM 以后手写。
+- `door` 的草稿取开战触发区的中心（新版导出读世界范围，旧格式的导出只认 `BoxCollider2D`）。0.21.0 以前表里的门都实机核对过，以后新加的也要先核对；最早的草稿还参考过旧版自检的实测落点和旧表的入口、`dream` / `setup` 段，核对完以后这些输入和转换代码都删掉了（`known_spawns.json` 一起删）。`enter`、`patch`、`keep`、`challenge` 不出草稿，要实打跟踪 FSM 以后手写。
 - `end`：设击败标记的状态（游戏自己在这里认定 Boss 被打败）；没有击败标记的用 `ZERO HP` 进的状态。FSM 用模板（导出里没有状态）或者靠阶段控制收尾的 Boss，静态找不到，打开自检的 FSM 跟踪（`Debug.SelfTestTrace`）实打一遍，照倒下时走过的状态补。
 - Boss 前的小怪：`tools/wave_scan.py` 列出每个 Boss 场景里 `BattleScene` 的波次（Boss 在第几波、前面几波是什么敌人，给 `skipWaves` 出草稿），再列出波次以外、不是 Boss 的敌人（FSM 自己管的前置小怪要人看 FSM 判断）。
 - `dump_fsm.py` 给每个触发碰撞体写世界坐标的范围（`world x a..b y c..d`，按物体的位置、旋转、缩放换算），多边形、边碰撞体不超过 12 个点的再列出各顶点：多边形可能是凹的，只看范围会把门放进缺口里（机枢拍掌者的 Battle Scene 底部中间开了倒 V 口）。范围是加载时的；等待状态里会挪动 Boss 的（边陲守望者 `Refight Ready` 先 `Translate` 15 格，挂在它身上的 Close Range 跟着走）要按 FSM 加上。
