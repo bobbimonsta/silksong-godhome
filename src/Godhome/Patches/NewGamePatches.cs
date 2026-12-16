@@ -74,6 +74,33 @@ internal static class ModeText
     }
 }
 
+/// <summary>
+/// [es] El nombre del modo traducido puede ser más largo que el original y montarse sobre la flecha del menú:
+/// el texto se encoge solo si no cabe (como mucho a dos tercios del tamaño).
+/// </summary>
+[HarmonyPatch(typeof(AutoLocalizeTextUI), nameof(AutoLocalizeTextUI.RefreshTextFromLocalization))]
+internal static class ModeTextFitPatch
+{
+    private static readonly AccessTools.FieldRef<AutoLocalizeTextUI, UnityEngine.UI.Text> TextField =
+        AccessTools.FieldRefAccess<AutoLocalizeTextUI, UnityEngine.UI.Text>("textField");
+
+    private static void Postfix(AutoLocalizeTextUI __instance)
+    {
+        if (__instance.TextKey != "MODE_GODSGLORY")
+        {
+            return;
+        }
+        UnityEngine.UI.Text? text = TextField(__instance);
+        if (text == null || text.resizeTextForBestFit)
+        {
+            return;
+        }
+        text.resizeTextMaxSize = text.fontSize;
+        text.resizeTextMinSize = Math.Max(10, text.fontSize * 2 / 3);
+        text.resizeTextForBestFit = true;
+    }
+}
+
 [HarmonyPatch(typeof(Language), nameof(Language.Get), new[] { typeof(string), typeof(string) })]
 internal static class ModeTextGetPatch
 {

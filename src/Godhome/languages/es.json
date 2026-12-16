@@ -1,7 +1,7 @@
 {
-    "LOOM_NAME":  "El Telar del Recuerdo",
-    "MODE_NAME":  "Telar del Recuerdo",
-    "MODE_DESC":  "Una partida santuario: empiezas con todas las habilidades, herramientas y blasones, y puedes revivir en el Telar a cualquier enemigo cuando quieras.",
+    "LOOM_NAME":  "El Telar de Memorias",
+    "MODE_NAME":  "Telar de Memorias",
+    "MODE_DESC":  "Donde los recuerdos vuelven a tejerse.",
     "BANNER_LOBBY":  "{0}  ·  La puerta de seda de la derecha lleva a la Sala de las Estatuas",
     "BANNER_FIGHT":  "Reviviendo: {0}",
     "BANNER_WIN":  "Retejido: {0}   Tiempo: {1}",

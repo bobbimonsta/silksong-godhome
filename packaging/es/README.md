@@ -1,4 +1,4 @@
-# El Telar del Recuerdo (en español) · 织忆圣所
+# El Telar de Memorias (en español) · 织忆圣所
 
 Un Hogar de Dioses para *Hollow Knight: Silksong*, **traducido al español**. Revive 56 combates contra jefes desde sus estatuas, supera cinco panteones y sube el reto con niveles de dificultad y vínculos.
 
@@ -7,7 +7,7 @@ Es un fork de [passionsugar/silksong-godhome](https://github.com/passionsugar/si
 ## Cómo jugar
 
 1. Pon el juego en **español** desde sus opciones.
-2. En el menú principal, elige una **ranura de guardado vacía** y, en la selección de modo, **«Telar del Recuerdo»**. Empiezas con todas las habilidades, herramientas y blasones.
+2. En el menú principal, elige una **ranura de guardado vacía** y, en la selección de modo, **«Telar de Memorias»**. Empiezas con todas las habilidades, herramientas y blasones.
 3. Acércate a una estatua, pulsa Arriba, elige la dificultad y lucha. Para encadenar jefes, ve a la puerta de un panteón.
 
 Tus partidas normales no se tocan.

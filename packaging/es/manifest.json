@@ -1,7 +1,7 @@
 {
   "namespace": "bobbimonsta",
   "name": "Godhome",
-  "description": "El Telar del Recuerdo traducido al español: revive 56 jefes, cinco panteones y vínculos. Fork de passionsugar-Godhome.",
+  "description": "El Telar de Memorias traducido al español: revive 56 jefes, cinco panteones y vínculos. Fork de passionsugar-Godhome.",
   "version_number": "{VERSION}",
   "dependencies": [
     "silksong_modding-BepInExPack_Silksong-1.0.3",

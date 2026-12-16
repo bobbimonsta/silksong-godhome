@@ -1,4 +1,4 @@
-# El Telar del Recuerdo · 织忆圣所
+# El Telar de Memorias · 织忆圣所
 
 [简体中文](README.md) | [English](README.en.md) | **Español**
 
@@ -30,7 +30,7 @@ Criterios de traducción:
 
 - Se usan los nombres oficiales de la versión en español de *Silksong*: Madremusgo, Bestia Campana, Hermana Vastiguera, Alfilera, Telalejana, Valle Óseo, Ciudadela, blasones (no "emblemas"), Carrete de Seda, etc.
 - Los términos que vienen de *Hollow Knight* siguen la traducción oficial de aquel juego: Hogar de Dioses, panteones y **vínculos** (los *bindings*).
-- Los nombres que se inventó el autor del mod, como los cinco panteones, los niveles de dificultad o el propio Telar del Recuerdo, se han traducido intentando mantener la idea del original.
+- Los nombres que se inventó el autor del mod, como los cinco panteones, los niveles de dificultad o el propio Telar de Memorias, se han traducido intentando mantener la idea del original.
 
 Si el juego está en otro idioma, el mod se comporta igual que el original.
 
@@ -39,7 +39,7 @@ Si el juego está en otro idioma, el mod se comporta igual que el original.
 1. Descarga `bobbimonsta-Godhome-x.y.z.zip` de la [última versión](../../releases/latest).
 2. Impórtalo en tu gestor de mods (Cogfly, r2modman o Gale) con su opción de instalación manual o local. Si tenías el mod original, desinstálalo antes. ¿Sin gestor de mods? Mira [Instalación](#instalación).
 3. Pon el juego en **español** desde sus opciones.
-4. En el menú principal, elige una **ranura de guardado vacía** y, en la selección de modo, «Telar del Recuerdo». Empiezas con todas las habilidades, herramientas y blasones.
+4. En el menú principal, elige una **ranura de guardado vacía** y, en la selección de modo, «Telar de Memorias». Empiezas con todas las habilidades, herramientas y blasones.
 5. Acércate a una estatua y pulsa Arriba, elige la dificultad y lucha. Al terminar vuelves a la estatua. Para encadenar jefes, ve a la puerta de un panteón.
 
 Tus partidas normales no se tocan: el mod solo cambia cosas dentro de esta partida.
