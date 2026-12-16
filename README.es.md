@@ -63,7 +63,7 @@ Las capturas son de la versión en chino del juego. Todas menos la última muest
   - **Tejido Simple:** la dificultad original.
   - **Tejido Doble:** recibes el doble de daño.
   - **Hilo Cortado:** un solo golpe y mueres.
-- **Cinco panteones:** el de la Aguja, el del Intérprete, el de la Cantora y el del Vigilante tienen 12 combates cada uno, con un punto de descanso tras el sexto. Al superar los cuatro se abre el quinto, el Panteón de Telalejana: 48 combates con un descanso cada seis. Al final, una pantalla de resultados registra tu tiempo, los vínculos que usaste y si lo hiciste sin recibir daño.
+- **Cinco panteones:** el de la Aguja, el del Intérprete, el de la Cantora y el del Vigilante tienen 12 combates cada uno, con un punto de descanso tras el sexto. Al superar los cuatro se abre el quinto, el Panteón de Telalejana: 48 combates con un descanso cada seis. Al final, una pantalla de resultados muestra el blasón de tu último combate, los vínculos que usaste y tu tiempo, con una marca si lo hiciste sin recibir daño.
 - **Cuatro vínculos**, como en el Hogar de Dioses de Hollow Knight:
   - **Aguja:** se limita el nivel de mejora de la Aguja.
   - **Máscaras:** se limitan tus máscaras.
@@ -149,10 +149,12 @@ La versión también publica el SHA-256 del zip y del `Godhome.dll` (`SHA256SUMS
 Las librerías del juego no se pueden subir a GitHub, así que la compilación oficial se ejecuta en un **runner propio** (*self-hosted runner*): un PC con Silksong y el SDK de .NET 10, que GitHub usa para ejecutar el flujo de trabajo. Las librerías no salen de ese PC.
 
 1. En GitHub: **Settings → Actions → Runners → New self-hosted runner**, Windows x64. Sigue sus comandos en una carpeta fuera del repo (por ejemplo `D:\actions-runner`). Cuando `config.cmd` pida etiquetas adicionales, escribe `silksong`.
-2. Para publicar, arranca el runner con `run.cmd` y crea la etiqueta: `git tag v0.21.2-es` y `git push origin v0.21.2-es`. El número tiene que coincidir con `<Version>` de `src/Godhome/Directory.Build.props`.
-3. GitHub compila, empaqueta, firma la atestación y crea la versión. Cuando termine, puedes cerrar el runner.
+2. Arranca el runner con `run.cmd` (o instálalo como servicio para que esté siempre en marcha). Mientras esté apagado, las compilaciones esperan en cola («Queued») hasta 24 horas.
+3. La versión se publica sola cuando `main` cambia y el mod ha cambiado (`src/`, `data/` o `packaging/`) desde la última versión, también justo después de sincronizar con el original, siempre que `es.json` esté completo. Las etiquetas son `v0.22.0-es` y, si se vuelve a publicar la misma versión, `v0.22.0-es.2`, `v0.22.0-es.3`… La versión sale de `<Version>` en `src/Godhome/Directory.Build.props`.
+4. También se puede publicar a mano: **Actions → Versión oficial → Run workflow**, o con una etiqueta tuya (`git tag v0.22.0-es` y `git push origin v0.22.0-es`).
+5. GitHub compila en tu PC, empaqueta, firma la atestación y crea la versión.
 
-El flujo solo se lanza con etiquetas `v*`, nunca con *pull requests*, para que nadie pueda ejecutar código ajeno en ese PC.
+La compilación nunca se lanza con *pull requests*: solo con código que ya está en `main` o en una etiqueta tuya, para que nadie pueda ejecutar código ajeno en ese PC.
 
 ## Licencia
 

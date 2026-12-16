@@ -210,6 +210,12 @@ internal static class Bindings
     {
         try
         {
+            // 面具束缚生效时先压到有效上限，避免装备事件把珍珠护盾显示到已隐藏的面具上。
+            PlayerData pd = PlayerData.instance;
+            if (pd != null && HasFor(pd, Binding.Mask))
+            {
+                pd.health = Math.Min(pd.health, pd.CurrentMaxHealth);
+            }
             ToolItemManager.SendEquippedChangedEvent(force: true);
         }
         catch (Exception e)
@@ -311,6 +317,25 @@ internal static class BindMaskValuePatch
             return false;
         }
         return true;
+    }
+}
+
+/// <summary>
+/// 面具束缚下回满血，血量停在束缚的上限（0.23.0）。原版 PlayerData.AddHealth 回到上限时写的是没束缚的 maxHealth
+/// （前作留下的写法，受伤时 TakeHealth 再压回来），10 格血的档在 5 格束缚下就成了 10/5。血条看不出来，
+/// 但深海珍珠的护盾按这个数找最后一格，会挂到藏起来的第 10 格上。开战、长椅（PlayerData.MaxHealth）和温泉回血
+/// 本来就停在束缚的上限，这里和它们一致。排在 CarryLateHealPatch 前面，那边按压过的数记回血。
+/// </summary>
+[HarmonyPatch(typeof(PlayerData), nameof(PlayerData.AddHealth), new[] { typeof(int) })]
+internal static class BindMaskHealPatch
+{
+    [HarmonyPriority(Priority.First)]
+    private static void Postfix(PlayerData __instance)
+    {
+        if (Bindings.HasFor(__instance, Binding.Mask))
+        {
+            __instance.health = Math.Min(__instance.health, __instance.CurrentMaxHealth);
+        }
     }
 }
 

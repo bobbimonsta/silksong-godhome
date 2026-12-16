@@ -32,7 +32,7 @@ jobs:
       merged: ${{ steps.sync.outputs.merged }}
       sha: ${{ steps.sync.outputs.sha }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           ref: main
           fetch-depth: 0
