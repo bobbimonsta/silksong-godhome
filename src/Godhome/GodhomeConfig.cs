@@ -28,7 +28,7 @@ internal enum ThirdBindingMode
     Crest,
 }
 
-/// <summary>[Godhome] BepInEx 配置（BepInEx\config\local.silksong.godhome.cfg）。说明一律中英双语。</summary>
+/// <summary>[Godhome] BepInEx 配置（BepInEx\config\local.silksong.godhome.cfg）。说明一律中英双语（本分支在面向玩家的四项后加了西班牙语）。</summary>
 internal static class GodhomeConfig
 {
     /// <summary>BepInEx ConfigurationManager 通过反射识别此标签对象，隐藏内部调试/自动化配置，避免在游戏内配置菜单暴露给普通玩家。</summary>
@@ -89,13 +89,17 @@ internal static class GodhomeConfig
             "神居战斗音乐（像前作神居的“神与荣耀”）。Godhome = 针姬、沙克拉、加蒙德与扎扎、失心加蒙德放神居战斗曲；" +
             "AllBosses = 除了有专属战斗曲的 Boss，神居里的 Boss 战都放神居战斗曲；Original = 都放原版。游戏“声音”设置里的“神居战斗音乐”就是这一项。\n" +
             "Godhome battle music (like Hollow Knight's Gods & Glory). Godhome = Pinstress, Shakra, Garmond & Zaza and Lost Garmond fight to it; " +
-            "AllBosses = every boss fight in Godhome except bosses with their own battle theme; Original = original music everywhere. Same as \"Godhome Battle Music\" in the game's Audio settings.");
+            "AllBosses = every boss fight in Godhome except bosses with their own battle theme; Original = original music everywhere. Same as \"Godhome Battle Music\" in the game's Audio settings.\n" +
+            "Música de combate del Hogar de Dioses (como «Dioses y Gloria» en Hollow Knight). Godhome = suena en los combates contra Alfilera, Shakra, Garmond y Zaza y Garmond Perdido; " +
+            "AllBosses = suena en todos los combates contra jefes del Hogar de Dioses, salvo los jefes con tema de combate propio; Original = música original en todos. Equivale a «Música de combate del Hogar de Dioses» en el apartado Audio de las opciones del juego.");
         MigrateBossMusic(cfg, bossMusicInFile);
         ThirdBinding = cfg.Bind("Gameplay", "ThirdBinding", ThirdBindingMode.Tools,
             "万神殿、雕像挑战的第三种束缚。Tools = 工具束缚：工具都不算装备，丝技照常；Crest = 纹章束缚：黄、蓝槽封住，萨满留两个丝技槽、" +
             "建筑师留两个红工具槽、其他纹章各留一个丝技槽和一个红工具槽。下一次挑战开始时生效。游戏“游戏”设置里的“第三种束缚”就是这一项。\n" +
             "The third binding of pantheons and statue fights. Tools = every tool falls silent, silk skills still work; Crest = blue and yellow slots are sealed; " +
-            "Shaman keeps two silk skill slots, Architect two red tool slots, other crests one of each. Takes effect from the next challenge. Same as \"Third Binding\" in the game's Game settings.");
+            "Shaman keeps two silk skill slots, Architect two red tool slots, other crests one of each. Takes effect from the next challenge. Same as \"Third Binding\" in the game's Game settings.\n" +
+            "Tercer vínculo de los panteones y los desafíos de estatua. Tools = no se pueden usar herramientas, pero las habilidades de seda funcionan con normalidad; Crest = se sellan las ranuras azules y amarillas; " +
+            "el blasón de la Chamana conserva dos ranuras de habilidad de seda; el de la Arquitecta, dos de herramienta roja; y los demás, una de cada. Se aplica a partir del siguiente desafío. Equivale a «Tercer vínculo» en el apartado Juego de las opciones del juego.");
         // BepInEx 也认数字：配置文件里手填了没有的选项，换回默认（设置行、音乐、束缚读到的就都是有的选项；Codex 审查 0.14.0）。
         if (!Enum.IsDefined(typeof(BossMusicMode), BossMusic.Value))
         {
@@ -112,10 +116,13 @@ internal static class GodhomeConfig
             "本机装了前作（空洞骑士）和 UnitySceneRepacker 插件时，大厅用前作的神居（前厅、手办屋、前厅屋顶），Boss 和万神殿都是本作的。" +
             "没装、找不到或打包失败时自动退回织忆圣所。改了要重启游戏。\n" +
             "When Hollow Knight and the UnitySceneRepacker plugin are installed, the lobby is Hollow Knight's Godhome (Atrium, Hall of Gods, Atrium roof) " +
-            "with Silksong's bosses and pantheons. Falls back to the Loom sanctum when they are missing or repacking fails. Restart the game after changing.");
+            "with Silksong's bosses and pantheons. Falls back to the Loom sanctum when they are missing or repacking fails. Restart the game after changing.\n" +
+            "Si Hollow Knight y el complemento UnitySceneRepacker están instalados, el vestíbulo será el Hogar de Dioses de Hollow Knight (Atrio, Salón de los Dioses y tejado del Atrio), " +
+            "con los jefes y panteones de Silksong. Si faltan o falla el reempaquetado, se usa el santuario del Telar. Reinicia el juego tras cambiar esta opción.");
         Hk1GameDir = cfg.Bind("Experimental", "Hk1GameDir", "",
             "前作（空洞骑士）的安装目录（里面有 hollow_knight_Data / Hollow Knight_Data 或 macOS 的 hollow_knight.app / Hollow Knight.app）。留空 = 自动找（和丝之歌同一个 steamapps/common，或本机 Steam 库）。\n" +
-            "Hollow Knight install folder (containing hollow_knight_Data / Hollow Knight_Data, or hollow_knight.app / Hollow Knight.app on macOS). Empty = look for it next to Silksong or in local Steam libraries.");
+            "Hollow Knight install folder (containing hollow_knight_Data / Hollow Knight_Data, or hollow_knight.app / Hollow Knight.app on macOS). Empty = look for it next to Silksong or in local Steam libraries.\n" +
+            "Carpeta de instalación de Hollow Knight (la que contiene hollow_knight_Data / Hollow Knight_Data, o hollow_knight.app / Hollow Knight.app en macOS). Vacío = se busca automáticamente junto a Silksong o en las bibliotecas de Steam del equipo.");
 
         // 以下为内部调试与自动化自检项：在 ConfigurationManager 中默认隐藏，仅需手动改配置文件时使用。
         DebugAudioMenuCheck = BindHidden(cfg, "Debug", "AudioMenuCheck", false,
