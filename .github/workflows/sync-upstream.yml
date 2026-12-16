@@ -4,6 +4,7 @@
 # sin ramas intermedias. Si hay textos nuevos o cambiados que traducir, la ejecución sale en rojo con la lista en el resumen
 # (GitHub te avisa por correo) y, si el repo tiene los issues activados, abre también un issue.
 # Si el merge tiene conflictos, no toca main y avisa igual, para resolverlo a mano.
+# Si main queda al día y sin textos pendientes, publica la versión en español (release.yml) si el mod ha cambiado.
 # También se puede lanzar a mano desde la pestaña Actions ("Run workflow").
 name: Sincronizar con el original
 
@@ -15,6 +16,9 @@ on:
 permissions:
   contents: write
   issues: write
+  # Los necesita release.yml (atestación de procedencia) cuando se llama desde aquí.
+  id-token: write
+  attestations: write
 
 concurrency:
   group: sync-upstream
@@ -24,6 +28,9 @@ jobs:
   sync:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    outputs:
+      merged: ${{ steps.sync.outputs.merged }}
+      sha: ${{ steps.sync.outputs.sha }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -31,6 +38,7 @@ jobs:
           fetch-depth: 0
 
       - name: Comprobar el original y mezclar
+        id: sync
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -57,9 +65,18 @@ jobs:
           fi
 
           git push origin HEAD:main
+          { echo "merged=true"; echo "sha=$(git rev-parse HEAD)"; } >> "$GITHUB_OUTPUT"
 
           if [ "$pending" -ne 0 ]; then
             gh issue create --title "Textos por traducir tras sincronizar con el original (${up:0:7})" --body-file informe.md || true
             echo "::error::main ya está al día, pero hay textos que traducir o revisar. Lista en el resumen."
             exit 1
           fi
+
+  # Solo si la sincronización ha ido bien (sin conflictos ni textos por traducir): release.yml decide si el mod ha cambiado.
+  release:
+    needs: sync
+    if: needs.sync.outputs.merged == 'true'
+    uses: ./.github/workflows/release.yml
+    with:
+      ref: ${{ needs.sync.outputs.sha }}

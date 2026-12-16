@@ -1,34 +1,107 @@
-# [es] Versión oficial: compila el mod desde el código de la etiqueta y publica la Release con atestación de procedencia.
+# [es] Versión oficial: compila el mod desde el código y publica la Release con atestación de procedencia.
 #
 # Se ejecuta en un runner propio (self-hosted) con el juego instalado, porque las librerías de Silksong
-# no se pueden subir a GitHub y hacen falta para compilar. Solo la lanzan las etiquetas v*-es que crea el dueño del repo;
-# nunca los pull requests, para que nadie pueda ejecutar código ajeno en ese PC.
+# no se pueden subir a GitHub y hacen falta para compilar. Nunca la lanzan los pull requests,
+# para que nadie pueda ejecutar código ajeno en ese PC: solo código que ya está en main o en una etiqueta del dueño.
 #
-# Para publicar: crea y sube una etiqueta, p. ej.  git tag v0.21.2-es  &&  git push origin v0.21.2-es
-# La versión (0.21.2) tiene que coincidir con <Version> de src/Godhome/Directory.Build.props.
+# Cuándo se publica:
+#   - Automático: cuando main cambia (un merge tuyo o la sincronización con el original) y el mod ha cambiado
+#     (src/, data/ o packaging/) desde la última versión publicada, siempre que es.json esté completo.
+#     La primera de cada versión es v0.22.0-es; las siguientes con la misma versión, v0.22.0-es.2, v0.22.0-es.3...
+#   - A mano: pestaña Actions > "Versión oficial" > Run workflow (publica aunque no haya cambios).
+#   - Con una etiqueta tuya:  git tag v0.22.0-es  &&  git push origin v0.22.0-es
+# La versión (0.22.0) sale de <Version> en src/Godhome/Directory.Build.props.
 name: Versión oficial
 
 on:
   push:
     # Solo etiquetas del fork (v0.22.0-es): las del mod original (v0.22.0) no lanzan nada.
     tags: ['v*-es']
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'data/**'
+      - 'packaging/**'
+  workflow_dispatch:
+  # La llama sync-upstream.yml justo después de mezclar el original (sus push no lanzan otros workflows).
+  workflow_call:
+    inputs:
+      ref:
+        description: 'Commit de main que publicar'
+        type: string
+        required: true
 
 permissions:
   contents: write
   id-token: write
   attestations: write
 
-concurrency:
-  group: release
-  cancel-in-progress: false
-
 jobs:
+  # Decide (en un runner de GitHub) si hay que publicar y con qué etiqueta. No compila nada.
+  decide:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      publish: ${{ steps.d.outputs.publish }}
+      tag: ${{ steps.d.outputs.tag }}
+      sha: ${{ steps.d.outputs.sha }}
+      rev: ${{ steps.d.outputs.rev }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+          fetch-depth: 0
+
+      - name: Decidir versión y etiqueta
+        id: d
+        env:
+          # Llamada desde sync-upstream.yml: github.event_name sería el del otro workflow (schedule o workflow_dispatch).
+          EVENT: ${{ inputs.ref && 'call' || github.event_name }}
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          git fetch --quiet --tags --force origin
+          sha=$(git rev-parse HEAD)
+          ver=$(sed -n 's:.*<Version>\([0-9.]*\)</Version>.*:\1:p' src/Godhome/Directory.Build.props | head -1)
+          [ -n "$ver" ] || { echo "::error::No encuentro <Version> en Directory.Build.props"; exit 1; }
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+
+          if [ "$EVENT" = push ] && [ "$REF_TYPE" = tag ]; then
+            echo "Etiqueta $REF_NAME puesta a mano."
+            { echo "publish=true"; echo "tag=$REF_NAME"; echo "rev=1"; } >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          if ! python3 -I tools/check_es.py; then
+            echo "::error::es.json no está completo: no se publica hasta traducir lo que falta."
+            exit 1
+          fi
+
+          # Última versión publicada (cualquier versión) y siguiente etiqueta libre para esta.
+          last=$(git tag -l 'v*-es' 'v*-es.*' --sort=-creatordate | head -1)
+          if [ "$EVENT" != workflow_dispatch ] && [ -n "$last" ] && git diff --quiet "$last" "$sha" -- src data packaging; then
+            echo "El mod no ha cambiado desde $last: no hace falta publicar."
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          tag="v$ver-es"; n=1
+          while git rev-parse -q --verify "refs/tags/$tag" >/dev/null; do n=$((n+1)); tag="v$ver-es.$n"; done
+          echo "Se publica $tag (commit ${sha:0:7}, anterior: ${last:-ninguna})."
+          { echo "publish=true"; echo "tag=$tag"; echo "rev=$n"; } >> "$GITHUB_OUTPUT"
+
   release:
+    needs: decide
+    if: needs.decide.outputs.publish == 'true'
+    concurrency:
+      group: release
+      cancel-in-progress: false
     runs-on: [self-hosted, windows, silksong]
     timeout-minutes: 30
     steps:
-      - name: Descargar el código de la etiqueta
+      - name: Descargar el código
         uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.decide.outputs.sha }}
 
       # Se llama igual que a mano (-ExecutionPolicy Bypass): la política de ejecución de Windows
       # podría impedir que un paso de PowerShell ejecute el script.
@@ -36,7 +109,7 @@ jobs:
         id: pkg
         shell: cmd
         env:
-          TAG: ${{ github.ref_name }}
+          TAG: ${{ needs.decide.outputs.tag }}
         run: powershell -NoProfile -ExecutionPolicy Bypass -File scripts\empaquetar.ps1 -Tag "%TAG%" -OutDir "%GITHUB_WORKSPACE%\dist-es"
 
       - name: Atestación de procedencia
@@ -49,7 +122,10 @@ jobs:
       - name: Publicar la versión
         uses: softprops/action-gh-release@v2
         with:
-          name: ${{ steps.pkg.outputs.version }} en español
+          tag_name: ${{ needs.decide.outputs.tag }}
+          target_commitish: ${{ needs.decide.outputs.sha }}
+          name: ${{ steps.pkg.outputs.version }} en español${{ needs.decide.outputs.rev != '1' && format(' (rev. {0})', needs.decide.outputs.rev) || '' }}
+          make_latest: true
           files: |
             ${{ steps.pkg.outputs.zip }}
             ${{ steps.pkg.outputs.sums }}
