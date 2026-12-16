@@ -10,7 +10,8 @@ name: Sincronizar con el original
 
 on:
   schedule:
-    - cron: '*/15 * * * *'
+    # Minutos 7, 22, 37 y 52: en las horas en punto GitHub va saturado y a veces se salta las ejecuciones programadas.
+    - cron: '7,22,37,52 * * * *'
   workflow_dispatch:
 
 permissions:
