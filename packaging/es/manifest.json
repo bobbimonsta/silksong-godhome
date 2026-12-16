@@ -6,7 +6,8 @@
   "dependencies": [
     "silksong_modding-BepInExPack_Silksong-1.0.3",
     "silksong_modding-DataManager-1.2.2",
-    "silksong_modding-I18N-1.1.1"
+    "silksong_modding-I18N-1.1.1",
+    "jakobhellermann-UnitySceneRepacker-0.3.0"
   ],
   "website_url": "https://github.com/bobbimonsta/silksong-godhome",
   "FullName": "bobbimonsta-Godhome"

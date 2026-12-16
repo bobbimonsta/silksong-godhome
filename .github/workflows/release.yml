@@ -1,7 +1,7 @@
 # [es] Versión oficial: compila el mod desde el código de la etiqueta y publica la Release con atestación de procedencia.
 #
 # Se ejecuta en un runner propio (self-hosted) con el juego instalado, porque las librerías de Silksong
-# no se pueden subir a GitHub y hacen falta para compilar. Solo la lanzan las etiquetas v* que crea el dueño del repo;
+# no se pueden subir a GitHub y hacen falta para compilar. Solo la lanzan las etiquetas v*-es que crea el dueño del repo;
 # nunca los pull requests, para que nadie pueda ejecutar código ajeno en ese PC.
 #
 # Para publicar: crea y sube una etiqueta, p. ej.  git tag v0.21.2-es  &&  git push origin v0.21.2-es
@@ -10,7 +10,8 @@ name: Versión oficial
 
 on:
   push:
-    tags: ['v*']
+    # Solo etiquetas del fork (v0.22.0-es): las del mod original (v0.22.0) no lanzan nada.
+    tags: ['v*-es']
 
 permissions:
   contents: write
@@ -29,15 +30,14 @@ jobs:
       - name: Descargar el código de la etiqueta
         uses: actions/checkout@v4
 
+      # Se llama igual que a mano (-ExecutionPolicy Bypass): la política de ejecución de Windows
+      # podría impedir que un paso de PowerShell ejecute el script.
       - name: Compilar y empaquetar
         id: pkg
-        shell: powershell
+        shell: cmd
         env:
           TAG: ${{ github.ref_name }}
-        run: |
-          $ver = $env:TAG -replace '^v', '' -replace '-.*$', ''
-          & .\scripts\empaquetar.ps1 -Version $ver -OutDir (Join-Path $env:GITHUB_WORKSPACE 'dist-es')
-          if ($LASTEXITCODE -ne 0) { exit 1 }
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File scripts\empaquetar.ps1 -Tag "%TAG%" -OutDir "%GITHUB_WORKSPACE%\dist-es"
 
       - name: Atestación de procedencia
         uses: actions/attest-build-provenance@v2

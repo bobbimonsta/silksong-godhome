@@ -79,23 +79,23 @@ Las capturas son de la versión en chino del juego. Todas menos la última muest
 
 Las versiones de este fork se publican en formato Thunderstore, el que entienden los gestores de mods.
 
-- **Cogfly, r2modman, Gale y otros gestores:** descarga el zip de [Versiones](../../releases) e impórtalo con la instalación manual o local de tu gestor. Necesita BepInEx, DataManager e I18N; si tu gestor no los instala solo, búscalos en él. Si tenías el mod original (`passionsugar-Godhome`), desinstálalo antes: los dos a la vez no funcionan.
+- **Cogfly, r2modman, Gale y otros gestores:** descarga el zip de [Versiones](../../releases) e impórtalo con la instalación manual o local de tu gestor. Necesita BepInEx, DataManager, I18N y UnitySceneRepacker; si tu gestor no los instala solo, búscalos en él. Si tenías el mod original (`passionsugar-Godhome`), desinstálalo antes: los dos a la vez no funcionan.
 - **Sin gestor de mods:** instala primero el mod original con su instalador de un clic ([versiones del original](https://github.com/passionsugar/silksong-godhome/releases)); eso deja BepInEx y las dependencias listas. Después abre el zip de este fork y copia el contenido de su carpeta `plugins` encima de `BepInEx\plugins\Godhome`, en la carpeta del juego, sustituyendo los archivos.
 
 Lo que sigue es el instalador del mod original, por si lo usas para la base:
 
-El instalador busca el juego en tus bibliotecas de Steam, instala BepInEx y los plugins necesarios desde Thunderstore si faltan (y UnitySceneRepacker si *Hollow Knight* está instalado) y copia el mod en `BepInEx/plugins/Godhome`. Nunca toca tus partidas ni los archivos del juego. **Para actualizar**, extrae el archivo nuevo en una carpeta nueva y vacía y vuelve a ejecutar el instalador.
+El instalador busca el juego en tus bibliotecas de Steam, instala BepInEx y los plugins necesarios desde Thunderstore si faltan (UnitySceneRepacker incluido, aunque no tengas *Hollow Knight*) y copia el mod en `BepInEx/plugins/Godhome`. Nunca toca tus partidas ni los archivos del juego. **Para actualizar**, extrae el archivo nuevo en una carpeta nueva y vacía y vuelve a ejecutar el instalador.
 
 Necesitas (el instalador se encarga):
 
 - *Hollow Knight: Silksong* 1.1.33339 (la actualización de Sea of Sorrow) o posterior (probado en la 1.1.33404). Para la versión antigua 1.0.30000, usa la 0.14.0 del mod original.
 - BepInEx 5 (`silksong_modding-BepInExPack_Silksong` 1.0.3)
-- Plugins necesarios (en Thunderstore): `silksong_modding-DataManager` 1.2.2 y `silksong_modding-I18N` 1.1.1
-- Para el Hogar de Dioses de Hollow Knight (opcional): `jakobhellermann-UnitySceneRepacker` 0.3.0 y el propio *Hollow Knight*. Las instalaciones de Steam se detectan solas; si no, pon la carpeta de *Hollow Knight* en `Experimental.Hk1GameDir`, dentro de `BepInEx\config\local.silksong.godhome.cfg`.
+- Plugins necesarios (en Thunderstore): `silksong_modding-DataManager` 1.2.2, `silksong_modding-I18N` 1.1.1 y `jakobhellermann-UnitySceneRepacker` 0.3.0
+- Para usar el Hogar de Dioses original, instala *Hollow Knight* en el mismo PC. Las instalaciones de Steam se detectan solas; si no, pon la carpeta de *Hollow Knight* en `Experimental.Hk1GameDir`, dentro de `BepInEx\config\local.silksong.godhome.cfg`.
 
 ## Preguntas frecuentes
 
-- **Tengo *Hollow Knight*, pero me sale el santuario del Telar.** El Hogar de Dioses de Hollow Knight necesita UnitySceneRepacker 0.3.0; el instalador lo añade si encuentra *Hollow Knight*. Si *Hollow Knight* no está en la ubicación por defecto de Steam, configura `Experimental.Hk1GameDir`.
+- **Tengo *Hollow Knight*, pero me sale el santuario del Telar.** Comprueba que UnitySceneRepacker 0.3.0 está instalado. Si *Hollow Knight* no está en la ubicación por defecto de Steam, configura `Experimental.Hk1GameDir`.
 - **No quiero el Hogar de Dioses de Hollow Knight.** Pon `Experimental.Hk1Godhome` en `false` en la configuración para usar el santuario del Telar hecho con recursos de Silksong.
 - **¿Afecta a mis partidas normales?** No. El modo solo funciona en su propia partida; en las demás el mod no cambia nada.
 - **Veo nombres en inglés aunque el juego está en español.** Comprueba que el idioma del juego es español y que existe `languages/es.json` junto a `Godhome.dll`. Si acabas de cambiar el idioma y algo sigue en inglés, reinicia el juego.

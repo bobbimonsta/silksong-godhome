@@ -2,17 +2,20 @@
 # (el que importan Cogfly, r2modman y Gale). No hace preguntas: lo usa la compilación oficial de GitHub Actions
 # (.github\workflows\release.yml) y también se puede ejecutar a mano.
 #
-# Uso: powershell -File scripts\empaquetar.ps1 [-Game <carpeta del juego>] [-Cecil <Mono.Cecil.dll>] [-Version x.y.z] [-OutDir dist-es]
-#   -Version: si se indica (la compilación oficial la saca de la etiqueta), tiene que coincidir con la del Godhome.dll.
+# Uso: powershell -File scripts\empaquetar.ps1 [-Game <carpeta del juego>] [-Cecil <Mono.Cecil.dll>] [-Version x.y.z | -Tag vx.y.z-es] [-OutDir dist-es]
+#   -Version: si se indica, tiene que coincidir con la del Godhome.dll.
+#   -Tag: etiqueta de la versión (la compilación oficial pasa la de git); la versión es su número: v0.21.2-es -> 0.21.2.
 param(
     [string]$Game = '',
     [string]$Cecil = '',
     [string]$Version = '',
+    [string]$Tag = '',
     [string]$OutDir = ''
 )
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'comun.ps1')
 if (-not $OutDir) { $OutDir = Join-Path $Root 'dist-es' }
+if ($Tag -and -not $Version) { $Version = $Tag -replace '^v', '' -replace '-.*$', '' }
 
 try {
     Step 'Comprobaciones'
