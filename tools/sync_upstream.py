@@ -6,7 +6,8 @@ Uso (desde la raíz del repo):
     python tools/sync_upstream.py --merge    # además crea una rama local sync/upstream-<sha> con el merge
     python tools/sync_upstream.py --report informe.md   # guarda el informe en Markdown
 
-Nunca hace push. Qué revisa:
+Nunca hace push. Código de salida: 1 si hay textos que traducir o revisar, 0 si no.
+El workflow .github/workflows/sync-upstream.yml lo usa para actualizar main en cuanto upstream cambia. Qué revisa:
   1. Cuántos commits va el fork por detrás/delante de upstream/main y qué etiquetas nuevas hay.
   2. Textos que faltan en es.json: claves de en.json, y BOSS_/REGION_/STATUE_/PAN_NAME_/PAN_DESC_
      de los jefes, estatuas y panteones de data/*.json.
@@ -207,7 +208,8 @@ def main() -> int:
             f.write(report)
     sys.stdout.reconfigure(encoding="utf-8")
     print(report)
-    return 0 if (behind == "0" and not missing and not mf) else 1
+    # 0: no hay nada que traducir ni revisar. 1: hay textos que traducir o revisar (ver el informe).
+    return 1 if (missing or mf or ch or stale) else 0
 
 
 if __name__ == "__main__":
