@@ -14,13 +14,16 @@ El workflow .github/workflows/sync-upstream.yml lo usa para actualizar main en c
   3. Textos en inglés que upstream ha cambiado desde el último merge (la traducción puede estar vieja).
   4. Jefes/panteones de data/*.json sin campo "es" en name/variant/region/desc.
   5. READMEs que upstream ha cambiado (para actualizar README.es.md).
+  6. Notas de la versión nueva que faltan en CHANGELOG.es.md.
 """
 from __future__ import annotations
 
 import argparse
 import json
+import re
 import subprocess
 import sys
+from pathlib import Path
 
 UPSTREAM_URL = "https://github.com/passionsugar/silksong-godhome"
 UPSTREAM_BRANCH = "main"
@@ -198,6 +201,19 @@ def main() -> int:
         w("\n## Documentación cambiada en upstream\n")
         w("\n".join(f"- {d}" for d in stale))
 
+    # Notas de la versión: la Release en español copia la sección de CHANGELOG.es.md.
+    cl = (Path("CHANGELOG.md").read_text(encoding="utf-8-sig") if rev is None
+          else git("show", f"{up}:CHANGELOG.md", check=False))
+    vm = re.search(r"^## (\d+\.\d+\.\d+)", cl, re.M)
+    notes = []
+    if vm:
+        es_cl = Path("CHANGELOG.es.md")
+        es_text = es_cl.read_text(encoding="utf-8-sig") if es_cl.exists() else ""
+        if not re.search(rf"^## {re.escape(vm.group(1))}\b", es_text, re.M):
+            notes = [vm.group(1)]
+    w("\n## Notas de versión por traducir (CHANGELOG.es.md)\n")
+    w(f"- Falta la sección `## {notes[0]}`: tradúcela de CHANGELOG.md." if notes else "Ninguna.")
+
     if extra:
         w("\n## Claves de es.json que ya no se usan\n")
         w("\n".join(f"- `{k}`" for k in extra))
@@ -209,7 +225,7 @@ def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     print(report)
     # 0: no hay nada que traducir ni revisar. 1: hay textos que traducir o revisar (ver el informe).
-    return 1 if (missing or mf or ch or stale) else 0
+    return 1 if (missing or mf or ch or stale or notes) else 0
 
 
 if __name__ == "__main__":

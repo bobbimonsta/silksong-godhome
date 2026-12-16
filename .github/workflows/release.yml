@@ -8,6 +8,7 @@
 #   - Automático: cuando main cambia (un merge tuyo o la sincronización con el original) y el mod ha cambiado
 #     (src/, data/ o packaging/) desde la última versión publicada, siempre que es.json esté completo.
 #     La primera de cada versión es v0.22.0-es; las siguientes con la misma versión, v0.22.0-es.2, v0.22.0-es.3...
+#     Para una versión nueva del original, CHANGELOG.es.md tiene que tener su sección (## 0.23.0): es el texto de la Release.
 #   - A mano: pestaña Actions > "Versión oficial" > Run workflow (publica aunque no haya cambios).
 #   - Con una etiqueta tuya:  git tag v0.22.0-es  &&  git push origin v0.22.0-es
 # La versión (0.22.0) sale de <Version> en src/Godhome/Directory.Build.props.
@@ -46,6 +47,7 @@ jobs:
       tag: ${{ steps.d.outputs.tag }}
       sha: ${{ steps.d.outputs.sha }}
       rev: ${{ steps.d.outputs.rev }}
+      notes: ${{ steps.d.outputs.notes }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -65,6 +67,17 @@ jobs:
           ver=$(sed -n 's:.*<Version>\([0-9.]*\)</Version>.*:\1:p' src/Godhome/Directory.Build.props | head -1)
           [ -n "$ver" ] || { echo "::error::No encuentro <Version> en Directory.Build.props"; exit 1; }
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
+
+          # Novedades de la versión (CHANGELOG.es.md; si falta, las del original en inglés y chino).
+          { echo "notes<<NOTAS_EOF"; python3 -I tools/release_notes.py "$ver"; echo "NOTAS_EOF"; } >> "$GITHUB_OUTPUT"
+          if ! python3 -I tools/release_notes.py --check "$ver"; then
+            if [ "$EVENT" = push ] && [ "$REF_TYPE" = tag ] || [ "$EVENT" = workflow_dispatch ]; then
+              echo "::warning::CHANGELOG.es.md no tiene la sección ## $ver: la Release llevará las notas del original sin traducir."
+            else
+              echo "::error::Falta la sección ## $ver en CHANGELOG.es.md: no se publica hasta traducir las notas de la versión."
+              exit 1
+            fi
+          fi
 
           if [ "$EVENT" = push ] && [ "$REF_TYPE" = tag ]; then
             echo "Etiqueta $REF_NAME puesta a mano."
@@ -132,9 +145,19 @@ jobs:
           body: |
             El Telar de Memorias en español, basado en la ${{ steps.pkg.outputs.version }} de [passionsugar](https://github.com/passionsugar/silksong-godhome).
 
-            **Instalación (Cogfly, r2modman o Gale):** descarga `bobbimonsta-Godhome-${{ steps.pkg.outputs.version }}.zip` e impórtalo con la instalación manual de tu gestor. Si tenías el mod original, desinstálalo antes. Después pon el juego en español y elige «Telar de Memorias» en una ranura vacía.
+            ## Novedades de la ${{ steps.pkg.outputs.version }}
 
-            **Procedencia:** compilado por GitHub Actions desde el commit ${{ steps.pkg.outputs.commit }}, con [atestación de procedencia](https://github.com/${{ github.repository }}/attestations) firmada por GitHub. Para comprobarlo:
+            ${{ needs.decide.outputs.notes }}
+
+            Notas originales: [versión ${{ steps.pkg.outputs.version }} de passionsugar](https://github.com/passionsugar/silksong-godhome/releases/tag/v${{ steps.pkg.outputs.version }}) · [todas las novedades en español](https://github.com/${{ github.repository }}/blob/main/CHANGELOG.es.md)
+
+            ## Instalación
+
+            **Cogfly, r2modman o Gale:** descarga `bobbimonsta-Godhome-${{ steps.pkg.outputs.version }}.zip` e impórtalo con la instalación manual de tu gestor. Si tenías el mod original, desinstálalo antes. Después pon el juego en español y elige «Telar de Memorias» en una ranura vacía.
+
+            ## Procedencia
+
+            Compilado por GitHub Actions desde el commit ${{ steps.pkg.outputs.commit }}, con [atestación de procedencia](https://github.com/${{ github.repository }}/attestations) firmada por GitHub. Para comprobarlo:
             ```
             gh attestation verify bobbimonsta-Godhome-${{ steps.pkg.outputs.version }}.zip -R ${{ github.repository }}
             ```
