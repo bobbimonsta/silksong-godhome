@@ -18,7 +18,9 @@ param(
   # 游戏目录（Windows：含 Hollow Knight Silksong_Data；macOS：含 Hollow Knight Silksong.app），要装了 BepInEx / game folder with BepInEx
   [Parameter(Mandatory = $true)][string]$Game,
   # 输出目录 / output folder
-  [Parameter(Mandatory = $true)][string]$Out
+  [Parameter(Mandatory = $true)][string]$Out,
+  # [es] Mono.Cecil.dll de otro BepInEx (p. ej. el perfil de un gestor de mods como Cogfly o r2modman) cuando la carpeta del juego no tiene BepInEx
+  [string]$Cecil = ''
 )
 $ErrorActionPreference = 'Stop'
 # Cecil 和 .NET 按进程的当前目录解析相对路径，PowerShell 按自己的当前位置：先都转成绝对路径（审查）。
@@ -29,7 +31,7 @@ $managed = @(
   (Join-Path $Game 'Hollow Knight Silksong.app/Contents/Resources/Data/Managed')
 ) | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
 if (-not $managed) { throw "没有 Managed 目录 / no Managed folder under $Game" }
-$cecil = Join-Path $Game 'BepInEx/core/Mono.Cecil.dll'
+$cecil = if ($Cecil) { $Cecil } else { Join-Path $Game 'BepInEx/core/Mono.Cecil.dll' }
 if (-not (Test-Path -LiteralPath $cecil)) { throw "没有 BepInEx 的 Mono.Cecil / BepInEx Mono.Cecil not found: $cecil" }
 [void][Reflection.Assembly]::LoadFrom($cecil)
 
