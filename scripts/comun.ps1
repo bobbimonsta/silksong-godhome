@@ -1,4 +1,4 @@
-﻿# [es] Funciones compartidas por compilar.ps1 y empaquetar.ps1 (se cargan con: . scripts\comun.ps1).
+﻿# [es] Funciones compartidas por empaquetar.ps1 (y herramientas locales) (se cargan con: . scripts\comun.ps1).
 $ExeName = 'Hollow Knight Silksong.exe'
 $Root = Split-Path -Parent $PSScriptRoot
 $RefDir = Join-Path $Root '.reflibs'

@@ -30,7 +30,10 @@ scratch/
 scripts/env.local.ps1
 # 系统垃圾文件
 .DS_Store
-# [es] Referencias del juego generadas por compilar.bat
+# [es] Referencias del juego y paquetes generados por scripts/empaquetar.ps1
 .reflibs/
-scripts/compilar.local.json
 dist-es/
+# [es] Herramienta personal para probar cambios en local (no se publica)
+compilar.bat
+scripts/compilar.ps1
+scripts/compilar.local.json

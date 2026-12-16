@@ -22,7 +22,7 @@ Cambios:
 - **Nombres traducibles (código):** `BossDef.DisplayName`, `BossDef.Region`, `StatueDef.Name`, `PantheonDef.DisplayName` y `PantheonDef.Description` buscan primero esas claves en el archivo de idioma del juego. Si no las encuentran, todo funciona exactamente igual que antes (chino o inglés desde los JSON de datos). Así cualquier idioma, no solo el español, puede traducir los nombres con su propio archivo en `languages/`.
 - **`L.TryGet` (código):** igual que `L.Get`, pero devuelve `null` si la clave no existe, para poder volver al comportamiento original.
 - **Título que se ajusta solo (código):** en el panel de dificultad de cada estatua, el nombre del jefe se encoge si no cabe en una línea (mínimo 28 puntos). Los nombres en español suelen ser más largos que en inglés y se montaban unos encima de otros.
-- **`compilar.bat` / `scripts/compilar.ps1` (nuevo):** compila e instala tus cambios en la instalación del mod que ya tengas. Ver [Compilar desde el código](#compilar-desde-el-código). `scripts/make-reflibs.ps1` acepta `-Cecil` para usar el BepInEx de un perfil de gestor de mods.
+- **`scripts/make-reflibs.ps1`:** acepta `-Cecil` para usar el BepInEx de un perfil de gestor de mods (Cogfly, r2modman, Gale) cuando la carpeta del juego no tiene BepInEx.
 - **Versiones oficiales (nuevo):** `.github/workflows/release.yml`, `scripts/empaquetar.ps1` y `packaging/es/` compilan, empaquetan en formato Thunderstore y publican cada versión con atestación de procedencia. Ver [Versiones oficiales y procedencia](#versiones-oficiales-y-procedencia).
 - **`data/bosses.json` y `data/pantheons.json`:** se añade un campo `"es"` junto a `"zh"` y `"en"`, de referencia. Los campos `"zh"` y `"en"` no cambian. El juego toma el texto en español de `languages/es.json`.
 
@@ -103,18 +103,7 @@ Necesitas (el instalador se encarga):
 
 ## Compilar desde el código
 
-### Forma rápida (Windows): `compilar.bat`
-
-Si cambias el código o la traducción y quieres probarlo en tu juego, haz doble clic en `compilar.bat`, en la raíz del repositorio. **Es para quien modifica el mod; para jugar, descarga la [versión publicada](../../releases/latest).**
-
-- **Requisitos:** el [SDK de .NET 10](https://dotnet.microsoft.com/download) (`winget install Microsoft.DotNet.SDK.10`) y **el mod ya instalado** de la forma normal (instalador, Cogfly, r2modman, Gale o a mano). El script actualiza esa instalación; no crea una nueva.
-- **Qué hace:** busca el juego en tus bibliotecas de Steam y la carpeta donde ya tienes el mod (la carpeta del juego o cualquier perfil de Cogfly, r2modman o Gale). Si lo encuentra en varios sitios, te pregunta cuál usar y lo recuerda en `scripts\compilar.local.json`, que no va a git. Después genera las referencias del juego en `.reflibs` (la primera vez y cada vez que el juego se actualiza), compila y copia `Godhome.dll`, `languages\*.json`, `data\*.json` y la música a esa carpeta.
-- **Opciones:** `compilar.bat -Elegir` vuelve a preguntar dónde instalar; `compilar.bat -Refs` fuerza a regenerar las referencias.
-- Cierra el juego antes de ejecutarlo.
-
-### Paso a paso (cualquier sistema)
-
-Igual que en el original:
+También puedes usar `scripts\empaquetar.ps1`, que hace los pasos de abajo solo (genera las referencias, compila y crea el zip en `dist-es`). O, igual que en el original:
 
 - Necesitas el SDK de .NET (el original se desarrolla con la 10.0; el proyecto usa la última versión de C#, así que los SDK antiguos pueden fallar).
 - Referencias del juego: todavía no hay `Silksong.GameLibs` para la versión 1.1 (Sea of Sorrow), así que hay que generarlas desde el juego con BepInEx instalado:
