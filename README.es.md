@@ -103,15 +103,36 @@ Necesitas (el instalador se encarga):
 
 ## Compilar desde el código
 
-También puedes usar `scripts\empaquetar.ps1`, que hace los pasos de abajo solo (genera las referencias, compila y crea el zip en `dist-es`). O, igual que en el original:
+Si prefieres compilar el mod tú mismo en vez de descargar la versión publicada, o quieres probar cambios propios, hay un script que lo hace todo y deja el mismo zip que se publica en *Versiones*.
+
+**Requisitos (Windows):**
+
+- *Hollow Knight: Silksong* instalado (se busca solo en tus bibliotecas de Steam).
+- BepInEx en algún sitio: en la carpeta del juego o en un perfil de Cogfly, r2modman o Gale. Basta con tener el mod (este o el original) instalado de la forma normal.
+- El [SDK de .NET 10](https://dotnet.microsoft.com/download): `winget install Microsoft.DotNet.SDK.10`
+
+**Compilar:** abre una terminal en la carpeta del repositorio y ejecuta:
+
+```
+powershell -ExecutionPolicy Bypass -File scripts\empaquetar.ps1
+```
+
+La primera vez tarda un poco más: genera las referencias del juego en `.reflibs` (también cada vez que el juego se actualiza) y descarga los paquetes de NuGet. Al terminar tienes:
+
+- `dist-es\bobbimonsta-Godhome-x.y.z.zip`: el paquete. Impórtalo en tu gestor de mods (en Cogfly, **Install Manually**).
+- `dist-es\SHA256SUMS.txt`: los SHA-256 del zip y del `Godhome.dll`.
+
+**Opciones:** `-Game "<carpeta del juego>"` si no lo encuentra solo; `-Cecil "<ruta a Mono.Cecil.dll>"` para indicar qué BepInEx usar; `-OutDir <carpeta>` para dejar el zip en otro sitio. La compilación es determinista: el mismo commit da el mismo `Godhome.dll`, así que puedes comparar su SHA-256 con el de la versión publicada.
+
+### Paso a paso (cualquier sistema)
+
+Igual que en el original:
 
 - Necesitas el SDK de .NET (el original se desarrolla con la 10.0; el proyecto usa la última versión de C#, así que los SDK antiguos pueden fallar).
 - Referencias del juego: todavía no hay `Silksong.GameLibs` para la versión 1.1 (Sea of Sorrow), así que hay que generarlas desde el juego con BepInEx instalado:
-  `powershell -File scripts/make-reflibs.ps1 -Game <carpeta del juego> -Out <carpeta de salida>` (`pwsh` en macOS/Linux),
+  `powershell -File scripts/make-reflibs.ps1 -Game <carpeta del juego> -Out <carpeta de salida>` (`pwsh` en macOS/Linux; añade `-Cecil <ruta a Mono.Cecil.dll>` si BepInEx está en un perfil de gestor de mods),
   y después poner `<SilksongRefDir>carpeta de salida</SilksongRefDir>` en `src/Godhome/SilksongPath.props` (no va en git) o pasar `-p:SilksongRefDir=<carpeta de salida>`.
 - `dotnet build src/Godhome/Godhome.csproj -c Release`
-- Para instalarlo en el juego al compilar, añade `-p:SilksongPluginsFolder=<carpeta del juego>\BepInEx\plugins`.
-- Para crear el archivo de la versión: `powershell -File scripts/package.ps1`.
 
 ## Versiones oficiales y procedencia
 
@@ -121,7 +142,7 @@ Cada versión de [Versiones](../../releases) la compila GitHub Actions desde el 
 gh attestation verify bobbimonsta-Godhome-x.y.z.zip -R bobbimonsta/silksong-godhome
 ```
 
-La versión también publica el SHA-256 del zip y del `Godhome.dll` (`SHA256SUMS.txt`). La compilación es determinista: con el juego instalado puedes compilar ese mismo commit (`scripts\empaquetar.ps1`) y comparar el hash del `Godhome.dll`.
+La versión también publica el SHA-256 del zip y del `Godhome.dll` (`SHA256SUMS.txt`). La compilación es determinista: con el juego instalado puedes compilar ese mismo commit (ver [Compilar desde el código](#compilar-desde-el-código)) y comparar el hash del `Godhome.dll`.
 
 ### Cómo se hace (para quien mantiene el fork)
 
