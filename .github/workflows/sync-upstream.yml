@@ -1,0 +1,65 @@
+# [es] Mantiene el fork al día con el mod original (passionsugar/silksong-godhome) sin esperas.
+#
+# Cada 15 minutos comprueba si el original tiene commits nuevos. Si los hay, los mezcla en main y hace push directamente,
+# sin ramas intermedias. Si hay textos nuevos o cambiados que traducir, la ejecución sale en rojo con la lista en el resumen
+# (GitHub te avisa por correo) y, si el repo tiene los issues activados, abre también un issue.
+# Si el merge tiene conflictos, no toca main y avisa igual, para resolverlo a mano.
+# También se puede lanzar a mano desde la pestaña Actions ("Run workflow").
+name: Sincronizar con el original
+
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: sync-upstream
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Comprobar el original y mezclar
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch --quiet --tags https://github.com/passionsugar/silksong-godhome main
+          up=$(git rev-parse FETCH_HEAD)
+          if git merge-base --is-ancestor "$up" HEAD; then
+            echo "El fork ya está al día con el original (${up:0:7})."
+            exit 0
+          fi
+
+          set +e
+          python3 tools/sync_upstream.py --merge --report informe.md
+          pending=$?
+          set -e
+          cat informe.md >> "$GITHUB_STEP_SUMMARY"
+
+          if git diff --name-only --diff-filter=U | grep -q .; then
+            git merge --abort
+            gh issue create --title "Conflictos al sincronizar con el original (${up:0:7})" --body-file informe.md || true
+            echo "::error::Conflictos al mezclar el original; main no se ha tocado. Detalles en el resumen."
+            exit 1
+          fi
+
+          git push origin HEAD:main
+
+          if [ "$pending" -ne 0 ]; then
+            gh issue create --title "Textos por traducir tras sincronizar con el original (${up:0:7})" --body-file informe.md || true
+            echo "::error::main ya está al día, pero hay textos que traducir o revisar. Lista en el resumen."
+            exit 1
+          fi
