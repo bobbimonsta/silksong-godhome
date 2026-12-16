@@ -75,29 +75,75 @@ internal static class ModeText
 }
 
 /// <summary>
-/// [es] El nombre del modo traducido puede ser más largo que el original y montarse sobre la flecha del menú:
-/// el texto se encoge solo si no cabe (como mucho a dos tercios del tamaño).
+/// [es] El nombre del modo traducido puede ser más largo que el original y montarse sobre la flecha de selección del menú.
+/// El cuadro de texto del juego es más ancho que ese hueco, así que se toma como referencia el ancho de la descripción
+/// del mismo botón y se reduce el tamaño de letra hasta que el nombre no la sobrepase (como mucho a dos tercios).
 /// </summary>
 [HarmonyPatch(typeof(AutoLocalizeTextUI), nameof(AutoLocalizeTextUI.RefreshTextFromLocalization))]
 internal static class ModeTextFitPatch
 {
+    private const string NameKey = "MODE_GODSGLORY";
+    private const string DescKey = "MODE_GODSGLORY_DESC";
+
     private static readonly AccessTools.FieldRef<AutoLocalizeTextUI, UnityEngine.UI.Text> TextField =
         AccessTools.FieldRefAccess<AutoLocalizeTextUI, UnityEngine.UI.Text>("textField");
 
+    // Tamaño original de cada texto ajustado, para no encogerlo una y otra vez al refrescar el idioma.
+    private static readonly System.Collections.Generic.Dictionary<int, int> OriginalSize = new();
+
     private static void Postfix(AutoLocalizeTextUI __instance)
     {
-        if (__instance.TextKey != "MODE_GODSGLORY")
+        try
         {
-            return;
+            if (__instance.TextKey != NameKey)
+            {
+                return;
+            }
+            UnityEngine.UI.Text? title = TextField(__instance);
+            UnityEngine.UI.Text? desc = FindDescription(__instance);
+            if (title == null || desc == null)
+            {
+                return;
+            }
+            int id = title.GetInstanceID();
+            if (!OriginalSize.TryGetValue(id, out int size))
+            {
+                size = title.fontSize;
+                OriginalSize[id] = size;
+            }
+            title.resizeTextForBestFit = false;
+            title.fontSize = size;
+            float maxWidth = desc.rectTransform.rect.width;
+            if (maxWidth < 1f)
+            {
+                return;
+            }
+            int min = Math.Max(10, size * 2 / 3);
+            while (title.fontSize > min && title.preferredWidth > maxWidth)
+            {
+                title.fontSize--;
+            }
         }
-        UnityEngine.UI.Text? text = TextField(__instance);
-        if (text == null || text.resizeTextForBestFit)
+        catch (Exception e)
         {
-            return;
+            GodhomePlugin.Log.LogWarning($"[Godhome] No se pudo ajustar el nombre del modo: {e.Message}");
         }
-        text.resizeTextMaxSize = text.fontSize;
-        text.resizeTextMinSize = Math.Max(10, text.fontSize * 2 / 3);
-        text.resizeTextForBestFit = true;
+    }
+
+    private static UnityEngine.UI.Text? FindDescription(AutoLocalizeTextUI title)
+    {
+        UnityEngine.Transform? parent = title.transform.parent;
+        for (int depth = 0; parent != null && depth < 3; depth++, parent = parent.parent)
+        {
+            foreach (AutoLocalizeTextUI c in parent.GetComponentsInChildren<AutoLocalizeTextUI>(true))
+            {
+                if (c.TextKey == DescKey)
+                {
+                    return TextField(c);
+                }
+            }
+        }
+        return null;
     }
 }
 
