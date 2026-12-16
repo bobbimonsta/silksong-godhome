@@ -104,7 +104,7 @@ function Update-RefLibs([string]$game, [string]$cecil, [bool]$force) {
     if (-not $need) { return }
     if (-not $cecil) { Fail 'No encuentro Mono.Cecil.dll de BepInEx (ni en la carpeta del juego ni en un perfil de Cogfly, r2modman o Gale).' }
     Write-Host '   Generando referencias (puede tardar un poco)...'
-    & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'make-reflibs.ps1') -Game $game -Out $RefDir -Cecil $cecil
+    & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'make-reflibs.ps1') -Game $game -Out $RefDir -Cecil $cecil | Out-Host
     if ($LASTEXITCODE -ne 0) { Fail 'No se pudieron generar las referencias del juego (mira el mensaje de arriba).' }
 }
 
@@ -115,7 +115,7 @@ function Assert-DotnetSdk {
 
 # Compila en Release. ContinuousIntegrationBuild + Deterministic: el mismo commit da el mismo Godhome.dll.
 function Invoke-Build {
-    & dotnet build $Proj -c Release -nologo -v minimal "-p:SilksongRefDir=$RefDir" -p:ContinuousIntegrationBuild=true -p:Deterministic=true
+    & dotnet build $Proj -c Release -nologo -v minimal "-p:SilksongRefDir=$RefDir" -p:ContinuousIntegrationBuild=true -p:Deterministic=true | Out-Host
     if ($LASTEXITCODE -ne 0) { Fail 'La compilación ha fallado (mira los errores de arriba).' }
     $dll = Join-Path $BuildOut 'Godhome.dll'
     if (-not (Test-Path -LiteralPath $dll)) { Fail "No encuentro el resultado: $dll" }
