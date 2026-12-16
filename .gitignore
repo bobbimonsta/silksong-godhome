@@ -33,3 +33,4 @@ scripts/env.local.ps1
 # [es] Referencias del juego generadas por compilar.bat
 .reflibs/
 scripts/compilar.local.json
+dist-es/

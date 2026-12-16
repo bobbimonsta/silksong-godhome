@@ -1,0 +1,66 @@
+# [es] Versión oficial: compila el mod desde el código de la etiqueta y publica la Release con atestación de procedencia.
+#
+# Se ejecuta en un runner propio (self-hosted) con el juego instalado, porque las librerías de Silksong
+# no se pueden subir a GitHub y hacen falta para compilar. Solo la lanzan las etiquetas v* que crea el dueño del repo;
+# nunca los pull requests, para que nadie pueda ejecutar código ajeno en ese PC.
+#
+# Para publicar: crea y sube una etiqueta, p. ej.  git tag v0.21.2-es  &&  git push origin v0.21.2-es
+# La versión (0.21.2) tiene que coincidir con <Version> de src/Godhome/Directory.Build.props.
+name: Versión oficial
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: [self-hosted, windows, silksong]
+    timeout-minutes: 30
+    steps:
+      - name: Descargar el código de la etiqueta
+        uses: actions/checkout@v4
+
+      - name: Compilar y empaquetar
+        id: pkg
+        shell: powershell
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          $ver = $env:TAG -replace '^v', '' -replace '-.*$', ''
+          & .\scripts\empaquetar.ps1 -Version $ver -OutDir (Join-Path $env:GITHUB_WORKSPACE 'dist-es')
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+
+      - name: Atestación de procedencia
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: |
+            ${{ steps.pkg.outputs.zip }}
+            ${{ steps.pkg.outputs.dll }}
+
+      - name: Publicar la versión
+        uses: softprops/action-gh-release@v2
+        with:
+          name: ${{ steps.pkg.outputs.version }} en español
+          files: |
+            ${{ steps.pkg.outputs.zip }}
+            ${{ steps.pkg.outputs.sums }}
+          body: |
+            El Telar del Recuerdo en español, basado en la ${{ steps.pkg.outputs.version }} de [passionsugar](https://github.com/passionsugar/silksong-godhome).
+
+            **Instalación (Cogfly, r2modman o Gale):** descarga `bobbimonsta-Godhome-${{ steps.pkg.outputs.version }}.zip` e impórtalo con la instalación manual de tu gestor. Si tenías el mod original, desinstálalo antes. Después pon el juego en español y elige «Telar del Recuerdo» en una ranura vacía.
+
+            **Procedencia:** compilado por GitHub Actions desde el commit ${{ steps.pkg.outputs.commit }}, con [atestación de procedencia](https://github.com/${{ github.repository }}/attestations) firmada por GitHub. Para comprobarlo:
+            ```
+            gh attestation verify bobbimonsta-Godhome-${{ steps.pkg.outputs.version }}.zip -R ${{ github.repository }}
+            ```
+            SHA-256 del zip: `${{ steps.pkg.outputs.zip_sha256 }}`
+            SHA-256 del Godhome.dll: `${{ steps.pkg.outputs.dll_sha256 }}`

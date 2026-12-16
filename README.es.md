@@ -23,6 +23,7 @@ Cambios:
 - **`L.TryGet` (código):** igual que `L.Get`, pero devuelve `null` si la clave no existe, para poder volver al comportamiento original.
 - **Título que se ajusta solo (código):** en el panel de dificultad de cada estatua, el nombre del jefe se encoge si no cabe en una línea (mínimo 28 puntos). Los nombres en español suelen ser más largos que en inglés y se montaban unos encima de otros.
 - **`compilar.bat` / `scripts/compilar.ps1` (nuevo):** compila e instala tus cambios en la instalación del mod que ya tengas. Ver [Compilar desde el código](#compilar-desde-el-código). `scripts/make-reflibs.ps1` acepta `-Cecil` para usar el BepInEx de un perfil de gestor de mods.
+- **Versiones oficiales (nuevo):** `.github/workflows/release.yml`, `scripts/empaquetar.ps1` y `packaging/es/` compilan, empaquetan en formato Thunderstore y publican cada versión con atestación de procedencia. Ver [Versiones oficiales y procedencia](#versiones-oficiales-y-procedencia).
 - **`data/bosses.json` y `data/pantheons.json`:** se añade un campo `"es"` junto a `"zh"` y `"en"`, de referencia. Los campos `"zh"` y `"en"` no cambian. El juego toma el texto en español de `languages/es.json`.
 
 Criterios de traducción:
@@ -35,10 +36,11 @@ Si el juego está en otro idioma, el mod se comporta igual que el original.
 
 ## Inicio rápido
 
-1. Descarga el archivo de la [última versión](../../releases/latest), extráelo entero y cierra el juego. En Windows, haz doble clic en `install.bat`. Para macOS y Linux, consulta [Instalación](#instalación).
-2. Pon el juego en **español** desde sus opciones.
-3. En el menú principal, elige una **ranura de guardado vacía** y, en la selección de modo, «Telar del Recuerdo». Empiezas con todas las habilidades, herramientas y blasones.
-4. Acércate a una estatua y pulsa Arriba, elige la dificultad y lucha. Al terminar vuelves a la estatua. Para encadenar jefes, ve a la puerta de un panteón.
+1. Descarga `bobbimonsta-Godhome-x.y.z.zip` de la [última versión](../../releases/latest).
+2. Impórtalo en tu gestor de mods (Cogfly, r2modman o Gale) con su opción de instalación manual o local. Si tenías el mod original, desinstálalo antes. ¿Sin gestor de mods? Mira [Instalación](#instalación).
+3. Pon el juego en **español** desde sus opciones.
+4. En el menú principal, elige una **ranura de guardado vacía** y, en la selección de modo, «Telar del Recuerdo». Empiezas con todas las habilidades, herramientas y blasones.
+5. Acércate a una estatua y pulsa Arriba, elige la dificultad y lucha. Al terminar vuelves a la estatua. Para encadenar jefes, ve a la puerta de un panteón.
 
 Tus partidas normales no se tocan: el mod solo cambia cosas dentro de esta partida.
 
@@ -75,13 +77,12 @@ Las capturas son de la versión en chino del juego. Todas menos la última muest
 
 ## Instalación
 
-**Instalación en un clic:** descarga el archivo de [Versiones](../../releases), extráelo entero y cierra el juego:
+Las versiones de este fork se publican en formato Thunderstore, el que entienden los gestores de mods.
 
-- **Windows:** doble clic en `install.bat`. Para desinstalar, doble clic en `uninstall.bat`. Si el juego está en otra carpeta, ejecuta `install.ps1 -GameDir "<carpeta del juego>"`; añade `-WithRepacker` para forzar la instalación de UnitySceneRepacker.
-- **macOS / Linux** (incluido SteamOS; el soporte de Linux es experimental y no está probado): abre una terminal en la carpeta extraída y ejecuta `bash install.sh`. Para desinstalar, `bash install.sh --uninstall`; añade `--game-dir "<carpeta del juego>"` si el juego está en otra carpeta. Después pon en las opciones de lanzamiento de Steam:
-  - Mac Intel, Linux nativo: `./run_bepinex.sh %command%`
-  - Apple Silicon (serie M): `arch -x86_64 ./run_bepinex.sh %command%`. El `libdoorstop.dylib` de `BepInExPack_Silksong` solo existe para `x86_64`, así que el juego tiene que ir por Rosetta 2 con `arch -x86_64`.
-- **r2modman, Gale, Cogfly y otros gestores de mods:** no uses el instalador. Instala las dependencias desde el gestor y copia el contenido de `BepInEx/plugins/Godhome` del archivo en una carpeta dentro de `BepInEx/plugins` del perfil (consulta la instalación manual en el `README.txt` del archivo). No importes el zip directamente: no tiene el formato de Thunderstore.
+- **Cogfly, r2modman, Gale y otros gestores:** descarga el zip de [Versiones](../../releases) e impórtalo con la instalación manual o local de tu gestor. Necesita BepInEx, DataManager e I18N; si tu gestor no los instala solo, búscalos en él. Si tenías el mod original (`passionsugar-Godhome`), desinstálalo antes: los dos a la vez no funcionan.
+- **Sin gestor de mods:** instala primero el mod original con su instalador de un clic ([versiones del original](https://github.com/passionsugar/silksong-godhome/releases)); eso deja BepInEx y las dependencias listas. Después abre el zip de este fork y copia el contenido de su carpeta `plugins` encima de `BepInEx\plugins\Godhome`, en la carpeta del juego, sustituyendo los archivos.
+
+Lo que sigue es el instalador del mod original, por si lo usas para la base:
 
 El instalador busca el juego en tus bibliotecas de Steam, instala BepInEx y los plugins necesarios desde Thunderstore si faltan (y UnitySceneRepacker si *Hollow Knight* está instalado) y copia el mod en `BepInEx/plugins/Godhome`. Nunca toca tus partidas ni los archivos del juego. **Para actualizar**, extrae el archivo nuevo en una carpeta nueva y vacía y vuelve a ejecutar el instalador.
 
@@ -122,6 +123,26 @@ Igual que en el original:
 - `dotnet build src/Godhome/Godhome.csproj -c Release`
 - Para instalarlo en el juego al compilar, añade `-p:SilksongPluginsFolder=<carpeta del juego>\BepInEx\plugins`.
 - Para crear el archivo de la versión: `powershell -File scripts/package.ps1`.
+
+## Versiones oficiales y procedencia
+
+Cada versión de [Versiones](../../releases) la compila GitHub Actions desde el código de su etiqueta (`.github/workflows/release.yml`) y lleva una **atestación de procedencia** firmada por GitHub: un certificado que dice de qué commit y con qué flujo de trabajo salió el archivo. Para comprobarlo con la [CLI de GitHub](https://cli.github.com/):
+
+```
+gh attestation verify bobbimonsta-Godhome-x.y.z.zip -R bobbimonsta/silksong-godhome
+```
+
+La versión también publica el SHA-256 del zip y del `Godhome.dll` (`SHA256SUMS.txt`). La compilación es determinista: con el juego instalado puedes compilar ese mismo commit (`scripts\empaquetar.ps1`) y comparar el hash del `Godhome.dll`.
+
+### Cómo se hace (para quien mantiene el fork)
+
+Las librerías del juego no se pueden subir a GitHub, así que la compilación oficial se ejecuta en un **runner propio** (*self-hosted runner*): un PC con Silksong y el SDK de .NET 10, que GitHub usa para ejecutar el flujo de trabajo. Las librerías no salen de ese PC.
+
+1. En GitHub: **Settings → Actions → Runners → New self-hosted runner**, Windows x64. Sigue sus comandos en una carpeta fuera del repo (por ejemplo `D:\actions-runner`). Cuando `config.cmd` pida etiquetas adicionales, escribe `silksong`.
+2. Para publicar, arranca el runner con `run.cmd` y crea la etiqueta: `git tag v0.21.2-es` y `git push origin v0.21.2-es`. El número tiene que coincidir con `<Version>` de `src/Godhome/Directory.Build.props`.
+3. GitHub compila, empaqueta, firma la atestación y crea la versión. Cuando termine, puedes cerrar el runner.
+
+El flujo solo se lanza con etiquetas `v*`, nunca con *pull requests*, para que nadie pueda ejecutar código ajeno en ese PC.
 
 ## Licencia
 
