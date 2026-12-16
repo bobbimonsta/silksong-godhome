@@ -150,7 +150,7 @@ Las librerías del juego no se pueden subir a GitHub, así que la compilación o
 
 1. En GitHub: **Settings → Actions → Runners → New self-hosted runner**, Windows x64. Sigue sus comandos en una carpeta fuera del repo (por ejemplo `D:\actions-runner`). Cuando `config.cmd` pida etiquetas adicionales, escribe `silksong`.
 2. Arranca el runner con `run.cmd` (o instálalo como servicio para que esté siempre en marcha). Mientras esté apagado, las compilaciones esperan en cola («Queued») hasta 24 horas.
-3. La versión se publica sola cuando `main` cambia y el mod ha cambiado (`src/`, `data/` o `packaging/`) desde la última versión, también justo después de sincronizar con el original, siempre que `es.json` esté completo. Las etiquetas son `v0.22.0-es` y, si se vuelve a publicar la misma versión, `v0.22.0-es.2`, `v0.22.0-es.3`… La versión sale de `<Version>` en `src/Godhome/Directory.Build.props`.
+3. La versión se publica sola cuando `main` cambia y el mod ha cambiado (`src/`, `data/` o `packaging/`) desde la última versión, también justo después de sincronizar con el original, siempre que `es.json` esté completo. Las etiquetas son `v0.22.0-es` y, si se vuelve a publicar la misma versión, `v0.22.0-es.2`, `v0.22.0-es.3`… La versión sale de `<Version>` en `src/Godhome/Directory.Build.props`. El texto de la versión incluye sus novedades, traducidas en [`CHANGELOG.es.md`](CHANGELOG.es.md): si el original saca una versión nueva, no se publica hasta que su sección esté traducida.
 4. También se puede publicar a mano: **Actions → Versión oficial → Run workflow**, o con una etiqueta tuya (`git tag v0.22.0-es` y `git push origin v0.22.0-es`).
 5. GitHub compila en tu PC, empaqueta, firma la atestación y crea la versión.
 
