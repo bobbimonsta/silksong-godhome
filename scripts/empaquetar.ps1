@@ -18,7 +18,7 @@ try {
     Step 'Comprobaciones'
     Assert-DotnetSdk
     if (-not $Game) {
-        $c = Get-GameCandidates
+        $c = @(Get-GameCandidates)
         if ($c.Count -eq 0) { Fail 'No encuentro el juego. Indica la carpeta con -Game o con la variable SILKSONG_DIR.' }
         $Game = $c[0]
     }
