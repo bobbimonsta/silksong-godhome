@@ -31,9 +31,9 @@ internal sealed class PantheonDef
 
     public int Order;
 
-    public string DisplayName => L.IsChinese ? NameZh : NameEn;
+    public string DisplayName => L.TryGet("PAN_NAME_" + Id) ?? (L.IsChinese ? NameZh : NameEn);
 
-    public string Description => L.IsChinese ? DescZh : DescEn;
+    public string Description => L.TryGet("PAN_DESC_" + Id) ?? (L.IsChinese ? DescZh : DescEn);
 
     /// <summary>打完第 index 个（从 0 数）以后要不要休息。</summary>
     public bool RestAfter(int index) => Rests.Contains(index + 1) && index + 1 < Bosses.Count;

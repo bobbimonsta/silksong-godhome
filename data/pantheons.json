@@ -14,8 +14,8 @@
   "pantheons": [
     {
       "id": "p1",
-      "name": { "zh": "针师万神殿", "en": "Pantheon of the Needle" },
-      "desc": { "zh": "初试锋芒的猎者，在这里重温最初的敌手。", "en": "Where a young hunter relives her first foes." },
+      "name": { "zh": "针师万神殿", "en": "Pantheon of the Needle", "es": "Panteón de la Aguja" },
+      "desc": { "zh": "初试锋芒的猎者，在这里重温最初的敌手。", "en": "Where a young hunter relives her first foes.", "es": "Donde una joven cazadora revive a sus primeros enemigos." },
       "emblem": "lace_1",
       "bosses": [
         "moss_mother", "bell_beast", "skull_tyrant", "fourth_chorus", "lace_1", "savage_beastfly",
@@ -26,8 +26,8 @@
     },
     {
       "id": "p2",
-      "name": { "zh": "伶人万神殿", "en": "Pantheon of the Performer" },
-      "desc": { "zh": "伶人与狂徒登台，为织忆献上一出出戏。", "en": "Players and zealots take the stage for the Loom." },
+      "name": { "zh": "伶人万神殿", "en": "Pantheon of the Performer", "es": "Panteón del Intérprete" },
+      "desc": { "zh": "伶人与狂徒登台，为织忆献上一出出戏。", "en": "Players and zealots take the stage for the Loom.", "es": "Actores y fanáticos suben al escenario para el Telar." },
       "emblem": "trobbio",
       "bosses": [
         "garmond_zaza", "cogwork_dancers", "trobbio", "voltvyrm", "lugoli", "broodmother",
@@ -38,8 +38,8 @@
     },
     {
       "id": "p3",
-      "name": { "zh": "歌者万神殿", "en": "Pantheon of the Singer" },
-      "desc": { "zh": "圣堡的歌声里，藏着最难缠的对手。", "en": "Within the Citadel's song wait its fiercest foes." },
+      "name": { "zh": "歌者万神殿", "en": "Pantheon of the Singer", "es": "Panteón de la Cantora" },
+      "desc": { "zh": "圣堡的歌声里，藏着最难缠的对手。", "en": "Within the Citadel's song wait its fiercest foes.", "es": "En el canto de la Ciudadela aguardan sus enemigos más feroces." },
       "emblem": "lace_2",
       "bosses": [
         "bell_eater", "father_of_the_flame", "watcher_at_the_edge", "plasmalax", "the_unravelled", "shakra",
@@ -50,8 +50,8 @@
     },
     {
       "id": "p4",
-      "name": { "zh": "守望万神殿", "en": "Pantheon of the Watcher" },
-      "desc": { "zh": "守在天涯尽头的强者，静候来者。", "en": "The strong who keep watch at the edges, waiting." },
+      "name": { "zh": "守望万神殿", "en": "Pantheon of the Watcher", "es": "Panteón del Vigilante" },
+      "desc": { "zh": "守在天涯尽头的强者，静候来者。", "en": "The strong who keep watch at the edges, waiting.", "es": "Los fuertes que vigilan los confines, a la espera." },
       "emblem": "hunter_queen",
       "bosses": [
         "summoned_saviour", "lost_garmond", "tormented_trobbio", "palestag", "seth", "captain_blueblood_2",
@@ -62,8 +62,8 @@
     },
     {
       "id": "p5",
-      "name": { "zh": "纺络万神殿", "en": "Pantheon of Pharloom" },
-      "desc": { "zh": "纺络的一切记忆，一线不断。", "en": "All of Pharloom's memories, in one unbroken thread." },
+      "name": { "zh": "纺络万神殿", "en": "Pantheon of Pharloom", "es": "Panteón de Telalejana" },
+      "desc": { "zh": "纺络的一切记忆，一线不断。", "en": "All of Pharloom's memories, in one unbroken thread.", "es": "Todos los recuerdos de Telalejana, en un único hilo sin cortes." },
       "emblem": "100_percent",
       "bosses": [
         "moss_mother_duo", "bell_beast", "skull_tyrant_invasion", "fourth_chorus", "lace_1", "savage_beastfly_2",

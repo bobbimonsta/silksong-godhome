@@ -1,6 +1,6 @@
 # The Loom of Recollection · 织忆圣所
 
-[简体中文](README.md) | **English**
+[简体中文](README.md) | **English** | [Español](README.es.md)
 
 [![Latest release](https://img.shields.io/github/v/release/passionsugar/silksong-godhome)](https://github.com/passionsugar/silksong-godhome/releases/latest)
 [![License](https://img.shields.io/github/license/passionsugar/silksong-godhome)](LICENSE)

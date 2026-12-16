@@ -92,6 +92,11 @@ internal sealed class BossDef
     {
         get
         {
+            // [es] Traducción desde languages/*.json (BOSS_<id>) si existe; si no, el JSON de datos como siempre.
+            if (L.TryGet("BOSS_" + Id) is string localized)
+            {
+                return localized;
+            }
             bool zh = L.IsChinese;
             string name = zh ? NameZh : NameEn;
             string? variant = zh ? VariantZh : VariantEn;
@@ -99,7 +104,7 @@ internal sealed class BossDef
         }
     }
 
-    public string Region => L.IsChinese ? RegionZh : RegionEn;
+    public string Region => L.TryGet("REGION_" + Id) ?? (L.IsChinese ? RegionZh : RegionEn);
 }
 
 /// <summary>

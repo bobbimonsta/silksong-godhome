@@ -75,11 +75,13 @@
       "id": "moss_mother",
       "name": {
         "zh": "苔藓之母",
-        "en": "Moss Mother"
+        "en": "Moss Mother",
+        "es": "Madremusgo"
       },
       "variant": {
         "zh": "初遇",
-        "en": "First Encounter"
+        "en": "First Encounter",
+        "es": "Primer encuentro"
       },
       "titleKey": "MOSSBONE_MOTHER",
       "tier": "boss",
@@ -87,7 +89,8 @@
       "region": {
         "key": "BONETOWN",
         "zh": "骸底镇",
-        "en": "Bone Bottom"
+        "en": "Bone Bottom",
+        "es": "Valle Óseo"
       },
       "scene": "Tut_03",
       "additive": false,
@@ -151,7 +154,8 @@
       "id": "bell_beast",
       "name": {
         "zh": "钟道兽",
-        "en": "Bell Beast"
+        "en": "Bell Beast",
+        "es": "Bestia Campana"
       },
       "variant": null,
       "titleKey": "BELLBEAST",
@@ -160,7 +164,8 @@
       "region": {
         "key": "PATH_OF_BONE",
         "zh": "髓骨洞窟",
-        "en": "The Marrow"
+        "en": "The Marrow",
+        "es": "La Médula"
       },
       "scene": "Bone_05_boss",
       "additive": true,
@@ -231,11 +236,13 @@
       "id": "lace_1",
       "name": {
         "zh": "蕾丝",
-        "en": "Lace"
+        "en": "Lace",
+        "es": "Lace"
       },
       "variant": {
         "zh": "初次交锋",
-        "en": "First Duel"
+        "en": "First Duel",
+        "es": "Primer duelo"
       },
       "titleKey": "LACE",
       "tier": "boss",
@@ -243,7 +250,8 @@
       "region": {
         "key": "DOCKS",
         "zh": "深坞",
-        "en": "Deep Docks"
+        "en": "Deep Docks",
+        "es": "Muelles Profundos"
       },
       "scene": "Bone_East_12",
       "additive": false,
@@ -295,7 +303,8 @@
       "id": "fourth_chorus",
       "name": {
         "zh": "第四圣咏团",
-        "en": "Fourth Chorus"
+        "en": "Fourth Chorus",
+        "es": "Cuarto Coro"
       },
       "variant": null,
       "titleKey": "SONG_GOLEM",
@@ -304,7 +313,8 @@
       "region": {
         "key": "WILDS",
         "zh": "远野",
-        "en": "Far Fields"
+        "en": "Far Fields",
+        "es": "Campos Lejanos"
       },
       "scene": "Bone_East_08_boss_golem",
       "additive": true,
@@ -432,11 +442,13 @@
       "id": "savage_beastfly",
       "name": {
         "zh": "残暴的兽蝇",
-        "en": "Savage Beastfly"
+        "en": "Savage Beastfly",
+        "es": "Moscabestia Salvaje"
       },
       "variant": {
         "zh": "野兽教堂",
-        "en": "Chapel of the Beast"
+        "en": "Chapel of the Beast",
+        "es": "Capilla de la Bestia"
       },
       "titleKey": "GIANT_BONE_FLYER",
       "tier": "boss",
@@ -444,7 +456,8 @@
       "region": {
         "key": "HUNTERS_NEST",
         "zh": "猎者小径",
-        "en": "Hunter’s March"
+        "en": "Hunter’s March",
+        "es": "Marcha del Cazador"
       },
       "scene": "Ant_19",
       "additive": false,
@@ -496,7 +509,8 @@
       "id": "sister_splinter",
       "name": {
         "zh": "碎裂者长姊",
-        "en": "Sister Splinter"
+        "en": "Sister Splinter",
+        "es": "Hermana Vastiguera"
       },
       "variant": null,
       "titleKey": "SPLINTER_QUEEN",
@@ -505,7 +519,8 @@
       "region": {
         "key": "SHELLWOOD_THICKET",
         "zh": "壳木林",
-        "en": "Shellwood"
+        "en": "Shellwood",
+        "es": "Bosque Coraza"
       },
       "scene": "Shellwood_18",
       "additive": false,
@@ -560,11 +575,13 @@
       "id": "skull_tyrant",
       "name": {
         "zh": "颅骨暴君",
-        "en": "Skull Tyrant"
+        "en": "Skull Tyrant",
+        "es": "Cráneo Tirano"
       },
       "variant": {
         "zh": "髓骨洞窟",
-        "en": "The Marrow"
+        "en": "The Marrow",
+        "es": "La Médula"
       },
       "titleKey": "SKULL_KING",
       "tier": "boss",
@@ -572,7 +589,8 @@
       "region": {
         "key": "PATH_OF_BONE",
         "zh": "髓骨洞窟",
-        "en": "The Marrow"
+        "en": "The Marrow",
+        "es": "La Médula"
       },
       "scene": "Bone_15",
       "additive": false,
@@ -615,7 +633,8 @@
       "id": "widow",
       "name": {
         "zh": "黑寡妇",
-        "en": "Widow"
+        "en": "Widow",
+        "es": "Viuda"
       },
       "variant": null,
       "titleKey": "SPINNER",
@@ -624,7 +643,8 @@
       "region": {
         "key": "BELLTOWN",
         "zh": "钟心镇",
-        "en": "Bellhart"
+        "en": "Bellhart",
+        "es": "Campanilla"
       },
       "scene": "Belltown_Shrine",
       "additive": false,
@@ -717,7 +737,8 @@
       "id": "great_conchflies",
       "name": {
         "zh": "巨型螺蝇",
-        "en": "Great Conchflies"
+        "en": "Great Conchflies",
+        "es": "Grandes Moscarolas"
       },
       "variant": null,
       "titleKey": "DRILLERS",
@@ -726,7 +747,8 @@
       "region": {
         "key": "JUDGE_STEPS",
         "zh": "风蚀长阶",
-        "en": "Blasted Steps"
+        "en": "Blasted Steps",
+        "es": "Escalones Ajados"
       },
       "scene": "Coral_11",
       "additive": false,
@@ -783,7 +805,8 @@
       "id": "moorwing",
       "name": {
         "zh": "荒沼翼主",
-        "en": "Moorwing"
+        "en": "Moorwing",
+        "es": "Bestia Alada del Páramo"
       },
       "variant": null,
       "titleKey": "VAMPIRE_GNAT",
@@ -792,7 +815,8 @@
       "region": {
         "key": "GREYMOOR",
         "zh": "灰沼",
-        "en": "Greymoor"
+        "en": "Greymoor",
+        "es": "Páramo Gris"
       },
       "scene": "Greymoor_05_boss",
       "additive": true,
@@ -850,7 +874,8 @@
       "id": "phantom",
       "name": {
         "zh": "幽影",
-        "en": "Phantom"
+        "en": "Phantom",
+        "es": "Fantasma"
       },
       "variant": null,
       "titleKey": "PHANTOM",
@@ -859,7 +884,8 @@
       "region": {
         "key": "CITY_OF_SONG",
         "zh": "圣堡",
-        "en": "The Citadel"
+        "en": "The Citadel",
+        "es": "La Ciudadela"
       },
       "scene": "Organ_01",
       "additive": false,
@@ -959,7 +985,8 @@
       "id": "last_judge",
       "name": {
         "zh": "末代裁决者",
-        "en": "Last Judge"
+        "en": "Last Judge",
+        "es": "Última Jueza"
       },
       "variant": null,
       "titleKey": "LAST_JUDGE",
@@ -968,7 +995,8 @@
       "region": {
         "key": "JUDGE_STEPS",
         "zh": "风蚀长阶",
-        "en": "Blasted Steps"
+        "en": "Blasted Steps",
+        "es": "Escalones Ajados"
       },
       "scene": "Coral_Judge_Arena",
       "additive": false,
@@ -1019,7 +1047,8 @@
       "id": "forebrothers",
       "name": {
         "zh": "监工兄弟西格尼斯 & 格隆",
-        "en": "Forebrothers Signis & Gron"
+        "en": "Forebrothers Signis & Gron",
+        "es": "Hermanos Mayores Signis y Gron"
       },
       "variant": null,
       "titleKey": "DOCK_GUARD_DUO",
@@ -1028,7 +1057,8 @@
       "region": {
         "key": "DOCKS",
         "zh": "深坞",
-        "en": "Deep Docks"
+        "en": "Deep Docks",
+        "es": "Muelles Profundos"
       },
       "scene": "Dock_09",
       "additive": false,
@@ -1110,7 +1140,8 @@
       "id": "gurr",
       "name": {
         "zh": "被放逐的格尔",
-        "en": "Gurr The Outcast"
+        "en": "Gurr The Outcast",
+        "es": "Gurr el Proscrito"
       },
       "variant": null,
       "titleKey": "HUNTER_TRAPPER",
@@ -1119,7 +1150,8 @@
       "region": {
         "key": "WILDS",
         "zh": "远野",
-        "en": "Far Fields"
+        "en": "Far Fields",
+        "es": "Campos Lejanos"
       },
       "scene": "Bone_East_18b",
       "additive": false,
@@ -1164,7 +1196,8 @@
       "id": "craggler",
       "name": {
         "zh": "悬峭兽",
-        "en": "Craggler"
+        "en": "Craggler",
+        "es": "Craggler"
       },
       "variant": null,
       "titleKey": null,
@@ -1173,7 +1206,8 @@
       "region": {
         "key": "PATH_OF_BONE",
         "zh": "髓骨洞窟",
-        "en": "The Marrow"
+        "en": "The Marrow",
+        "es": "La Médula"
       },
       "scene": "Crawl_04",
       "additive": false,
@@ -1217,7 +1251,8 @@
       "id": "lugoli",
       "name": {
         "zh": "失格大厨卢戈利",
-        "en": "Disgraced Chef Lugoli"
+        "en": "Disgraced Chef Lugoli",
+        "es": "Lugoli, chef caída en desgracia"
       },
       "variant": null,
       "titleKey": "CHEF",
@@ -1226,7 +1261,8 @@
       "region": {
         "key": "DUSTPENS",
         "zh": "罪途",
-        "en": "Sinner’s Road"
+        "en": "Sinner’s Road",
+        "es": "Camino del Pecador"
       },
       "scene": "Dust_Chef",
       "additive": false,
@@ -1280,7 +1316,8 @@
       "id": "groal",
       "name": {
         "zh": "伟大的格洛",
-        "en": "Groal The Great"
+        "en": "Groal The Great",
+        "es": "Groal el Grande"
       },
       "variant": null,
       "titleKey": "SWAMP_SHAMAN",
@@ -1289,7 +1326,8 @@
       "region": {
         "key": "SWAMP",
         "zh": "腐汁泽",
-        "en": "Bilewater"
+        "en": "Bilewater",
+        "es": "Aguas Biliares"
       },
       "scene": "Shadow_18",
       "additive": false,
@@ -1347,7 +1385,8 @@
       "id": "crawfather",
       "name": {
         "zh": "鸦虫教父",
-        "en": "Crawfather"
+        "en": "Crawfather",
+        "es": "Padre Cuervón"
       },
       "variant": null,
       "titleKey": "CROWFATHER",
@@ -1356,7 +1395,8 @@
       "region": {
         "key": "GREYMOOR",
         "zh": "灰沼",
-        "en": "Greymoor"
+        "en": "Greymoor",
+        "es": "Páramo Gris"
       },
       "scene": "Room_CrowCourt_02",
       "additive": false,
@@ -1411,7 +1451,8 @@
       "id": "father_of_the_flame",
       "name": {
         "zh": "炽焰之父",
-        "en": "Father of the Flame"
+        "en": "Father of the Flame",
+        "es": "Padre de la Llama"
       },
       "variant": null,
       "titleKey": "WICKER_BUG",
@@ -1420,7 +1461,8 @@
       "region": {
         "key": "WISP",
         "zh": "火灵竹丛",
-        "en": "Wisp Thicket"
+        "en": "Wisp Thicket",
+        "es": "Espesura Fatua"
       },
       "scene": "Belltown_08",
       "additive": false,
@@ -1533,7 +1575,8 @@
       "id": "voltvyrm",
       "name": {
         "zh": "伏特维姆",
-        "en": "Voltvyrm"
+        "en": "Voltvyrm",
+        "es": "Voltvyrm"
       },
       "variant": null,
       "titleKey": "ZAPNEST_BOSS",
@@ -1542,7 +1585,8 @@
       "region": {
         "key": "CORAL_CAVERNS",
         "zh": "卡拉卡沙川",
-        "en": "Sands of Karak"
+        "en": "Sands of Karak",
+        "es": "Arenas de Karak"
       },
       "scene": "Coral_29",
       "additive": false,
@@ -1595,7 +1639,8 @@
       "id": "raging_conchfly",
       "name": {
         "zh": "狂暴的螺蝇",
-        "en": "Raging Conchfly"
+        "en": "Raging Conchfly",
+        "es": "Moscarola Furiosa"
       },
       "variant": null,
       "titleKey": "DRILLER_SOLO",
@@ -1604,7 +1649,8 @@
       "region": {
         "key": "CORAL_CAVERNS",
         "zh": "卡拉卡沙川",
-        "en": "Sands of Karak"
+        "en": "Sands of Karak",
+        "es": "Arenas de Karak"
       },
       "scene": "Coral_27",
       "additive": false,
@@ -1650,7 +1696,8 @@
       "id": "broodmother",
       "name": {
         "zh": "育母",
-        "en": "Broodmother"
+        "en": "Broodmother",
+        "es": "Madre Ponedora"
       },
       "variant": null,
       "titleKey": "BROODMOTHER",
@@ -1659,7 +1706,8 @@
       "region": {
         "key": "THE_SLAB",
         "zh": "罪石牢狱",
-        "en": "The Slab"
+        "en": "The Slab",
+        "es": "La Losa"
       },
       "scene": "Slab_16b",
       "additive": false,
@@ -1708,7 +1756,8 @@
       "id": "first_sinner",
       "name": {
         "zh": "原初罪者",
-        "en": "First Sinner"
+        "en": "First Sinner",
+        "es": "Pecadora Original"
       },
       "variant": null,
       "titleKey": "FIRST_WEAVER",
@@ -1717,7 +1766,8 @@
       "region": {
         "key": "THE_SLAB",
         "zh": "罪石牢狱",
-        "en": "The Slab"
+        "en": "The Slab",
+        "es": "La Losa"
       },
       "scene": "Slab_10b",
       "additive": false,
@@ -1800,7 +1850,8 @@
       "id": "cogwork_dancers",
       "name": {
         "zh": "机枢舞者",
-        "en": "Cogwork Dancers"
+        "en": "Cogwork Dancers",
+        "es": "Bailarines Mecánicos"
       },
       "variant": null,
       "titleKey": "COGWORK_DANCERS",
@@ -1809,7 +1860,8 @@
       "region": {
         "key": "COG_CORE",
         "zh": "机枢核心",
-        "en": "Cogwork <br>Core"
+        "en": "Cogwork <br>Core",
+        "es": "Núcleo <br>Mecánico"
       },
       "scene": "Cog_Dancers_boss",
       "additive": true,
@@ -1907,7 +1959,8 @@
       "id": "trobbio",
       "name": {
         "zh": "特罗比奥",
-        "en": "Trobbio"
+        "en": "Trobbio",
+        "es": "Trobbio"
       },
       "variant": null,
       "titleKey": "TROBBIO",
@@ -1916,7 +1969,8 @@
       "region": {
         "key": "CITY_OF_SONG",
         "zh": "圣堡",
-        "en": "The Citadel"
+        "en": "The Citadel",
+        "es": "La Ciudadela"
       },
       "scene": "Library_13",
       "additive": false,
@@ -1977,7 +2031,8 @@
       "id": "the_unravelled",
       "name": {
         "zh": "失缚怨魂",
-        "en": "The Unravelled"
+        "en": "The Unravelled",
+        "es": "Los Desentrañados"
       },
       "variant": null,
       "titleKey": "WARD_BOSS",
@@ -1986,7 +2041,8 @@
       "region": {
         "key": "WARD",
         "zh": "白愈厅",
-        "en": "Whiteward"
+        "en": "Whiteward",
+        "es": "Ala Blanca"
       },
       "scene": "Ward_02_boss",
       "additive": true,
@@ -2101,7 +2157,8 @@
       "id": "second_sentinel",
       "name": {
         "zh": "次席戍卫",
-        "en": "Second Sentinel"
+        "en": "Second Sentinel",
+        "es": "Segundo Centinela"
       },
       "variant": null,
       "titleKey": "SONG_KNIGHT",
@@ -2110,7 +2167,8 @@
       "region": {
         "key": "HANG",
         "zh": "高庭",
-        "en": "High Halls"
+        "en": "High Halls",
+        "es": "Altos Salones"
       },
       "scene": "Hang_17b",
       "additive": false,
@@ -2155,11 +2213,13 @@
       "id": "lace_2",
       "name": {
         "zh": "蕾丝",
-        "en": "Lace"
+        "en": "Lace",
+        "es": "Lace"
       },
       "variant": {
         "zh": "高塔之战",
-        "en": "Tower Duel"
+        "en": "Tower Duel",
+        "es": "Duelo en la torre"
       },
       "titleKey": "LACE",
       "tier": "boss",
@@ -2167,7 +2227,8 @@
       "region": {
         "key": "CRADLE",
         "zh": "摇篮圣所",
-        "en": "The Cradle"
+        "en": "The Cradle",
+        "es": "La Cuna"
       },
       "scene": "Song_Tower_01",
       "additive": false,
@@ -2222,7 +2283,8 @@
       "id": "grand_mother_silk",
       "name": {
         "zh": "崇高圣母灵丝",
-        "en": "Grand Mother Silk"
+        "en": "Grand Mother Silk",
+        "es": "Gran Madre Seda"
       },
       "variant": null,
       "titleKey": "SILK",
@@ -2231,7 +2293,8 @@
       "region": {
         "key": "CRADLE",
         "zh": "摇篮圣所",
-        "en": "The Cradle"
+        "en": "The Cradle",
+        "es": "La Cuna"
       },
       "scene": "Cradle_03",
       "additive": false,
@@ -2390,7 +2453,8 @@
       "id": "garmond_zaza",
       "name": {
         "zh": "加蒙德 & 扎扎",
-        "en": "Garmond And Zaza"
+        "en": "Garmond And Zaza",
+        "es": "Garmond y Zaza"
       },
       "variant": null,
       "titleKey": "GARMOND",
@@ -2399,7 +2463,8 @@
       "region": {
         "key": "CITY_OF_SONG",
         "zh": "圣堡",
-        "en": "The Citadel"
+        "en": "The Citadel",
+        "es": "La Ciudadela"
       },
       "scene": "Library_09",
       "additive": false,
@@ -2514,7 +2579,8 @@
       "id": "cogwork_clapper",
       "name": {
         "zh": "机枢击钹者",
-        "en": "Cogwork Clapper"
+        "en": "Cogwork Clapper",
+        "es": "Repicador Mecánico"
       },
       "variant": null,
       "titleKey": null,
@@ -2523,7 +2589,8 @@
       "region": {
         "key": "CITY_OF_SONG",
         "zh": "圣堡",
-        "en": "The Citadel"
+        "en": "The Citadel",
+        "es": "La Ciudadela"
       },
       "scene": "Cog_07",
       "additive": false,
@@ -2570,7 +2637,8 @@
       "id": "shakra",
       "name": {
         "zh": "沙克拉",
-        "en": "Shakra"
+        "en": "Shakra",
+        "es": "Shakra"
       },
       "variant": null,
       "titleKey": "MAPPER",
@@ -2579,7 +2647,8 @@
       "region": {
         "key": "GREYMOOR",
         "zh": "灰沼",
-        "en": "Greymoor"
+        "en": "Greymoor",
+        "es": "Páramo Gris"
       },
       "scene": "Greymoor_08_mapper",
       "additive": true,
@@ -2736,7 +2805,8 @@
       "id": "clover_dancers",
       "name": {
         "zh": "三叶草舞者",
-        "en": "Clover Dancers"
+        "en": "Clover Dancers",
+        "es": "Bailarines Trifolios"
       },
       "variant": null,
       "titleKey": "CLOVER_DANCERS",
@@ -2745,7 +2815,8 @@
       "region": {
         "key": "CLOVER",
         "zh": "翠庭",
-        "en": "Verdania"
+        "en": "Verdania",
+        "es": "Verdania"
       },
       "scene": "Clover_10",
       "additive": false,
@@ -2835,7 +2906,8 @@
       "id": "palestag",
       "name": {
         "zh": "苍白苜鹿",
-        "en": "Palestag"
+        "en": "Palestag",
+        "es": "Palicierva"
       },
       "variant": null,
       "titleKey": "WHITE_CLOVERSTAG",
@@ -2844,7 +2916,8 @@
       "region": {
         "key": "CLOVER",
         "zh": "翠庭",
-        "en": "Verdania"
+        "en": "Verdania",
+        "es": "Verdania"
       },
       "scene": "Clover_19",
       "additive": false,
@@ -2892,7 +2965,8 @@
       "id": "nyleth",
       "name": {
         "zh": "尼莱斯",
-        "en": "Nyleth"
+        "en": "Nyleth",
+        "es": "Nyleth"
       },
       "variant": null,
       "titleKey": "FLOWER_QUEEN",
@@ -2901,7 +2975,8 @@
       "region": {
         "key": "MEMORY",
         "zh": "忆境",
-        "en": "Memory"
+        "en": "Memory",
+        "es": "Memorium"
       },
       "scene": "Shellwood_11b_Memory",
       "additive": false,
@@ -2966,7 +3041,8 @@
       "id": "crust_king_khann",
       "name": {
         "zh": "壳王卡汗",
-        "en": "Crust King Khann"
+        "en": "Crust King Khann",
+        "es": "Rey de la Corteza Khann"
       },
       "variant": null,
       "titleKey": "CORAL_KING",
@@ -2975,7 +3051,8 @@
       "region": {
         "key": "MEMORY",
         "zh": "忆境",
-        "en": "Memory"
+        "en": "Memory",
+        "es": "Memorium"
       },
       "scene": "Memory_Coral_Tower",
       "additive": false,
@@ -3029,7 +3106,8 @@
       "id": "karmelita",
       "name": {
         "zh": "斯卡尔歌后卡梅莉塔",
-        "en": "Skarrsinger Karmelita"
+        "en": "Skarrsinger Karmelita",
+        "es": "Karmelita, la Cantante Skarr"
       },
       "variant": null,
       "titleKey": "HUNTER_QUEEN",
@@ -3038,7 +3116,8 @@
       "region": {
         "key": "MEMORY",
         "zh": "忆境",
-        "en": "Memory"
+        "en": "Memory",
+        "es": "Memorium"
       },
       "scene": "Memory_Ant_Queen",
       "additive": false,
@@ -3113,7 +3192,8 @@
       "id": "seth",
       "name": {
         "zh": "圣所守卫者赛斯",
-        "en": "Shrine Guardian Seth"
+        "en": "Shrine Guardian Seth",
+        "es": "Seth, Guardián del Santuario"
       },
       "variant": null,
       "titleKey": "SETH",
@@ -3122,7 +3202,8 @@
       "region": {
         "key": "SHELLWOOD_THICKET",
         "zh": "壳木林",
-        "en": "Shellwood"
+        "en": "Shellwood",
+        "es": "Bosque Coraza"
       },
       "scene": "Shellwood_22",
       "additive": false,
@@ -3175,7 +3256,8 @@
       "id": "lost_garmond",
       "name": {
         "zh": "失心加蒙德",
-        "en": "Lost Garmond"
+        "en": "Lost Garmond",
+        "es": "Garmond Perdido"
       },
       "variant": null,
       "titleKey": "GARMOND_BT",
@@ -3184,7 +3266,8 @@
       "region": {
         "key": "JUDGE_STEPS",
         "zh": "风蚀长阶",
-        "en": "Blasted Steps"
+        "en": "Blasted Steps",
+        "es": "Escalones Ajados"
       },
       "scene": "Coral_33",
       "additive": false,
@@ -3259,7 +3342,8 @@
       "id": "plasmified_zango",
       "name": {
         "zh": "生质异化的赞戈",
-        "en": "Plasmified Zango"
+        "en": "Plasmified Zango",
+        "es": "Zango Plasmificado"
       },
       "variant": null,
       "titleKey": "BLUE_ASSISTANT",
@@ -3268,7 +3352,8 @@
       "region": {
         "key": "CRAWLSPACE",
         "zh": "沙噬虫道",
-        "en": "Wormways"
+        "en": "Wormways",
+        "es": "Gusaneras"
       },
       "scene": "Crawl_10",
       "additive": false,
@@ -3315,7 +3400,8 @@
       "id": "pinstress",
       "name": {
         "zh": "针姬",
-        "en": "Pinstress"
+        "en": "Pinstress",
+        "es": "Alfilera"
       },
       "variant": null,
       "titleKey": "PINSTRESS",
@@ -3324,7 +3410,8 @@
       "region": {
         "key": "PEAK",
         "zh": "雪灵山",
-        "en": "Mount Fay"
+        "en": "Mount Fay",
+        "es": "Monte Fay"
       },
       "scene": "Peak_07",
       "additive": false,
@@ -3414,7 +3501,8 @@
       "id": "watcher_at_the_edge",
       "name": {
         "zh": "边陲守望者",
-        "en": "Watcher at the Edge"
+        "en": "Watcher at the Edge",
+        "es": "Vigilante de la Frontera"
       },
       "variant": null,
       "titleKey": "GREY_CORAL_WARRIOR",
@@ -3423,7 +3511,8 @@
       "region": {
         "key": "CORAL_CAVERNS",
         "zh": "卡拉卡沙川",
-        "en": "Sands of Karak"
+        "en": "Sands of Karak",
+        "es": "Arenas de Karak"
       },
       "scene": "Coral_39",
       "additive": false,
@@ -3472,7 +3561,8 @@
       "id": "bell_eater",
       "name": {
         "zh": "噬钟者",
-        "en": "Bell Eater"
+        "en": "Bell Eater",
+        "es": "Tragacampanas"
       },
       "variant": null,
       "titleKey": "BIG_CENTIPEDE",
@@ -3481,7 +3571,8 @@
       "region": {
         "key": "BELLTOWN",
         "zh": "钟心镇",
-        "en": "Bellhart"
+        "en": "Bellhart",
+        "es": "Campanilla"
       },
       "scene": "Bellway_Centipede_Arena",
       "additive": false,
@@ -3545,7 +3636,8 @@
       "id": "summoned_saviour",
       "name": {
         "zh": "蒙召救主",
-        "en": "Summoned Saviour"
+        "en": "Summoned Saviour",
+        "es": "Salvador Invocado"
       },
       "variant": null,
       "titleKey": "ABYSS_MASS",
@@ -3554,7 +3646,8 @@
       "region": {
         "key": "PATH_OF_BONE",
         "zh": "髓骨洞窟",
-        "en": "The Marrow"
+        "en": "The Marrow",
+        "es": "La Médula"
       },
       "scene": "Bone_Steel_Servant",
       "additive": false,
@@ -3618,7 +3711,8 @@
       "id": "tormented_trobbio",
       "name": {
         "zh": "痛苦的特罗比奥",
-        "en": "Tormented Trobbio"
+        "en": "Tormented Trobbio",
+        "es": "Trobbio Atormentado"
       },
       "variant": null,
       "titleKey": "TORMENTED_TROBBIO",
@@ -3627,7 +3721,8 @@
       "region": {
         "key": "CITY_OF_SONG",
         "zh": "圣堡",
-        "en": "The Citadel"
+        "en": "The Citadel",
+        "es": "La Ciudadela"
       },
       "scene": "Library_13",
       "additive": false,
@@ -3703,11 +3798,13 @@
       "id": "skull_tyrant_invasion",
       "name": {
         "zh": "颅骨暴君",
-        "en": "Skull Tyrant"
+        "en": "Skull Tyrant",
+        "es": "Cráneo Tirano"
       },
       "variant": {
         "zh": "入侵骸底镇",
-        "en": "Bone Bottom Invasion"
+        "en": "Bone Bottom Invasion",
+        "es": "Invasión del Valle Óseo"
       },
       "titleKey": "SKULL_KING",
       "tier": "boss",
@@ -3715,7 +3812,8 @@
       "region": {
         "key": "BONETOWN",
         "zh": "骸底镇",
-        "en": "Bone Bottom"
+        "en": "Bone Bottom",
+        "es": "Valle Óseo"
       },
       "scene": "Bonetown_boss",
       "additive": true,
@@ -3856,11 +3954,13 @@
       "id": "moss_mother_duo",
       "name": {
         "zh": "苔藓之母",
-        "en": "Moss Mother"
+        "en": "Moss Mother",
+        "es": "Madremusgo"
       },
       "variant": {
         "zh": "织巢双生",
-        "en": "Weavenest Pair"
+        "en": "Weavenest Pair",
+        "es": "Pareja del Nido de Tejedora"
       },
       "titleKey": "MOSSBONE_MOTHER",
       "tier": "boss",
@@ -3868,7 +3968,8 @@
       "region": {
         "key": "WEAVER_SHRINE",
         "zh": "阿特拉织巢",
-        "en": "Weavenest Atla"
+        "en": "Weavenest Atla",
+        "es": "Nido de Tejedora Atla"
       },
       "scene": "Weave_03",
       "additive": false,
@@ -3923,11 +4024,13 @@
       "id": "savage_beastfly_2",
       "name": {
         "zh": "残暴的兽蝇",
-        "en": "Savage Beastfly"
+        "en": "Savage Beastfly",
+        "es": "Moscabestia Salvaje"
       },
       "variant": {
         "zh": "远野再临",
-        "en": "Far Fields Return"
+        "en": "Far Fields Return",
+        "es": "Campos Lejanos"
       },
       "titleKey": "GIANT_BONE_FLYER",
       "tier": "boss",
@@ -3935,7 +4038,8 @@
       "region": {
         "key": "WILDS",
         "zh": "远野",
-        "en": "Far Fields"
+        "en": "Far Fields",
+        "es": "Campos Lejanos"
       },
       "scene": "Bone_East_08_boss_beastfly",
       "additive": true,
@@ -4045,7 +4149,8 @@
       "id": "huge_flea",
       "name": {
         "zh": "巨蚤",
-        "en": "Huge Flea"
+        "en": "Huge Flea",
+        "es": "Pulga Enorme"
       },
       "variant": null,
       "titleKey": null,
@@ -4054,7 +4159,8 @@
       "region": {
         "key": "CITY_OF_SONG",
         "zh": "圣堡",
-        "en": "The Citadel"
+        "en": "The Citadel",
+        "es": "La Ciudadela"
       },
       "scene": "Arborium_08",
       "additive": false,
@@ -4115,7 +4221,8 @@
       "id": "lost_lace",
       "name": {
         "zh": "失心蕾丝",
-        "en": "Lost Lace"
+        "en": "Lost Lace",
+        "es": "Lace Perdida"
       },
       "variant": null,
       "titleKey": "LOST_LACE",
@@ -4124,7 +4231,8 @@
       "region": {
         "key": "ABYSS",
         "zh": "深渊",
-        "en": "The Abyss"
+        "en": "The Abyss",
+        "es": "El Abismo"
       },
       "scene": "Abyss_Cocoon",
       "additive": false,
@@ -4195,11 +4303,13 @@
       "id": "captain_blueblood",
       "name": {
         "zh": "蓝血船长",
-        "en": "Captain Blueblood"
+        "en": "Captain Blueblood",
+        "es": "Capitán Sangreazul"
       },
       "variant": {
         "zh": "纺络湾袭击",
-        "en": "Pharloom Bay Assault"
+        "en": "Pharloom Bay Assault",
+        "es": "Asalto a la bahía"
       },
       "titleKey": "BAY_PIRATE_BOSS",
       "tier": "boss",
@@ -4207,7 +4317,8 @@
       "region": {
         "key": "PHARLOOM_BAY",
         "zh": "纺络湾",
-        "en": "Pharloom Bay"
+        "en": "Pharloom Bay",
+        "es": "Bahía de Telalejana"
       },
       "scene": "Bay_01_boss",
       "additive": true,
@@ -4317,11 +4428,13 @@
       "id": "captain_blueblood_2",
       "name": {
         "zh": "蓝血船长",
-        "en": "Captain Blueblood"
+        "en": "Captain Blueblood",
+        "es": "Capitán Sangreazul"
       },
       "variant": {
         "zh": "孵育崖决战",
-        "en": "Hatchery Rock"
+        "en": "Hatchery Rock",
+        "es": "Roca Eclosión"
       },
       "titleKey": "BAY_PIRATE_BOSS",
       "tier": "boss",
@@ -4329,7 +4442,8 @@
       "region": {
         "key": "UNDERSEA",
         "zh": "地下海",
-        "en": "Undersea"
+        "en": "Undersea",
+        "es": "Sotomar"
       },
       "scene": "Bay_Treasure_Island",
       "additive": false,
@@ -4418,7 +4532,8 @@
       "id": "dreadclaw",
       "name": {
         "zh": "恐怖之爪",
-        "en": "Dreadclaw"
+        "en": "Dreadclaw",
+        "es": "Garra Pavorosa"
       },
       "variant": null,
       "titleKey": "BAY_PIRATE_KELP",
@@ -4427,7 +4542,8 @@
       "region": {
         "key": "KELP_FOREST",
         "zh": "溺亡海渊",
-        "en": "Drowned Depths"
+        "en": "Drowned Depths",
+        "es": "Profundidades Ahogadas"
       },
       "scene": "Bay_Cave_11",
       "additive": false,
@@ -4490,7 +4606,8 @@
       "id": "abersham",
       "name": {
         "zh": "贪食者阿伯沙姆",
-        "en": "Abersham the Insatiable"
+        "en": "Abersham the Insatiable",
+        "es": "Abersham el Insaciable"
       },
       "variant": null,
       "titleKey": "BAY_GULL_BOSS",
@@ -4499,7 +4616,8 @@
       "region": {
         "key": "UNDERSEA",
         "zh": "地下海",
-        "en": "Undersea"
+        "en": "Undersea",
+        "es": "Sotomar"
       },
       "scene": "Bay_Island_Pillars",
       "additive": false,
@@ -4546,7 +4664,8 @@
       "id": "plasmalax",
       "name": {
         "zh": "生质拉克斯",
-        "en": "Plasmalax"
+        "en": "Plasmalax",
+        "es": "Plasmalax"
       },
       "variant": null,
       "titleKey": "BAY_BLUE_WHALE",
@@ -4555,7 +4674,8 @@
       "region": {
         "key": "UNDERSEA",
         "zh": "地下海",
-        "en": "Undersea"
+        "en": "Undersea",
+        "es": "Sotomar"
       },
       "scene": "Bay_Island_Basement_boss",
       "additive": true,
@@ -4640,7 +4760,8 @@
       "id": "plasmidia",
       "name": {
         "zh": "生质迪娅",
-        "en": "Plasmidia"
+        "en": "Plasmidia",
+        "es": "Plasmidia"
       },
       "variant": null,
       "titleKey": "BAY_BLUE_ANGEL",
@@ -4649,7 +4770,8 @@
       "region": {
         "key": "KELP_FOREST",
         "zh": "溺亡海渊",
-        "en": "Drowned Depths"
+        "en": "Drowned Depths",
+        "es": "Profundidades Ahogadas"
       },
       "scene": "Bay_Cave_10",
       "additive": false,

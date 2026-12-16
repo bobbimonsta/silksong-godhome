@@ -24,6 +24,27 @@ internal static class L
         return key;
     }
 
+    /// <summary>
+    /// [es] Igual que Get, pero devuelve null si la clave no existe en el idioma actual (ni en el de reserva).
+    /// Permite traducir los nombres de jefes, zonas, estatuas y panteones desde languages/*.json
+    /// a cualquier idioma, no solo a chino o inglés.
+    /// </summary>
+    internal static string? TryGet(string key)
+    {
+        try
+        {
+            if (Language.Has(key, Sheet))
+            {
+                return Language.Get(key, Sheet);
+            }
+        }
+        catch (Exception)
+        {
+            // Igual que en Get: el sistema de idioma aún no está listo.
+        }
+        return null;
+    }
+
     internal static string F(string key, params object[] args)
     {
         try

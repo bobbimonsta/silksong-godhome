@@ -1,0 +1,116 @@
+# El Telar del Recuerdo · 织忆圣所
+
+[简体中文](README.md) | [English](README.en.md) | **Español**
+
+Un Hogar de Dioses para *Hollow Knight: Silksong*: revive 56 combates contra jefes desde sus estatuas, supera cinco panteones y sube el reto con niveles de dificultad y vínculos.
+Si también tienes instalado *Hollow Knight*, el vestíbulo, la Sala de los Dioses y las puertas de los panteones usan las escenas originales del Hogar de Dioses.
+
+Plugin para BepInEx 5. Proyecto no oficial hecho por fans, sin relación con Team Cherry.
+
+> **Este repositorio es un fork** de [passionsugar/silksong-godhome](https://github.com/passionsugar/silksong-godhome) con traducción al español.
+> Todo el mérito del mod es de su autor original. Aquí solo se añade el español y los cambios mínimos para que se vea bien. Los detalles están en [Cambios de este fork](#cambios-de-este-fork).
+
+![La puerta del quinto panteón, el Panteón de Telalejana (en el tejado del Hogar de Dioses de Hollow Knight)](docs/img/readme/banner-pantheon-of-pharloom.jpg)
+
+## Cambios de este fork
+
+En el mod original, los menús se pueden traducir con archivos de idioma, pero los nombres de jefes, zonas, estatuas y panteones solo existen en chino e inglés: el código elige `zh` si el juego está en chino y `en` en cualquier otro caso. Por eso, aunque añadieras un `es.json`, esos nombres seguían saliendo en inglés.
+
+Cambios:
+
+- **`languages/es.json` (nuevo):** traducción completa al español de todos los textos del mod, más los nombres de jefes (`BOSS_<id>`), zonas (`REGION_<id>`), estatuas (`STATUE_<id>`) y panteones (`PAN_NAME_<id>`, `PAN_DESC_<id>`).
+- **Nombres traducibles (código):** `BossDef.DisplayName`, `BossDef.Region`, `StatueDef.Name`, `PantheonDef.DisplayName` y `PantheonDef.Description` buscan primero esas claves en el archivo de idioma del juego. Si no las encuentran, todo funciona exactamente igual que antes (chino o inglés desde los JSON de datos). Así cualquier idioma, no solo el español, puede traducir los nombres con su propio archivo en `languages/`.
+- **`L.TryGet` (código):** igual que `L.Get`, pero devuelve `null` si la clave no existe, para poder volver al comportamiento original.
+- **Título que se ajusta solo (código):** en el panel de dificultad de cada estatua, el nombre del jefe se encoge si no cabe en una línea (mínimo 28 puntos). Los nombres en español suelen ser más largos que en inglés y se montaban unos encima de otros.
+- **`data/bosses.json` y `data/pantheons.json`:** se añade un campo `"es"` junto a `"zh"` y `"en"`, de referencia. Los campos `"zh"` y `"en"` no cambian. El juego toma el texto en español de `languages/es.json`.
+
+Criterios de traducción:
+
+- Se usan los nombres oficiales de la versión en español de *Silksong*: Madremusgo, Bestia Campana, Hermana Vastiguera, Alfilera, Telalejana, Valle Óseo, Ciudadela, blasones (no "emblemas"), Carrete de Seda, etc.
+- Los términos que vienen de *Hollow Knight* siguen la traducción oficial de aquel juego: Hogar de Dioses, panteones y **vínculos** (los *bindings*).
+- Los nombres que se inventó el autor del mod, como los cinco panteones, los niveles de dificultad o el propio Telar del Recuerdo, se han traducido intentando mantener la idea del original.
+
+Si el juego está en otro idioma, el mod se comporta igual que el original.
+
+## Inicio rápido
+
+1. Descarga el archivo de la [última versión](../../releases/latest), extráelo entero y cierra el juego. En Windows, haz doble clic en `install.bat`. Para macOS y Linux, consulta [Instalación](#instalación).
+2. Pon el juego en **español** desde sus opciones.
+3. En el menú principal, elige una **ranura de guardado vacía** y, en la selección de modo, «Telar del Recuerdo». Empiezas con todas las habilidades, herramientas y blasones.
+4. Acércate a una estatua y pulsa Arriba, elige la dificultad y lucha. Al terminar vuelves a la estatua. Para encadenar jefes, ve a la puerta de un panteón.
+
+Tus partidas normales no se tocan: el mod solo cambia cosas dentro de esta partida.
+
+## Capturas
+
+| | |
+|:---:|:---:|
+| ![Estatuas en la Sala de los Dioses](docs/img/readme/workshop-statues.jpg) | ![Elegir la dificultad en una estatua](docs/img/readme/statue-challenge.jpg) |
+| **Sala de los Dioses:** cada estatua es un combate contra un jefe de Silksong | **Panel de desafío:** elige la dificultad en la estatua |
+| ![Desafío de panteón](docs/img/readme/pantheon-challenge.jpg) | ![Un combate contra un jefe](docs/img/readme/boss-fight.jpg) |
+| **Panteones:** cualquier combinación de los cuatro vínculos | **El combate:** en la arena original del jefe; al terminar vuelves a la estatua |
+| ![El tablero de resumen](docs/img/readme/boss-board.jpg) | ![La galería de estatuas del Telar](docs/img/readme/loom-gallery.jpg) |
+| **Tablero de resumen:** todos los jefes, con una marca en los que ya has vencido | **Sin Hollow Knight:** una galería de estatuas hecha con recursos de Silksong |
+
+Las capturas son de la versión en chino del juego. Todas menos la última muestran el Hogar de Dioses de Hollow Knight, que se usa cuando *Hollow Knight* está instalado.
+
+## Características
+
+- **56 combates contra jefes**, seis de ellos de Sea of Sorrow. Tres niveles de dificultad:
+  - **Tejido Simple:** la dificultad original.
+  - **Tejido Doble:** recibes el doble de daño.
+  - **Hilo Cortado:** un solo golpe y mueres.
+- **Cinco panteones:** el de la Aguja, el del Intérprete, el de la Cantora y el del Vigilante tienen 12 combates cada uno, con un punto de descanso tras el sexto. Al superar los cuatro se abre el quinto, el Panteón de Telalejana: 48 combates con un descanso cada seis. Al final, una pantalla de resultados registra tu tiempo, los vínculos que usaste y si lo hiciste sin recibir daño.
+- **Cuatro vínculos**, como en el Hogar de Dioses de Hollow Knight:
+  - **Aguja:** se limita el nivel de mejora de la Aguja.
+  - **Máscaras:** se limitan tus máscaras.
+  - **Herramientas o blasón:** elige uno en las opciones de juego. Con herramientas, ninguna herramienta funciona; con blasón, se sellan las ranuras amarillas y azules.
+  - **Seda:** se limita tu carrete de seda.
+
+  Se eligen en la puerta de cada panteón. Con *Hollow Knight* instalado, el atril de vínculos de la entrada de la Sala de los Dioses también los aplica a los combates de las estatuas.
+- **Música de combate del Hogar de Dioses:** como en el Hogar de Dioses de Hollow Knight, Alfilera, Shakra, Garmond y Zaza y Garmond Perdido suenan aquí con un tema de combate del Hogar de Dioses. En las opciones de sonido también puedes elegir Todos (cualquier jefe sin tema propio usa ese tema) o volver a la música original.
+- **El Hogar de Dioses de Hollow Knight (opcional):** si *Hollow Knight* está instalado en el mismo PC, esta partida usa las escenas originales del Hogar de Dioses: el vestíbulo, la Sala de los Dioses, las puertas de los panteones, las aguas termales del descanso y los efectos y sonidos de transición de los panteones. Se leen al jugar desde tu propia copia del juego; este repositorio y los archivos de las versiones no incluyen nada de ninguno de los dos juegos. Sin *Hollow Knight*, tienes el santuario del Telar, hecho con recursos de Silksong.
+- **Partidas seguras:** durante un combate el juego guarda tu estado de antes del combate y vuelves a él tanto si ganas como si mueres. En esta partida no se desbloquean logros de Steam.
+
+## Instalación
+
+**Instalación en un clic:** descarga el archivo de [Versiones](../../releases), extráelo entero y cierra el juego:
+
+- **Windows:** doble clic en `install.bat`. Para desinstalar, doble clic en `uninstall.bat`. Si el juego está en otra carpeta, ejecuta `install.ps1 -GameDir "<carpeta del juego>"`; añade `-WithRepacker` para forzar la instalación de UnitySceneRepacker.
+- **macOS / Linux** (incluido SteamOS; el soporte de Linux es experimental y no está probado): abre una terminal en la carpeta extraída y ejecuta `bash install.sh`. Para desinstalar, `bash install.sh --uninstall`; añade `--game-dir "<carpeta del juego>"` si el juego está en otra carpeta. Después pon en las opciones de lanzamiento de Steam:
+  - Mac Intel, Linux nativo: `./run_bepinex.sh %command%`
+  - Apple Silicon (serie M): `arch -x86_64 ./run_bepinex.sh %command%`. El `libdoorstop.dylib` de `BepInExPack_Silksong` solo existe para `x86_64`, así que el juego tiene que ir por Rosetta 2 con `arch -x86_64`.
+- **r2modman, Gale, Cogfly y otros gestores de mods:** no uses el instalador. Instala las dependencias desde el gestor y copia el contenido de `BepInEx/plugins/Godhome` del archivo en una carpeta dentro de `BepInEx/plugins` del perfil (consulta la instalación manual en el `README.txt` del archivo). No importes el zip directamente: no tiene el formato de Thunderstore.
+
+El instalador busca el juego en tus bibliotecas de Steam, instala BepInEx y los plugins necesarios desde Thunderstore si faltan (y UnitySceneRepacker si *Hollow Knight* está instalado) y copia el mod en `BepInEx/plugins/Godhome`. Nunca toca tus partidas ni los archivos del juego. **Para actualizar**, extrae el archivo nuevo en una carpeta nueva y vacía y vuelve a ejecutar el instalador.
+
+Necesitas (el instalador se encarga):
+
+- *Hollow Knight: Silksong* 1.1.33339 (la actualización de Sea of Sorrow) o posterior (probado en la 1.1.33404). Para la versión antigua 1.0.30000, usa la 0.14.0 del mod original.
+- BepInEx 5 (`silksong_modding-BepInExPack_Silksong` 1.0.3)
+- Plugins necesarios (en Thunderstore): `silksong_modding-DataManager` 1.2.2 y `silksong_modding-I18N` 1.1.1
+- Para el Hogar de Dioses de Hollow Knight (opcional): `jakobhellermann-UnitySceneRepacker` 0.3.0 y el propio *Hollow Knight*. Las instalaciones de Steam se detectan solas; si no, pon la carpeta de *Hollow Knight* en `Experimental.Hk1GameDir`, dentro de `BepInEx\config\local.silksong.godhome.cfg`.
+
+## Preguntas frecuentes
+
+- **Tengo *Hollow Knight*, pero me sale el santuario del Telar.** El Hogar de Dioses de Hollow Knight necesita UnitySceneRepacker 0.3.0; el instalador lo añade si encuentra *Hollow Knight*. Si *Hollow Knight* no está en la ubicación por defecto de Steam, configura `Experimental.Hk1GameDir`.
+- **No quiero el Hogar de Dioses de Hollow Knight.** Pon `Experimental.Hk1Godhome` en `false` en la configuración para usar el santuario del Telar hecho con recursos de Silksong.
+- **¿Afecta a mis partidas normales?** No. El modo solo funciona en su propia partida; en las demás el mod no cambia nada.
+- **Veo nombres en inglés aunque el juego está en español.** Comprueba que el idioma del juego es español y que existe `languages/es.json` junto a `Godhome.dll`. Si acabas de cambiar el idioma y algo sigue en inglés, reinicia el juego.
+- **¿Cómo informo de un problema?** Si es de la traducción, abre una [incidencia en este fork](../../issues). Si es del funcionamiento del mod, comprueba primero si también pasa en inglés y, en ese caso, avisa en el [repositorio original](https://github.com/passionsugar/silksong-godhome/issues) con el archivo `BepInEx\LogOutput.log`.
+
+## Compilar desde el código
+
+Igual que en el original:
+
+- Necesitas el SDK de .NET (el original se desarrolla con la 10.0; el proyecto usa la última versión de C#, así que los SDK antiguos pueden fallar).
+- Referencias del juego: todavía no hay `Silksong.GameLibs` para la versión 1.1 (Sea of Sorrow), así que hay que generarlas desde el juego con BepInEx instalado:
+  `powershell -File scripts/make-reflibs.ps1 -Game <carpeta del juego> -Out <carpeta de salida>` (`pwsh` en macOS/Linux),
+  y después poner `<SilksongRefDir>carpeta de salida</SilksongRefDir>` en `src/Godhome/SilksongPath.props` (no va en git) o pasar `-p:SilksongRefDir=<carpeta de salida>`.
+- `dotnet build src/Godhome/Godhome.csproj -c Release`
+- Para instalarlo en el juego al compilar, añade `-p:SilksongPluginsFolder=<carpeta del juego>\BepInEx\plugins`.
+- Para crear el archivo de la versión: `powershell -File scripts/package.ps1`.
+
+## Licencia
+
+MIT, ver [`LICENSE`](LICENSE). © 2026 passionsugar (mod original); traducción al español y cambios de este fork bajo la misma licencia. *Hollow Knight*, *Hollow Knight: Silksong* y sus recursos pertenecen a Team Cherry; este repositorio y los archivos de las versiones no contienen archivos de los juegos. Las capturas solo están para mostrar qué hace el mod.

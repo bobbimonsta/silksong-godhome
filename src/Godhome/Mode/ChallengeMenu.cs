@@ -708,6 +708,10 @@ internal static class ChallengeMenu
             screen = ms;
             group = cg;
             title = tt;
+            // [es] Los nombres traducidos pueden ser más largos que en inglés: el título se encoge para caber.
+            tt.resizeTextForBestFit = true;
+            tt.resizeTextMaxSize = tt.fontSize;
+            tt.resizeTextMinSize = 28;
             back = bb;
             Note = "挑战面板：复制游戏的“模式选择”界面 / challenge menu cloned from the play mode menu";
             GodhomePlugin.Log.LogInfo($"[Godhome] {Note}");

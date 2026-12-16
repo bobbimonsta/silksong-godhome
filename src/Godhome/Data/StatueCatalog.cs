@@ -28,7 +28,7 @@ internal sealed class StatueDef
     public bool IsBlack(BossDef b) => Black.Contains(b.Id);
 
     /// <summary>雕像上显示的名字：默认版本的名字（不带变体说明）。</summary>
-    public string Name => L.IsChinese ? Variants[0].NameZh : Variants[0].NameEn;
+    public string Name => L.TryGet("STATUE_" + Id) ?? (L.IsChinese ? Variants[0].NameZh : Variants[0].NameEn);
 }
 
 /// <summary>
