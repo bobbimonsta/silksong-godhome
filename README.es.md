@@ -63,7 +63,7 @@ Las capturas son de la versión en chino del juego. Todas menos la última muest
   - **Tejido Simple:** la dificultad original.
   - **Tejido Doble:** recibes el doble de daño.
   - **Hilo Cortado:** un solo golpe y mueres.
-- **Cinco panteones:** el de la Aguja, el del Intérprete, el de la Cantora y el del Vigilante tienen 12 combates cada uno, con un punto de descanso tras el sexto. Al superar los cuatro se abre el quinto, el Panteón de Telalejana: 48 combates con un descanso cada seis. Al final, una pantalla de resultados registra tu tiempo, los vínculos que usaste y si lo hiciste sin recibir daño.
+- **Cinco panteones:** el de la Aguja, el del Intérprete, el de la Cantora y el del Vigilante tienen 12 combates cada uno, con un punto de descanso tras el sexto. Al superar los cuatro se abre el quinto, el Panteón de Telalejana: 48 combates con un descanso cada seis. Al final, una pantalla de resultados muestra el blasón de tu último combate, los vínculos que usaste y tu tiempo, con una marca si lo hiciste sin recibir daño.
 - **Cuatro vínculos**, como en el Hogar de Dioses de Hollow Knight:
   - **Aguja:** se limita el nivel de mejora de la Aguja.
   - **Máscaras:** se limitan tus máscaras.
