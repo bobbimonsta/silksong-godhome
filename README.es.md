@@ -71,7 +71,7 @@ Las capturas son de la versión en chino del juego. Todas menos la última muest
   - **Seda:** se limita tu carrete de seda.
 
   Se eligen en la puerta de cada panteón. Con *Hollow Knight* instalado, el atril de vínculos de la entrada de la Sala de los Dioses también los aplica a los combates de las estatuas.
-- **Música de combate del Hogar de Dioses:** como en el Hogar de Dioses de Hollow Knight, Alfilera, Shakra, Garmond y Zaza y Garmond Perdido suenan aquí con un tema de combate del Hogar de Dioses. En las opciones de sonido también puedes elegir Todos (cualquier jefe sin tema propio usa ese tema) o volver a la música original.
+- **Música de combate del Hogar de Dioses:** como en el Hogar de Dioses de Hollow Knight, Alfilera, Shakra, Garmond y Zaza y Garmond perdido suenan aquí con un tema de combate del Hogar de Dioses. En las opciones de sonido también puedes elegir Todos (cualquier jefe sin tema propio usa ese tema) o volver a la música original.
 - **El Hogar de Dioses de Hollow Knight (opcional):** si *Hollow Knight* está instalado en el mismo PC, esta partida usa las escenas originales del Hogar de Dioses: el vestíbulo, la Sala de los Dioses, las puertas de los panteones, las aguas termales del descanso y los efectos y sonidos de transición de los panteones. Se leen al jugar desde tu propia copia del juego; este repositorio y los archivos de las versiones no incluyen nada de ninguno de los dos juegos. Sin *Hollow Knight*, tienes el santuario del Telar, hecho con recursos de Silksong.
 - **Partidas seguras:** durante un combate el juego guarda tu estado de antes del combate y vuelves a él tanto si ganas como si mueres. En esta partida no se desbloquean logros de Steam.
 

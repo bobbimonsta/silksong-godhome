@@ -443,7 +443,7 @@
       "name": {
         "zh": "残暴的兽蝇",
         "en": "Savage Beastfly",
-        "es": "Moscabestia Salvaje"
+        "es": "Moscabestia salvaje"
       },
       "variant": {
         "zh": "野兽教堂",
@@ -576,7 +576,7 @@
       "name": {
         "zh": "颅骨暴君",
         "en": "Skull Tyrant",
-        "es": "Cráneo Tirano"
+        "es": "Cráneo tirano"
       },
       "variant": {
         "zh": "髓骨洞窟",
@@ -821,7 +821,7 @@
       "name": {
         "zh": "荒沼翼主",
         "en": "Moorwing",
-        "es": "Bestia Alada del Páramo"
+        "es": "Bestia alada del Páramo"
       },
       "variant": null,
       "titleKey": "VAMPIRE_GNAT",
@@ -1063,7 +1063,7 @@
       "name": {
         "zh": "监工兄弟西格尼斯 & 格隆",
         "en": "Forebrothers Signis & Gron",
-        "es": "Hermanos Mayores Signis y Gron"
+        "es": "Hermanos mayores Signis y Gron"
       },
       "variant": null,
       "titleKey": "DOCK_GUARD_DUO",
@@ -2595,7 +2595,7 @@
       "name": {
         "zh": "机枢击钹者",
         "en": "Cogwork Clapper",
-        "es": "Repicador Mecánico"
+        "es": "Repicador mecánico"
       },
       "variant": null,
       "titleKey": null,
@@ -3272,7 +3272,7 @@
       "name": {
         "zh": "失心加蒙德",
         "en": "Lost Garmond",
-        "es": "Garmond Perdido"
+        "es": "Garmond perdido"
       },
       "variant": null,
       "titleKey": "GARMOND_BT",
@@ -3358,7 +3358,7 @@
       "name": {
         "zh": "生质异化的赞戈",
         "en": "Plasmified Zango",
-        "es": "Zango Plasmificado"
+        "es": "Zango plasmificado"
       },
       "variant": null,
       "titleKey": "BLUE_ASSISTANT",
@@ -3517,7 +3517,7 @@
       "name": {
         "zh": "边陲守望者",
         "en": "Watcher at the Edge",
-        "es": "Vigilante de la Frontera"
+        "es": "Vigilante de la frontera"
       },
       "variant": null,
       "titleKey": "GREY_CORAL_WARRIOR",
@@ -3652,7 +3652,7 @@
       "name": {
         "zh": "蒙召救主",
         "en": "Summoned Saviour",
-        "es": "Salvador Invocado"
+        "es": "Salvador invocado"
       },
       "variant": null,
       "titleKey": "ABYSS_MASS",
@@ -3727,7 +3727,7 @@
       "name": {
         "zh": "痛苦的特罗比奥",
         "en": "Tormented Trobbio",
-        "es": "Trobbio Atormentado"
+        "es": "Trobbio atormentado"
       },
       "variant": null,
       "titleKey": "TORMENTED_TROBBIO",
@@ -3814,7 +3814,7 @@
       "name": {
         "zh": "颅骨暴君",
         "en": "Skull Tyrant",
-        "es": "Cráneo Tirano"
+        "es": "Cráneo tirano"
       },
       "variant": {
         "zh": "入侵骸底镇",
@@ -4040,7 +4040,7 @@
       "name": {
         "zh": "残暴的兽蝇",
         "en": "Savage Beastfly",
-        "es": "Moscabestia Salvaje"
+        "es": "Moscabestia salvaje"
       },
       "variant": {
         "zh": "远野再临",
@@ -4165,7 +4165,7 @@
       "name": {
         "zh": "巨蚤",
         "en": "Huge Flea",
-        "es": "Pulga Enorme"
+        "es": "Pulga enorme"
       },
       "variant": null,
       "titleKey": null,
@@ -4237,7 +4237,7 @@
       "name": {
         "zh": "失心蕾丝",
         "en": "Lost Lace",
-        "es": "Lace Perdida"
+        "es": "Lace perdida"
       },
       "variant": null,
       "titleKey": "LOST_LACE",
