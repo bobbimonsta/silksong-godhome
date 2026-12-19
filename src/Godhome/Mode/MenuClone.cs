@@ -70,6 +70,7 @@ internal sealed class MenuClone
     private InputBits before;
     private InputBits ours;
     private Selectable? lastSel;
+    private int lostFrames;
 
     internal MonoBehaviour? Host => host;
 
@@ -504,6 +505,13 @@ internal sealed class MenuClone
         a.SetTrigger(show ? ShowProp : HideProp);
     }
 
+    /// <summary>
+    /// 焦点不在面板里时，要不要现在由我们选回。空着时先等几帧：鼠标移到或点了空白处，游戏的按钮自己会选回来
+    /// （MenuSelectable.ValidateDeselect，过了帧末再等一帧），高亮也留着；抢在它前面选回，它会当成换了按钮，把高亮藏掉。
+    /// 过几帧还空着，或者选到了面板外面的东西，才由我们补。
+    /// </summary>
+    internal static bool ShouldRefocus(GameObject? selected, ref int lostFrames) => selected != null || ++lostFrames > 4;
+
     /// <summary>每帧（开着时）：焦点丢了就选回上次选中的按钮（见 ChallengeMenu.Tick）。返回现在选中的按钮。</summary>
     internal Selectable? Tick(Selectable? fallback)
     {
@@ -529,9 +537,14 @@ internal sealed class MenuClone
             {
                 lastSel = s;
             }
+            lostFrames = 0;
             return s;
         }
         Selectable? again = lastSel != null ? lastSel : fallback;
+        if (!ShouldRefocus(sel, ref lostFrames))
+        {
+            return again;
+        }
         if (again != null && again.isActiveAndEnabled)
         {
             UIManager.HighlightSelectableNoSound(again);

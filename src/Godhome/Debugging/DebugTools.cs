@@ -2128,6 +2128,7 @@ internal sealed partial class DebugTools : MonoBehaviour
             yield return Wait(1f);
             // 回大厅时的存档可能还在写：StartPantheon 会拒绝开始，等写完（和单个 Boss 自检一样）。
             yield return WaitFor(() => !SaveGuard.SaveQueueBusy(), 15f);
+            Puppet.GamepadInUse = true;
             door.Interact!.Interact();
             yield return WaitFor(() => LoomUI.Instance!.DoorChallenge != null && (!LoomUI.Instance.ChallengeNative || PantheonMenu.Selected >= 0), 6f);
             bool native = LoomUI.Instance!.ChallengeNative;
@@ -2150,6 +2151,7 @@ internal sealed partial class DebugTools : MonoBehaviour
                 yield return Wait(0.4f);
                 yield return Shots.Capture(Path.Combine(shotDir, "11-panel-bound.jpg"), junk);
                 Check("“开始”的说明 / begin hint", PantheonMenu.Selected == 4 && PantheonMenu.HintText.Length > 0, PantheonMenu.HintText);
+                yield return Puppet.CheckPointer((ok, what) => Check("面板里的指针 / pointer in the panel", ok, what));
                 PantheonMenu.PressForTest(4, sid);
             }
             else

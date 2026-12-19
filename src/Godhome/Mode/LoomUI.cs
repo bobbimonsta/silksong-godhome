@@ -64,35 +64,6 @@ internal sealed class LoomUI : MonoBehaviour
         }
     }
 
-    private bool cursorSaved;
-    private bool prevCursorVisible;
-    private CursorLockMode prevCursorLock;
-
-    private void SaveCursorState()
-    {
-        if (!cursorSaved)
-        {
-            prevCursorVisible = Cursor.visible;
-            prevCursorLock = Cursor.lockState;
-            cursorSaved = true;
-        }
-    }
-
-    private void RestoreCursorState()
-    {
-        if (!cursorSaved)
-        {
-            return;
-        }
-        cursorSaved = false;
-        if (GameManager.UnsafeInstance is { } gm && gm.IsMenuScene())
-        {
-            return;
-        }
-        Cursor.visible = prevCursorVisible;
-        Cursor.lockState = prevCursorLock;
-    }
-
     // ───────────────────────────── 提示 ─────────────────────────────
     // 只给出错、存档被拦、要等一下这类（ModeController.ShowNotice）：屏幕底部一行，过 seconds 秒自己消失。
     // 进场、胜利这些装饰性的提示不上屏（0.7.0 起界面上不画那些文字）。
@@ -193,7 +164,7 @@ internal sealed class LoomUI : MonoBehaviour
     // ───────────────────────────── 挑战面板（雕像） ─────────────────────────────
 
     // 挑战面板的状态单独记（Codex 审查 v0.5.0 #2）：雕像可能随大厅一起被销毁，
-    // 交还暂停、鼠标、交互不能依赖它还活着；disablePause 只还给打开面板时的那份存档数据。
+    // 交还暂停、交互不能依赖它还活着；disablePause 只还给打开面板时的那份存档数据。
     private bool challengeOpen;
     private Statue? challengeStatue;
     private string challengeId = "";
@@ -276,7 +247,6 @@ internal sealed class LoomUI : MonoBehaviour
         pendingStart = false;
         challengePausePrev = challengePd.disablePause;
         challengePd.disablePause = true;
-        SaveCursorState();
         if (board != null)
         {
             nativeSession = board.Show(this, () => CloseChallenge(false));
@@ -345,7 +315,6 @@ internal sealed class LoomUI : MonoBehaviour
         challengeId = s.Def.Id;
         challengeBoss = s.Current;
         challengePd = PlayerData.instance;
-        SaveCursorState();
         challengeFrame = Time.frameCount;
         challengeHero = HeroController.instance;
         challengeControl = HeroController.ControlVersion;
@@ -353,7 +322,6 @@ internal sealed class LoomUI : MonoBehaviour
         pendingStart = false;
         challengePausePrev = challengePd.disablePause;
         challengePd.disablePause = true;
-        SaveCursorState();
         GodhomeSaveData rec = GodhomePlugin.Instance.Records;
         BossRecord? br = rec.Bosses.TryGetValue(s.Current.Id, out BossRecord? x) ? x : null;
         int[] clears = { br?.ClearsAt(0) ?? 0, br?.ClearsAt(1) ?? 0, br?.ClearsAt(2) ?? 0 };
@@ -427,7 +395,7 @@ internal sealed class LoomUI : MonoBehaviour
         FinishChallenge();
     }
 
-    /// <summary>收尾：还暂停、藏鼠标、交还操作，需要的话开战。</summary>
+    /// <summary>收尾：还暂停、交还操作，需要的话开战。</summary>
     private void FinishChallenge()
     {
         workshopMenu?.Dispose();
@@ -450,7 +418,6 @@ internal sealed class LoomUI : MonoBehaviour
             challengePd.disablePause = challengePausePrev;
         }
         challengePd = null;
-        RestoreCursorState();
         ReleaseControl(s, door, stand);
         board = null;
         // 雕像（门）已经不在（大厅卸载了）、已经不在大厅就不开战。
@@ -540,8 +507,6 @@ internal sealed class LoomUI : MonoBehaviour
             }
             return;
         }
-        Cursor.visible = true;
-        Cursor.lockState = CursorLockMode.None;
         if (Time.frameCount == challengeFrame)
         {
             // 打开面板的这一帧：交互键（上）还算“刚按下”，不能当成选难度。

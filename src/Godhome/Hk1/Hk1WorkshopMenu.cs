@@ -42,6 +42,7 @@ internal sealed class Hk1WorkshopMenu
     private EventSystem? events;
     private InControl.HollowKnightInputModule? module;
     private GameObject? focus;
+    private int lostFrames;
 
     internal Hk1WorkshopMenu(Binding initial, Action<Binding> changed, Action closed)
     {
@@ -99,6 +100,20 @@ internal sealed class Hk1WorkshopMenu
             return Time.unscaledTime - hideStarted < 3f;
         }
         GameObject? selected = events != null ? events.currentSelectedGameObject : null;
+        if (inputEnabled && events != null && (selected == null || !selected.transform.IsChildOf(ui.transform)))
+        {
+            if (!MenuClone.ShouldRefocus(selected, ref lostFrames))
+            {
+                return true;
+            }
+            // 鼠标点了空白处，焦点丢了：选回上次的按钮，手柄、键盘还能接着用（和 MenuClone.Tick 一样）。
+            selected = focus != null && focus.transform.IsChildOf(ui.transform) ? focus : buttons[0].gameObject;
+            if (selected.GetComponent<Selectable>() is { } again)
+            {
+                UIManager.HighlightSelectableNoSound(again);
+            }
+        }
+        lostFrames = 0;
         if (selected != focus)
         {
             focus = selected;
@@ -160,6 +175,7 @@ internal sealed class Hk1WorkshopMenu
                 }
             }
         }
+        EnableMouse(ui, back);
         input = InputHandler.Instance;
         events = EventSystem.current;
         module = UIManager.instance.inputModule;
@@ -170,6 +186,26 @@ internal sealed class Hk1WorkshopMenu
         shown = true;
         ui.Show();
         ui.StartCoroutine(Restore());
+    }
+
+    /// <summary>
+    /// 前作游玩时没有指针，这个画布的鼠标命中（GraphicRaycaster）是关着的。打开它，只让四个束缚的图标、文字和底下的按钮能点：
+    /// 锁链和选中的花饰比一行还高，会盖住上下两行。
+    /// </summary>
+    private void EnableMouse(BossDoorChallengeUI panel, Transform? back)
+    {
+        foreach (Graphic g in panel.GetComponentsInChildren<Graphic>(true))
+        {
+            g.raycastTarget = g is Text && ((back != null && g.transform.IsChildOf(back)) || Array.Exists(buttons, b => g.transform.IsChildOf(b.transform)));
+        }
+        foreach (BossDoorChallengeUIBindingButton b in buttons)
+        {
+            b.iconImage.raycastTarget = true;
+        }
+        if (panel.GetComponent<GraphicRaycaster>() is { } caster)
+        {
+            caster.enabled = true;
+        }
     }
 
     private IEnumerator Restore()

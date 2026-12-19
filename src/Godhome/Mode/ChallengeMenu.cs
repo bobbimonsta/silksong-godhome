@@ -71,6 +71,7 @@ internal static class ChallengeMenu
     private static Coroutine? routine;
     private static int session;
     private static Selectable? lastSel;
+    private static int lostFrames;
     private static Action<int>? onChoose;
     private static Action? onCancel;
     private static Action? onClosed;
@@ -536,6 +537,11 @@ internal static class ChallengeMenu
             {
                 lastSel = s;
             }
+            lostFrames = 0;
+            return;
+        }
+        if (!MenuClone.ShouldRefocus(sel, ref lostFrames))
+        {
             return;
         }
         Selectable? again = lastSel != null ? lastSel : tiers[0];

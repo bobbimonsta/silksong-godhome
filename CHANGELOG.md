@@ -2,6 +2,18 @@
 
 Newest first. Release archives and full notes: https://github.com/passionsugar/silksong-godhome/releases
 
+## 0.24.1 (2026-12-19)
+
+Fixes the mouse pointer in the panels where you start a fight or a pantheon. Saves need no changes.
+
+- **Flickering pointer.** In the Loom sanctum, the mouse pointer flickered in the middle of the screen and could not be moved while a pantheon door, statue, bindings stand or challenge record panel was open. The bindings stand in the Hollow Knight workshop did the same. With a controller the pointer now stays hidden.
+- **Mouse in these panels.** Move the mouse and the pointer appears, as in the pause menu. You can now click the buttons, which did not work before.
+
+修好开战面板和万神殿开始界面上的鼠标指针。存档不用动。
+
+- **指针闪烁。** 在织忆圣所里打开万神殿的门、雕像、束缚台或挑战记录的面板时，鼠标指针会在屏幕中心闪，还推不动；前作手办屋的束缚台也一样。现在用手柄时指针一直藏着。
+- **这些面板能用鼠标了。** 动一下鼠标，指针就出来，和暂停菜单一样，也能点按钮了；以前点不了。
+
 ## 0.24.0 (2026-12-19)
 
 Without Hollow Knight, the Loom sanctum now has the transitions, return points, bindings stand and record board that Hollow Knight's Godhome already had. Based on a community contribution (PR #22 by TwilightLZH). Saves need no changes; pantheon records carry over.
