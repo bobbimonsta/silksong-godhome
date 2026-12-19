@@ -110,6 +110,7 @@ internal static class HallTour
                 Log($"不在大厅，不巡视 / not in the lobby (state={mc?.State})");
                 yield break;
             }
+            Puppet.GamepadInUse = true;
             // 坐在长椅上先起身：等能操作。
             float until = Time.unscaledTime + 15f;
             while (Time.unscaledTime < until && (PlayerData.instance.atBench || !hero.acceptingInput))
@@ -380,6 +381,7 @@ internal static class HallTour
                 Check(board.Menu.Open && board.RowCount == StatueCatalog.All.Sum(s => s.Variants.Count),
                     $"总览包含所有形态 / summary rows {board.RowCount}");
                 yield return Shot("records-ui", ui: true);
+                yield return Puppet.CheckPointer((ok, what) => Check(ok, "挑战记录 / records: " + what));
                 if (!Same() || board == null || mc.State != LoomState.Lobby)
                     yield break;
                 LoomUI.Instance.CloseChallenge(false);
@@ -402,6 +404,7 @@ internal static class HallTour
                         Check(PantheonMenu.PressForTest(i, session) && mc.WorkshopBindings == next, $"切换束缚 / toggle {i}");
                     }
                     yield return Shot("binding-stand-ui", ui: true);
+                    yield return Puppet.CheckPointer((ok, what) => Check(ok, "束缚台 / binding stand: " + what));
                     if (!Same() || stand == null || mc.State != LoomState.Lobby || session != PantheonMenu.Session)
                         yield break;
                     LoomUI.Instance.CloseChallenge(false);
@@ -475,6 +478,7 @@ internal static class HallTour
             yield return new WaitForSecondsRealtime(0.5f);
             Check(ChallengeMenu.Selected == 2, $"选中第三档 / third tier selected: {ChallengeMenu.Selected}");
             yield return Shot("challenge-tier3", ui: true);
+            yield return Puppet.CheckPointer((ok, what) => Check(ok, "雕像面板 / statue panel: " + what));
             if (!SameMenu())
             {
                 Check(false, "挑战面板变了，停止巡视 / the challenge menu changed, tour stopped");

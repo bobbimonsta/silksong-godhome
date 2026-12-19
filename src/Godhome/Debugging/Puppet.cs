@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using HarmonyLib;
 using InControl;
@@ -18,6 +19,42 @@ internal static class Puppet
     private static readonly Dictionary<PlayerAction, int> tapUntil = new();
 
     internal static HeroActions? Actions => InputHandler.Instance != null ? InputHandler.Instance.inputActions : null;
+
+    private static System.Reflection.FieldInfo GamepadField => AccessTools.Field(typeof(InputHandler), "_controllerPressed");
+
+    /// <summary>
+    /// 游戏认为玩家在用手柄（或方向键）：指针藏着，动了鼠标才变回 false。自检开面板前设成 true，
+    /// 免得真鼠标正好停在某个按钮上、把选中的按钮抢走。
+    /// </summary>
+    internal static bool GamepadInUse
+    {
+        get => (bool)GamepadField.GetValue(null);
+        set => GamepadField.SetValue(null, value);
+    }
+
+    /// <summary>
+    /// 面板开着时核对指针听游戏的：用手柄时一直藏着、锁着，用鼠标时一直露着、能动（见 PanelCursor）。
+    /// 在各个 Update 之后看；以前我们和游戏每帧互抢，用鼠标那一半会不对（指针锁在窗口中心）。
+    /// </summary>
+    internal static IEnumerator CheckPointer(System.Action<bool, string> check)
+    {
+        bool saved = GamepadInUse;
+        foreach (bool pad in new[] { false, true })
+        {
+            int wrong = 0;
+            for (int i = 0; i < 20; i++)
+            {
+                GamepadInUse = pad;
+                yield return null;
+                if (Cursor.visible == pad || (Cursor.lockState == CursorLockMode.Locked) != pad)
+                {
+                    wrong++;
+                }
+            }
+            check(wrong == 0, $"{(pad ? "用手柄时指针藏着 / pointer hidden with a gamepad" : "用鼠标时指针露着 / pointer shown with a mouse")}：20 帧里 {wrong} 帧不对 / {wrong} of 20 frames wrong");
+        }
+        GamepadInUse = saved;
+    }
 
     internal static void Hold(PlayerAction? a, bool on)
     {
