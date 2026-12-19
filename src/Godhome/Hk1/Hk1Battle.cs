@@ -9,6 +9,7 @@ using BepInEx;
 using HutongGames.PlayMaker;
 using UnityEngine;
 using UnityEngine.Audio;
+using UnityEngine.Rendering;
 using UnityEngine.ResourceManagement.AsyncOperations;
 using UnityEngine.SceneManagement;
 using Object = UnityEngine.Object;
@@ -22,7 +23,8 @@ namespace Godhome;
 /// - 一场打完、切场景之前：GG TRANSITION OUT（万神殿中间）、GG TRANSITION FINAL（万神殿最后一场）、GG TRANSITION OUT STATUE（雕像单场），
 ///   等它发 GG TRANSITION END（最多几秒）再切（前作 BossSceneController.EndSceneDelayed）。
 /// 预制体从前作手办屋复仇蝇雕像回程门的 FSM 参数里取（Hk1Assets.TransitionsHolder：单独打包这个物体，不进手办屋也能用）。
-/// 织忆圣所直接加载内嵌的同名预制体，不需要前作或重打包缓存。取不到就用丝之歌的淡入淡出。特效只是盖在画面上的东西：放完、到时间都销毁（看门狗），不会一直盖着画面。
+/// 织忆圣所直接加载内嵌的同名预制体（前作素材，只有 Windows 的着色器，见 BundleFits），不需要前作或重打包缓存；前作神居取不到自己那份时也用它。
+/// 都取不到就用丝之歌的淡入淡出。特效只是盖在画面上的东西：放完、到时间都销毁（看门狗），不会一直盖着画面。
 /// </summary>
 internal static class Hk1Battle
 {
@@ -60,7 +62,7 @@ internal static class Hk1Battle
     private static AsyncOperationHandle<GameObject>? handle;
     private static GameObject? template;
     private static AssetBundle? bundledTransitions;
-    private static bool loadStarted, searched, dumped;
+    private static bool loadStarted, bundleTried, searched, dumped;
     private static string failure = "";
 
     /// <summary>用不了的原因（自检、日志用）。</summary>
@@ -100,14 +102,37 @@ internal static class Hk1Battle
         {
             handle = Hk1Assets.LoadTransitionsHolder();
             if (handle != null)
+            {
+                // 加载完就认一次：取不到时马上改用内嵌的，不等到第一场。
+                AsyncOperationHandle<GameObject> h = handle.Value;
+                h.Completed += _ => Resolve();
                 return;
+            }
         }
         BeginBundledLoad();
     }
 
-    // AssetBundle 和预制体同寿命。标题画面重置只清场上实例，保留动画和流式音效。
+    /// <summary>
+    /// 内嵌的包能不能用：它是给 Windows 打的，着色器只有 D3D11 的（D3D12 也用这一套；Proton 算 Windows）。
+    /// macOS、原生 Linux 上没有对应的着色器，画出来可能是一整屏粉色：不加载，照旧用丝之歌的淡入淡出。
+    /// </summary>
+    internal static bool BundleFits => Application.platform == RuntimePlatform.WindowsPlayer
+        && SystemInfo.graphicsDeviceType is GraphicsDeviceType.Direct3D11 or GraphicsDeviceType.Direct3D12;
+
+    // AssetBundle 和预制体同寿命。标题画面重置只清场上实例，保留动画和流式音效。只试一次。
     private static void BeginBundledLoad()
     {
+        if (bundleTried)
+        {
+            return;
+        }
+        bundleTried = true;
+        if (!BundleFits)
+        {
+            failure = $"内嵌转场只支持 Windows / the embedded transitions are Windows only（{Application.platform}，{SystemInfo.graphicsDeviceType}）";
+            GodhomePlugin.Log.LogInfo($"[Godhome] {failure}，使用默认淡入淡出 / using the plain fade");
+            return;
+        }
         try
         {
             using Stream source = typeof(Hk1Battle).Assembly.GetManifestResourceStream("Godhome.gg_battle_transitions.bundle.gz")
@@ -158,6 +183,11 @@ internal static class Hk1Battle
             GameObject? go = ((AssetBundleRequest)op).asset as GameObject;
             if (go == null || go.name != PrefabName || MainOf(go) == null)
                 throw new InvalidDataException("Missing battle transition prefab or Transitions FSM");
+            foreach (Material mat in go.GetComponentsInChildren<Renderer>(true).SelectMany(r => r.sharedMaterials))
+            {
+                if (mat != null && (mat.shader == null || !mat.shader.isSupported))
+                    throw new InvalidDataException($"Unsupported shader in {mat.name}");
+            }
             template = go;
             failure = "";
             GodhomePlugin.Log.LogInfo($"[Godhome] 内置原版转场加载完成 / embedded battle transitions ready: {go.name}");
@@ -171,6 +201,11 @@ internal static class Hk1Battle
     private static void BundleFailure(Exception e)
     {
         failure = e.GetBaseException().Message;
+        if (bundledTransitions != null)
+        {
+            bundledTransitions.Unload(true);
+            bundledTransitions = null;
+        }
         GodhomePlugin.Log.LogWarning($"[Godhome] 内置转场加载失败，使用默认淡入淡出 / embedded transitions unavailable: {failure}");
     }
 
@@ -182,16 +217,17 @@ internal static class Hk1Battle
             return;
         }
         AsyncOperationHandle<GameObject> h = handle.Value;
-        if (!h.IsValid() || !h.IsDone)
+        bool valid = h.IsValid();
+        if (valid && !h.IsDone)
         {
             return;
         }
         searched = true;
         try
         {
-            if (h.Status != AsyncOperationStatus.Succeeded || h.Result == null)
+            if (!valid || h.Status != AsyncOperationStatus.Succeeded || h.Result == null)
             {
-                failure = $"载体加载失败 / holder load failed: {h.Status} {h.OperationException?.GetBaseException().Message}";
+                failure = $"载体加载失败 / holder load failed: {(valid ? $"{h.Status} {h.OperationException?.GetBaseException().Message}" : "invalid handle")}";
             }
             else
             {
@@ -212,7 +248,8 @@ internal static class Hk1Battle
         }
         if (template == null)
         {
-            GodhomePlugin.Log.LogWarning($"[Godhome] 前作连战转场用不了，照旧用丝之歌的淡入淡出 / hk1 battle transitions unavailable, using the plain fade: {failure}");
+            GodhomePlugin.Log.LogWarning($"[Godhome] 前作自己的连战转场取不到，改用内嵌的 / hk1 battle transitions unavailable, trying the embedded ones: {failure}");
+            BeginBundledLoad();
         }
     }
 
@@ -246,11 +283,11 @@ internal static class Hk1Battle
     {
         // 等它的 FSM 跑过 Start 再发（前作 BossSceneController 也是在 Start 里生成后发的）。
         yield return null;
-        if (go == null)
+        // 等的这一帧里已经揭开、换掉了：不能再盖回去。
+        if (go == null || go != cover || !SendOrRetire(go, EvOutInstant, PlayerData.instance))
         {
             yield break;
         }
-        Send(go, EvOutInstant);
         float t = 0f;
         while (go != null && go == cover && t < CoverLifetime)
         {
@@ -306,11 +343,10 @@ internal static class Hk1Battle
         {
             // 现生成的：等一帧（FSM 跑过 Start），盖住，停一会儿再揭开（前作 transitionInHoldTime）。
             yield return null;
-            if (go == null)
+            if (go == null || !SendOrRetire(go, EvOutInstant, capturedPd))
             {
                 yield break;
             }
-            Send(go, EvOutInstant);
             yield return new WaitForSeconds(hold);
         }
         if (go == null)
@@ -318,7 +354,10 @@ internal static class Hk1Battle
             yield break;
         }
         capturedPd = PlayerData.instance;
-        Send(go, EvIn);
+        if (!SendOrRetire(go, EvIn, capturedPd))
+        {
+            yield break;
+        }
         Dump(go);
         Run().Begin(RevealWatch(go));
         yield return DebugShot(go, "in");
@@ -708,10 +747,11 @@ internal static class Hk1Battle
         if (state != null)
         {
             // 每个退出状态各有一个 PlayAudioEvent。只关本次实例的动作，避免原版音源叠播或绕过设置。
+            // 我们的没放成：前作自己那份的混音器已经接到丝之歌这边（Hk1Audio），让它自己放；内嵌那份的混音器没有接，放出来不受音量设置管，宁可没声音。
             PlayAudioEvent? cue = MainOf(go)?.Fsm.GetState(state)?.Actions.OfType<PlayAudioEvent>().FirstOrDefault();
-            if (cue != null)
+            bool played = PlayChime(go.scene, ev, cue);
+            if (cue != null && (played || bundledTransitions != null))
                 cue.Enabled = false;
-            PlayChime(go.scene, ev, cue);
         }
         int byRegister = 0;
         foreach (EventRegister er in go.GetComponentsInChildren<EventRegister>(true))
@@ -733,6 +773,22 @@ internal static class Hk1Battle
         }
         GodhomePlugin.Log.LogInfo($"[Godhome] 前作连战转场 / hk1 battle transition: {ev}（EventRegister {byRegister}，FSM {byFsm}）"
             + $" 状态 / states: {string.Join("，", go.GetComponentsInChildren<PlayMakerFSM>(true).Select(p => p.FsmName + "=" + p.ActiveStateName))}");
+    }
+
+    /// <summary>发事件；出错就撤掉特效（盖着的白底没了，它关掉的暂停也还回来），返回 false。</summary>
+    private static bool SendOrRetire(GameObject go, string ev, PlayerData? pd)
+    {
+        try
+        {
+            Send(go, ev);
+            return true;
+        }
+        catch (Exception e)
+        {
+            GodhomePlugin.Log.LogWarning($"[Godhome] 前作连战转场：放 {ev} 出错，撤掉 / playing {ev} failed, removing it: {e.GetBaseException().Message}");
+            Retire(go, ev + " failed", pd);
+            return false;
+        }
     }
 
     private static void Drop(ref GameObject? go)

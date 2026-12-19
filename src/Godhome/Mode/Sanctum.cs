@@ -152,6 +152,34 @@ internal static class Sanctum
             GodhomePlugin.Log.LogError($"[Godhome] 圣所准备失败，撤回 / sanctum prepare failed, rolling back: {e}");
             Rollback();
         }
+        if (!prepared)
+        {
+            FallbackDeathMarkers(scene);
+        }
+    }
+
+    /// <summary>
+    /// 圣所没搭起来：死后的复活点照样要有（转场已经按它的名字改道，找不到时 HeroController.Respawn 会空引用，人就卡住），都放在原房间的长椅那里。
+    /// </summary>
+    private static void FallbackDeathMarkers(Scene scene)
+    {
+        try
+        {
+            RespawnMarker? at = scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<RespawnMarker>(true)).FirstOrDefault(m => m.name == Lobby.SanctumMarker);
+            if (at == null)
+            {
+                GodhomePlugin.Log.LogWarning($"[Godhome] 原房间里没有 {Lobby.SanctumMarker} / no {Lobby.SanctumMarker} in {scene.name}");
+                return;
+            }
+            foreach (string spot in StatueCatalog.All.Select(s => s.Id).Concat(PantheonCatalog.All.Select(p => DoorPrefix + p.Id)))
+            {
+                Hk1Lobby.AddDeathMarker(scene, spot, at.gameObject, at.transform);
+            }
+        }
+        catch (Exception e)
+        {
+            GodhomePlugin.Log.LogError($"[Godhome] 备用复活点没放成 / fallback death markers failed: {e}");
+        }
     }
 
     private static void ResetState()

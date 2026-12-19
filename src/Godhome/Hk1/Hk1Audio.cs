@@ -281,11 +281,17 @@ internal static class Hk1Audio
         for (int i = 0; cursor != null && i < 32; i++)
         {
             if (cursor.audioMixer == sound)
-                return group;
+            {
+                // 滑块管的是 Sound 组（Inlet）：直接接在 Master 组上的不受它管，换到入口去。
+                if (cursor.name != "Master")
+                    return group;
+                break;
+            }
             cursor = cursor.audioMixer.outputAudioMixerGroup;
         }
-        // 其他模组替换了默认音源，也不能绕过音效滑块直接输出。
-        return sound.FindMatchingGroups("Master").FirstOrDefault(g => g != null && g.name == "Master");
+        // 其他模组替换了默认音源，也不能绕过音效滑块直接输出；找不到滑块管的入口就不放（调用方静音）。
+        AudioMixerGroup? inlet = Refresh(gm) ? Inlet(sound) : null;
+        return inlet != null && inlet.name != "Master" ? inlet : null;
     }
 
     /// <summary>认带滑块的混音器：读设置界面的滑块自己挂着的引用；读不到的按名字在丝之歌那一套里找。</summary>

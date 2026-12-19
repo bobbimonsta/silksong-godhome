@@ -729,7 +729,7 @@ internal sealed class LoomUI : MonoBehaviour
         for (int t = 0; t < 3; t++)
         {
             var r = new Rect(panel.x + 40, panel.y + 120 + t * 110, pw - 80, 96);
-            string label = $"<color={colors[t]}><size=34>{L.Get("TIER_" + t)}</size></color>";
+            string label = $"<color={colors[t]}><size=34>{L.Get("TIER_" + t)}</size></color>　　{L.Get("TIER_DESC_" + t)}";
             if (GUI.Button(r, label, t == tierSel ? rowSelStyle : rowStyle))
             {
                 tierSel = t;

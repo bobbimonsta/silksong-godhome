@@ -432,19 +432,9 @@ internal static class StatueChallengeSetupPatch
                 {
                     continue;
                 }
-                MenuSelectable button = tiers[i].button;
-                Animator description = button.descriptionText;
-                if (description != null && description.transform != button.transform && description.transform.IsChildOf(button.transform))
+                foreach (Text t in tiers[i].button.GetComponentsInChildren<Text>(true))
                 {
-                    button.descriptionText = null;
-                    description.gameObject.SetActive(false);
-                }
-                foreach (Text t in button.GetComponentsInChildren<Text>(true))
-                {
-                    if (t.name.IndexOf("Description", StringComparison.OrdinalIgnoreCase) >= 0)
-                        t.enabled = false;
-                    else
-                        Hk1Text.Set(t, L.Get("TIER_" + i));
+                    Hk1Text.Set(t, L.Get("TIER_" + i));
                 }
             }
             Hk1Text.FixMissing(__instance);

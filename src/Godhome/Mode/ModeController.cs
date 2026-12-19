@@ -956,6 +956,12 @@ internal sealed class ModeController : MonoBehaviour
                 return (back.Value.Scene, Arena.ReturnGate, false);
             }
             pd.bossReturnEntryGate = "";
+            // 死后的复活转场走错场景要重试：还是回到那尊雕像、那扇门前（平时在 FilterTransition 里就改道了）。
+            if (deathReturn != null && Hk1Lobby.DeathReturn(deathReturn) is { } died)
+            {
+                pd.ResetTempRespawn();
+                return (died.Scene, died.Marker, true);
+            }
             return (Hk1Lobby.Atrium, Hk1Lobby.ArriveMarker, true);
         }
         string? gate = returnStatue != null ? Sanctum.ReturnGateName(returnStatue) : null;
@@ -965,6 +971,12 @@ internal sealed class ModeController : MonoBehaviour
             return (Lobby.SanctumScene, Arena.ReturnGate, false);
         }
         pd.bossReturnEntryGate = "";
+        // 死后的复活转场超时、走错场景要重试：还是回到那尊雕像、那扇门前（平时在 FilterTransition 里就改道了）。
+        if (deathReturn is string origin && Sanctum.HasReturnSpot(origin))
+        {
+            pd.ResetTempRespawn();
+            return (Lobby.SanctumScene, Hk1Lobby.DeathReturnPrefix + origin, true);
+        }
         return (Lobby.SanctumScene, Lobby.SanctumMarker, true);
     }
 
@@ -2459,8 +2471,8 @@ internal sealed class ModeController : MonoBehaviour
                         // 在大厅里死的没有快照把它还原：改道去前作前厅时清掉，落在我们给的死亡复活点（Codex 审查）。
                         gm.playerData.ResetTempRespawn();
                         // 战斗里死的：照前作回到雕像、门前（场景加载时在回程门那里放了复活点，Hk1Lobby.AddDeathMarker）。
+                        // 落点留到真正到了大厅（OnLobbyArrive）才清：走错场景要重试时还用得上。
                         string? spot = deathReturn;
-                        deathReturn = null;
                         (string Scene, string Marker)? back = spot != null ? Hk1Lobby.DeathReturn(spot) : null;
                         if (back != null)
                         {
@@ -2658,6 +2670,9 @@ internal sealed class ModeController : MonoBehaviour
                     Hk1Spa.ClearSetup();
                     UnhookRestUnloading();
                     restoreFailed = true;
+                    // 这次回程作废：落点不留给以后的回程。
+                    returnStatue = null;
+                    deathReturn = null;
                     SetState(LoomState.Lobby);
                     ShowNotice(L.Get("ERR_NEED_RELOAD"), 10f);
                 }

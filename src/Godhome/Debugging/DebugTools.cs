@@ -1980,7 +1980,7 @@ internal sealed partial class DebugTools : MonoBehaviour
         {
             Check("大厅是前作神居 / the lobby is the hk1 godhome", hk1, hk1 ? GameManager.instance.GetSceneNameString() : $"没用上 / not in use: {Hk1Assets.Failure}");
         }
-        if (abort == null)
+        if (abort == null && (hk1 || Hk1Battle.BundleFits))
         {
             Check("前作连战转场特效 / hk1 battle transitions", Hk1Battle.Usable, Hk1Battle.Usable ? Hk1Battle.PrefabName : Hk1Battle.Failure);
         }
