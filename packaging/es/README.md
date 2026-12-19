@@ -34,4 +34,4 @@ Versión {VERSION}, compilada desde el commit `{COMMIT}` de https://github.com/b
 
 - Código y problemas de la traducción: https://github.com/bobbimonsta/silksong-godhome
 - Mod original: https://github.com/passionsugar/silksong-godhome
-- Licencia: MIT. *Hollow Knight*, *Hollow Knight: Silksong* y sus recursos pertenecen a Team Cherry.
+- Licencia: MIT. *Hollow Knight*, *Hollow Knight: Silksong* y sus recursos pertenecen a Team Cherry y no están cubiertos por ella. Este paquete incluye un pequeño fragmento de material de *Hollow Knight* (los efectos y sonidos de las transiciones entre combates, dentro de `Godhome.dll`); aparte de eso, no contiene archivos de los juegos.
