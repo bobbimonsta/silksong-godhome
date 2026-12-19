@@ -5,6 +5,14 @@ Original (inglés y chino): [CHANGELOG.md](CHANGELOG.md) · versiones de passion
 
 Cada sección empieza por `## x.y.z`: la Release en español de esa versión copia su texto tal cual.
 
+## 0.23.1 (2026-12-18)
+
+Arregla los sonidos del Hogar de Dioses que todavía no respetaban el volumen. Las partidas no necesitan cambios.
+
+- **Volumen de efectos.** En el Hogar de Dioses de *Hollow Knight*, algunos sonidos seguían el volumen general pero no el de efectos: el aviso al descubrir una zona oculta o romper un muro oculto, los iconos de candado de las puertas de los panteones y la actualización del mapa en un banco. Con los efectos bajados seguían sonando a todo volumen. Ahora lo respetan como todo lo demás.
+- **Volumen de la música.** En el combate contra Voltvyrm, una capa de la música no hacía caso al volumen de música y seguía sonando aunque estuviera a cero. Es un fallo del juego base. En el Hogar de Dioses ahora respeta el volumen de música; el combate en una partida normal no cambia.
+- **Pausa.** El sonido ambiente de las salas de *Hollow Knight* seguía sonando con el juego en pausa o el inventario abierto. Ahora se detiene, como el resto de sonidos del juego.
+
 ## 0.23.0 (2026-12-17)
 
 Nueva pantalla de resultados del panteón, arreglo de la Perla profunda con el vínculo de máscaras y adiós a la cámara lenta antes de que aparezca Groal el Grande. Basada en una contribución de la comunidad (PR #18 de TwilightLZH). Las partidas no necesitan cambios y se conservan los récords de los panteones.

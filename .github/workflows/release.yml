@@ -23,6 +23,8 @@ on:
       - 'src/**'
       - 'data/**'
       - 'packaging/**'
+      # Al traducir las novedades de una versión nueva se publica sin más (si el mod cambió desde la última).
+      - 'CHANGELOG.es.md'
   workflow_dispatch:
   # La llama sync-upstream.yml justo después de mezclar el original (sus push no lanzan otros workflows).
   workflow_call:
