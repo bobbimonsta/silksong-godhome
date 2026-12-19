@@ -36,6 +36,7 @@ macOS / Linux（含 SteamOS，Linux 为实验性支持，尚未实机测试）�
 同一台电脑装了《空洞骑士》（前作）时，神居存档的大厅、手办屋、万神殿的门、休息点的温泉、连战转场直接用前作神居的场景。
 Steam 版会自动找到。装在别处的，在 BepInEx\config\local.silksong.godhome.cfg 的 Experimental 一段里把 Hk1GameDir 填成前作的游戏目录。
 前作的场景在运行时从你本机的游戏文件里读取。没装前作或者不想用，就用丝之歌素材搭的圣所（配置里 Hk1Godhome = false）。
+Windows 版游戏里，圣所也放前作的连战转场，这一小段素材随模组附带；macOS 和 Linux 原生版是普通的淡入淡出。
 
 【手动安装】
 先装好 BepInEx 5 和上面三个前置插件，再把压缩包里的 BepInEx 文件夹合并到游戏目录（Windows 和 Hollow Knight Silksong.exe 同层，macOS 和 Hollow Knight Silksong.app 同层，Linux 和 Hollow Knight Silksong 同层）。
@@ -57,7 +58,7 @@ Steam 版会自动找到。装在别处的，在 BepInEx\config\local.silksong.g
 前置插件和 BepInEx 留着（别的模组可能也在用）。神居存档还在原来的存档槽里，不要了可以在游戏里删掉。
 
 【说明】
-- 压缩包里不含任何游戏文件。一键安装只从 thunderstore.io 下载上面列出的前置，并核对 SHA-256 校验和、包名与版本。
+- 压缩包里附带一小段《空洞骑士》的素材（连战转场的特效和音效，在 Godhome.dll 里），归 Team Cherry 所有；除此之外不含游戏文件。一键安装只从 thunderstore.io 下载上面列出的前置，并核对 SHA-256 校验和、包名与版本。
 - 调试功能默认关闭，不用管配置文件里 [Debug] 那一段。
 - 还没手动实测的：几位 Boss 的入场点离 Boss 很近（进场时可能马上被撞到）；寡妇要按特殊挑战才开打。
 - 出问题时请在上面的 GitHub 地址提 issue，附上 BepInEx\LogOutput.log。
@@ -104,7 +105,8 @@ pantheon transitions come from the original Godhome scenes. Steam installs are f
 For other installs, set Hk1GameDir in the Experimental section of BepInEx\config\local.silksong.godhome.cfg
 to your Hollow Knight game folder.
 The scenes are read at runtime from your own copy of the game. Without it (or with Hk1Godhome = false)
-the mod builds its own sanctum from Silksong's assets.
+the mod builds its own sanctum from Silksong's assets. In the Windows version the sanctum also uses
+Hollow Knight's transitions between fights, which come with the mod; native macOS and Linux get a plain fade.
 
 Manual install
 Install BepInEx 5 and the three dependencies first, then merge the BepInEx folder from this archive into
@@ -134,7 +136,9 @@ BepInEx and the dependencies stay (other mods may use them). The save stays in i
 game if you no longer want it.
 
 Notes
-- The archive contains no game files. The installer downloads only the dependencies listed above, from
+- The archive includes one small piece of Hollow Knight material (the effects and sounds of the transitions
+  between fights, inside Godhome.dll), which belongs to Team Cherry. Apart from that it contains no game
+  files. The installer downloads only the dependencies listed above, from
   thunderstore.io, and verifies each package's SHA-256 checksum, name and version.
 - Debug features are off by default; ignore the [Debug] section of the config file.
 - Not yet checked by hand: for a few bosses the entry point is very close to the boss; Widow needs

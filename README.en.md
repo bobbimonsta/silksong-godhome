@@ -46,9 +46,9 @@ Screenshots are from the Chinese version of the game. All but the last one show 
   - **Tools or crest**: pick one in the game's Game settings. With tools, every tool stops working; with crest, the yellow and blue slots are sealed.
   - **Silk**: your silk spool is capped.
 
-  Pick them at a pantheon door. With *Hollow Knight* installed, the binding stand just inside the Hall of Gods applies them to single statue fights as well.
+  Pick them at a pantheon door. The binding stand just inside the Hall of Gods (or the Loom's statue gallery) applies them to single statue fights as well.
 - **Godhome battle music**: as in Hollow Knight's Godhome, Pinstress, Shakra, Garmond & Zaza and Lost Garmond fight to a Godhome battle track here. In the game's Sound settings you can also pick All (every boss without a theme of its own gets the Godhome track) or go back to the original.
-- **Hollow Knight's Godhome (optional)**: if *Hollow Knight* is installed on the same PC, this save uses the original Godhome scenes: the lobby, the Hall of Gods, the pantheon doors, the rest-stop spa, and the pantheon transition effects and sounds. They are read at runtime from your own copy of the game; nothing from either game is included in this repository or the release archives. Without *Hollow Knight*, you get the Loom sanctum, built from Silksong's assets.
+- **Hollow Knight's Godhome (optional)**: if *Hollow Knight* is installed on the same PC, this save uses the original Godhome scenes: the lobby, the Hall of Gods, the pantheon doors, the rest-stop spa, and the pantheon transition effects and sounds. They are read at runtime from your own copy of the game. Without *Hollow Knight*, you get the Loom sanctum, built from Silksong's assets. In the Windows version of the game the sanctum also uses Hollow Knight's transitions between fights; that small piece comes with the mod (see [License](#license)).
 - **Safe saves**: during a fight the game saves your state from before the fight, and you return to it whether you win or die. No Steam achievements are unlocked in this save.
 
 ## Install
@@ -98,4 +98,4 @@ You need (the installer sets these up):
 
 ## License
 
-MIT, see [`LICENSE`](LICENSE). *Hollow Knight*, *Hollow Knight: Silksong* and their assets belong to Team Cherry; this repository and the release archives contain no game files. Screenshots are only here to show what the mod does.
+MIT, see [`LICENSE`](LICENSE). *Hollow Knight*, *Hollow Knight: Silksong* and their assets belong to Team Cherry and are not covered by the MIT license. The mod includes one small piece of *Hollow Knight* material: the effects and sounds of the transitions between fights (`src/Godhome/Hk1/gg_battle_transitions.bundle.gz`, built into `Godhome.dll`), used in the Loom sanctum, or when the copy from your own *Hollow Knight* cannot be read, in the Windows version of the game only. Apart from that, this repository and the release archives contain no game files. Screenshots are only here to show what the mod does.

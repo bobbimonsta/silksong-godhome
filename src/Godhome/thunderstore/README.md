@@ -10,7 +10,7 @@ A boss-revisit and pantheon boss-rush mod for *Hollow Knight: Silksong*. Unoffic
 - **Boss revisits**: 56 boss fights (six from Sea of Sorrow), entered through a dream gate; you come back to the statue afterwards. Three difficulty tiers.
 - **Pantheons**: five pantheons, four bindings (needle, masks, silk, and tools or crest, picked in the game's Game settings), rest stops and a results screen. The fifth pantheon unlocks after the first four.
 - **Godhome battle music**: as in Hollow Knight's Godhome, Pinstress, Shakra, Garmond & Zaza and Lost Garmond fight to a Godhome battle track. The game's Sound settings can extend it to every boss without a theme of its own, or turn it off.
-- **Hollow Knight's Godhome (optional)**: if *Hollow Knight* is installed on the same PC and `jakobhellermann-UnitySceneRepacker` is installed, the lobby and pantheon scenes come from the original Godhome. They are read at runtime from your own copy of the game; this package contains no game files. Without it the mod builds its own sanctum from Silksong's assets.
+- **Hollow Knight's Godhome (optional)**: if *Hollow Knight* is installed on the same PC and `jakobhellermann-UnitySceneRepacker` is installed, the lobby and pantheon scenes come from the original Godhome. They are read at runtime from your own copy of the game. Without it the mod builds its own sanctum from Silksong's assets; in the Windows version of the game the sanctum also uses Hollow Knight's transitions between fights, which are included in this package.
 
 ## Install
 
@@ -26,4 +26,4 @@ Install with a Thunderstore-compatible mod manager (r2modman / Gale / Thundersto
 ## Links
 
 - Source, release archives with a one-click installer, issues: https://github.com/passionsugar/silksong-godhome
-- License: MIT. *Hollow Knight* and *Hollow Knight: Silksong* and their assets belong to Team Cherry.
+- License: MIT. *Hollow Knight* and *Hollow Knight: Silksong* and their assets belong to Team Cherry and are not covered by it. This package includes one small piece of *Hollow Knight* material (the effects and sounds of the transitions between fights, inside `Godhome.dll`); apart from that it contains no game files.

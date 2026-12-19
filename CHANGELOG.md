@@ -2,6 +2,24 @@
 
 Newest first. Release archives and full notes: https://github.com/passionsugar/silksong-godhome/releases
 
+## 0.24.0 (2026-12-19)
+
+Without Hollow Knight, the Loom sanctum now has the transitions, return points, bindings stand and record board that Hollow Knight's Godhome already had. Based on a community contribution (PR #22 by TwilightLZH). Saves need no changes; pantheon records carry over.
+
+- **Transitions between fights (Windows version).** The sanctum now uses Hollow Knight's white light and chimes instead of a plain fade. This small piece of Hollow Knight material comes with the mod; see the license section of the README. The native macOS and Linux versions keep the plain fade.
+- **Where you wake after dying.** In the sanctum you now wake at the statue or pantheon door you started from instead of at the bench. Your bench save is not touched.
+- **Bindings stand and challenge records.** Both are just inside the statue gallery. The stand puts bindings on single fights until you leave the gallery; the board lists your best difficulty for every fight.
+- **Chimes.** In both lobbies, wherever these transitions play, the chimes at the end of a pantheon and when you return to a statue now play through the scene change, follow the sound effects volume and stop while the game is paused.
+- **Bell Eater.** The fight used to count as won while the head or tail was still attacking. It now ends once both have left.
+
+没装前作时用的织忆圣所，补齐了前作神居已有的连战转场、死后落点、束缚台和挑战记录。基于社区贡献（PR #22，TwilightLZH）。存档不用动，万神殿纪录照常保留。
+
+- **连战转场（Windows 版）。** 圣所现在也放前作的白光和钟声，不再是普通的淡入淡出。这一小段前作素材随模组附带，见 README 的许可一节。macOS 和 Linux 原生版照旧是淡入淡出。
+- **死后在哪醒来。** 在圣所里战败，现在回到开战的那尊雕像或那扇万神殿门前，不再回长椅。长椅存档不会被改动。
+- **束缚台和挑战记录。** 都在忆像长廊进门处。束缚台给单场挑战套上束缚，离开长廊就解开；记录牌列出每一场打过的最高难度。
+- **钟声。** 两种大厅里，放这套转场时，万神殿打完和回到雕像前的钟声现在能跨过换场放完，跟着音效音量走，暂停时也会停。
+- **噬钟者。** 以前头或尾还在攻击就判胜了，现在等两边都离场才算打完。
+
 ## 0.23.1 (2026-12-18)
 
 Fixes sounds in Godhome that still ignored the volume settings. Saves need no changes.

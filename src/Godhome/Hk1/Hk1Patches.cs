@@ -119,6 +119,7 @@ internal static class Hk1PauseAudioPatch
     {
         try
         {
+            Hk1Battle.MuteChime(value);
             Hk1Audio.OnPaused(__instance, value);
         }
         catch (Exception e)
