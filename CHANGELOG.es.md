@@ -9,7 +9,7 @@ Cada sección empieza por `## x.y.z`: la Release en español de esa versión cop
 
 Arregla el puntero del ratón en los paneles donde empiezas un combate o un panteón. Las partidas no necesitan cambios.
 
-- **Puntero parpadeante.** En el santuario del Telar, el puntero del ratón parpadeaba en el centro de la pantalla y no se podía mover con el panel de una puerta de panteón, una estatua, el atril de vínculos o el registro de desafíos abierto. Al atril de vínculos del taller de *Hollow Knight* le pasaba lo mismo. Con mando, el puntero ahora se queda oculto.
+- **Puntero parpadeante.** En el santuario del Telar, el puntero del ratón parpadeaba en el centro de la pantalla y no se podía mover con el panel de una puerta de panteón, una estatua, el atril de vínculos o el registro de los desafíos abierto. Al atril de vínculos del taller de *Hollow Knight* le pasaba lo mismo. Con mando, el puntero ahora se queda oculto.
 - **Ratón en estos paneles.** Mueve el ratón y aparece el puntero, como en el menú de pausa. Ahora puedes pulsar los botones, que antes no funcionaban.
 
 ## 0.24.0 (2026-12-19)
@@ -18,7 +18,7 @@ Sin *Hollow Knight*, el santuario del Telar tiene ahora las transiciones, los pu
 
 - **Transiciones entre combates (versión de Windows).** El santuario usa ahora la luz blanca y las campanadas de *Hollow Knight* en vez de un simple fundido. Este pequeño fragmento de material de *Hollow Knight* viene con el mod; consulta la sección de licencia del README. Las versiones nativas de macOS y Linux mantienen el fundido.
 - **Dónde despiertas al morir.** En el santuario ahora despiertas ante la estatua o la puerta de panteón desde la que empezaste, en vez de en el banco. Tu partida guardada en el banco no se toca.
-- **Atril de vínculos y registro de desafíos.** Los dos están nada más entrar en la galería de estatuas. El atril aplica vínculos a los combates sueltos hasta que sales de la galería; el registro muestra tu mejor dificultad en cada combate.
+- **Atril de vínculos y registro de los desafíos.** Los dos están nada más entrar en la galería de estatuas. El atril aplica vínculos a los combates sueltos hasta que sales de la galería; el registro muestra tu mejor dificultad en cada combate.
 - **Campanadas.** En los dos vestíbulos, allí donde suenan estas transiciones, las campanadas al terminar un panteón y al volver a una estatua ahora suenan durante el cambio de escena, respetan el volumen de efectos y se detienen con el juego en pausa.
 - **Tragacampanas.** El combate se daba por ganado mientras la cabeza o la cola seguían atacando. Ahora termina cuando las dos se han ido.
 
