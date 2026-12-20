@@ -1117,6 +1117,8 @@ internal sealed class ModeController : MonoBehaviour
         Arena.Clear();
         SetDeathRespawnToLobby();
         Heal();
+        // 战斗里用掉的裂痕面具、储备缚丝跟着快照回来了，图标也要跟上（0.24.2）。
+        RunToolSupply.RefreshPassiveHud();
         ClearMaggots("arrived / 到达大厅");
         heroRecovery.ArmLobby(GameManager.instance, fightSerial);
         // 兜底：战斗中放弃、Boss 演出收着 HUD 时被改道回来、判胜后死了，到了大厅 HUD 还收着就叫回来（大厅里没有该藏 HUD 的演出）。
@@ -1552,6 +1554,7 @@ internal sealed class ModeController : MonoBehaviour
         int silk = pd.silk;
         int blue = pd.healthBlue;
         int queuedBlue = GameManager.instance.QueuedBlueHealth;
+        bool leftMemory = pd.HasStoredMemoryState;
         // 身上的配装（休息点长椅上可能换过）：拷回快照以后放回去（Codex 审计 0.10.3 F03）。
         RunGear gear = RunGear.Take(pd);
         if (run.FightGear != null && run.FightGear.Differs(pd))
@@ -1599,6 +1602,12 @@ internal sealed class ModeController : MonoBehaviour
         pd.health = Mathf.Clamp(hp, 1, Mathf.Max(1, pd.CurrentMaxHealth));
         pd.healthBlue = Mathf.Max(0, blue);
         pd.silk = Mathf.Clamp(silk, 0, Mathf.Max(0, pd.CurrentSilkMax));
+        if (leftMemory || gearChanged)
+        {
+            // 上面拷回快照（离开记忆区域）、换过配装时都发过装备事件，图标按开殿前的次数画了；按带过去的次数再来一次（0.24.2）。
+            // 别的场次图标本来就对，不发：这个事件会重置纹章状态（猎手的连击等）。
+            RunToolSupply.RefreshPassiveHud();
+        }
         // 仍在旧场景、仍是旧场次：下一场 BeginBoss 会换编号并登记新的角色所有权。
         // 不能挪到新场景 FinishedEnteringScene 后，那时新 Boss 的开场可能已经拿走控制。
         heroRecovery.LeaveFight(GameManager.instance, fightSerial, "pantheon next / 万神殿下一场");

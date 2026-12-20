@@ -48,7 +48,10 @@ internal sealed class RunToolSupply
     /// <summary>记下的剩余次数（调试核对用）；没记过的返回 -1。</summary>
     internal int AmountOf(string tool) => amounts.TryGetValue(tool, out int n) ? n : -1;
 
-    /// <summary>拷回快照以后把记下的剩余次数、药液数据放回去，并通知工具栏刷新。</summary>
+    /// <summary>
+    /// 拷回快照以后把记下的剩余次数、药液数据放回去，并通知工具栏刷新。
+    /// 被动工具的图标不在这里刷：要等调用方把血量也放好，见 RefreshPassiveHud。
+    /// </summary>
     internal void Restore(PlayerData pd)
     {
         // RestoreKeep 已还原物品栏，只把连战用量带回去，解锁和任务标记沿用快照。
@@ -104,5 +107,30 @@ internal sealed class RunToolSupply
             }
         }
         ToolItemManager.ReportAllBoundAttackToolsUpdated();
+        if (!spring)
+        {
+            // 温泉只补红工具，上面那一下就够；长椅还补被动工具。
+            RefreshPassiveHud();
+        }
+    }
+
+    /// <summary>
+    /// 我们直接改了剩余次数以后，让被动工具的图标跟上（0.24.2，玩家报“裂痕面具战败醒来、坐长椅都不恢复”）。
+    /// 裂痕面具、储备缚丝这类会用掉的被动工具，HUD 图标和大黄蜂身上的碎裂特效只在 TOOL EQUIPS CHANGED 时重查剩余次数；
+    /// ReportAllBoundAttackToolsUpdated 只管按键扔的工具。次数其实已经补回来了，图标却还停在碎掉、用掉的样子。
+    /// 游戏自己的长椅补完工具也发这个事件（ToolItemManager.TryReplenishTools）。
+    /// 装着这类工具才发：这个事件会重画血条、重置纹章状态，用不着的人不受影响。
+    /// 要在血量定下来以后调：HUD 按当时的血量重排面具和深海珍珠的护盾。
+    /// </summary>
+    internal static void RefreshPassiveHud()
+    {
+        foreach (ToolItem tool in ToolItemManager.GetAllTools())
+        {
+            if (tool != null && tool.Type is not (ToolItemType.Red or ToolItemType.Skill) && tool.IsAutoReplenished() && tool.IsEquipped)
+            {
+                ToolItemManager.SendEquippedChangedEvent(force: true);
+                return;
+            }
+        }
     }
 }
