@@ -2,6 +2,18 @@
 
 Newest first. Release archives and full notes: https://github.com/passionsugar/silksong-godhome/releases
 
+## 0.24.2 (2026-12-21)
+
+Fixes the icons of tools that get used up in a fight. Saves need no changes.
+
+- **Fractured Mask and Reserve Bind.** After you died in a fight or left one halfway, the icon next to the health bar still showed the Fractured Mask as broken and the Reserve Bind as empty, even after resting on a bench in Hollow Knight's Godhome. The tools themselves had been restored and worked; only the icons were wrong.
+- **Pantheons.** The same icons now refresh when you rest on the hot spring's bench. After some fights that take place in a memory, a used Reserve Bind was shown as full in the next fight; it now shows as empty.
+
+修好战斗里会用掉的工具的图标。存档不用动。
+
+- **裂痕面具和储备缚丝。** 战败或中途离开以后，血条旁边的图标还停在面具碎了、储备缚丝空了的样子，在前作神居里坐长椅也不变。工具本身其实已经恢复，能正常用，只是图标不对。
+- **万神殿。** 在温泉的长椅上休息，这两个图标现在也会刷新。有些在忆境里的战斗打完以后，用掉的储备缚丝到下一场会显示成满的，现在照实显示空的。
+
 ## 0.24.1 (2026-12-19)
 
 Fixes the mouse pointer in the panels where you start a fight or a pantheon. Saves need no changes.
