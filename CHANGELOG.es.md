@@ -9,8 +9,8 @@ Cada sección empieza por `## x.y.z`: la Release en español de esa versión cop
 
 Arregla los iconos de las herramientas que se gastan en un combate. Las partidas no necesitan cambios.
 
-- **Máscara fracturada y Atadura de reserva.** Después de morir en un combate o dejarlo a medias, el icono junto a la barra de vida seguía mostrando la Máscara fracturada rota y la Atadura de reserva vacía, incluso tras descansar en un banco del Hogar de Dioses de *Hollow Knight*. Las herramientas ya se habían recuperado y funcionaban; solo fallaban los iconos.
-- **Panteones.** Los mismos iconos se actualizan ahora al descansar en el banco de las aguas termales. Tras algunos combates que transcurren en un recuerdo, una Atadura de reserva gastada aparecía llena en el siguiente combate; ahora aparece vacía.
+- **Máscara fracturada y Reserva sedeña.** Después de morir en un combate o dejarlo a medias, el icono junto a la barra de vida seguía mostrando la Máscara fracturada rota y la Reserva sedeña vacía, incluso tras descansar en un banco del Hogar de Dioses de *Hollow Knight*. Las herramientas ya se habían recuperado y funcionaban; solo fallaban los iconos.
+- **Panteones.** Los mismos iconos se actualizan ahora al descansar en el banco de las aguas termales. Tras algunos combates que transcurren en un recuerdo, una Reserva sedeña gastada aparecía llena en el siguiente combate; ahora aparece vacía.
 
 ## 0.24.1 (2026-12-19)
 
