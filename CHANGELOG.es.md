@@ -5,6 +5,13 @@ Original (inglés y chino): [CHANGELOG.md](CHANGELOG.md) · versiones de passion
 
 Cada sección empieza por `## x.y.z`: la Release en español de esa versión copia su texto tal cual.
 
+## 0.24.2 (2026-12-21)
+
+Arregla los iconos de las herramientas que se gastan en un combate. Las partidas no necesitan cambios.
+
+- **Máscara fracturada y Atadura de reserva.** Después de morir en un combate o dejarlo a medias, el icono junto a la barra de vida seguía mostrando la Máscara fracturada rota y la Atadura de reserva vacía, incluso tras descansar en un banco del Hogar de Dioses de *Hollow Knight*. Las herramientas ya se habían recuperado y funcionaban; solo fallaban los iconos.
+- **Panteones.** Los mismos iconos se actualizan ahora al descansar en el banco de las aguas termales. Tras algunos combates que transcurren en un recuerdo, una Atadura de reserva gastada aparecía llena en el siguiente combate; ahora aparece vacía.
+
 ## 0.24.1 (2026-12-19)
 
 Arregla el puntero del ratón en los paneles donde empiezas un combate o un panteón. Las partidas no necesitan cambios.
