@@ -649,7 +649,7 @@ internal static class Hk1Lobby
         {
             return false;
         }
-        bool changed = false;
+        bool changed = FixKnightInscription(pm);
         // 3. 回程门（TransitionPoint.customFade，游戏自己不淡入）上前作的 FSM 负责淡入：门前是“Boss Sequence Finish”的“Fade In”，
         //    雕像前是“Return from boss”的“Transition Wait”（放前作的梦境转场特效）。它们发的是前作的事件，丝之歌 HUD 上的整屏淡入淡出
         //    （Screen Fader）收不到，回来一直黑（实测：这两个状态走过了，淡入淡出的 FSM 还停在 Scene Fade Out）。
@@ -755,6 +755,33 @@ internal static class Hk1Lobby
             }
         }
         return changed;
+    }
+
+    /// <summary>
+    /// 小骑士的三个形态各有两台 FSM。锁住操作的是 npc_control，它等的是 CONVO END。
+    /// Conversation Control 收到 CONVO_FINISH 后还要走前作的图鉴、动画和对话框，任一步断了都发不出 CONVO END。
+    /// 保留 npc_control 自己的提示、接管和归还操作，让它直接读碑文，跳过前作的走位、转身和第二台 FSM。
+    /// </summary>
+    private static bool FixKnightInscription(PlayMakerFSM pm)
+    {
+        if (pm.gameObject.scene.name != Workshop || pm.FsmName != "npc_control" || pm.name != "Interact"
+            || Hk1Dialogue.KnightKey(pm) is not string key)
+        {
+            return false;
+        }
+        Fsm f = pm.Fsm;
+        if (f.GetState("Take Control")?.Transitions.FirstOrDefault(t => t.EventName == "FINISHED") is not FsmTransition enter
+            || f.GetState("Convo Start") is not FsmState start || start.Actions.Any(a => a is Hk1Dialogue)
+            || !start.Transitions.Any(t => t.EventName == "CONVO END" && t.ToState == "Convo End"))
+        {
+            return false;
+        }
+        // 留下大黄蜂的 Idle，避免边走边按上时原地踏步。
+        start.Actions = start.Actions.Where(a => a is Tk2dPlayAnimation)
+            .Append(new Hk1Dialogue { Key = key, DirectNpc = true }).ToArray();
+        enter.ToState = start.Name;
+        enter.ToFsmState = start;
+        return true;
     }
 
     /// <summary>
@@ -1079,11 +1106,19 @@ internal sealed class Hk1ShowPrompt : FsmStateAction
 }
 
 /// <summary>
-/// 桥接前作的 DialogueBox.StartConversation(key, sheet) 调用（例如手办屋解锁后的小骑士神龛铭文）：
-/// 使用丝之歌静态 DialogueBox.StartConversation 显示双语铭文，结束或异常时必定发出 CONVO_FINISH 归还控制，杜绝死锁。
+/// 桥接前作的 DialogueBox.StartConversation(key, sheet)。小骑士碑文直接在 npc_control 上读，
+/// 其余前作对话保留 CONVO_FINISH 通知。
 /// </summary>
 internal sealed class Hk1Dialogue : FsmStateAction
 {
+    internal static string? KnightKey(PlayMakerFSM pm) => pm.transform.parent?.name switch
+    {
+        "Knight_v01" => "KNIGHT_STATUE_1",
+        "Knight_v02" => "KNIGHT_STATUE_2",
+        "Knight_v03" => "KNIGHT_STATUE_3",
+        _ => null,
+    };
+
     internal static (string Key, string Sheet) ParamsOf(FsmStateAction action, PlayMakerFSM pm)
     {
         string key = "";
@@ -1108,43 +1143,45 @@ internal sealed class Hk1Dialogue : FsmStateAction
         }
         if (string.IsNullOrEmpty(key))
         {
-            string path = FsmDump.PathOf(pm.transform);
-            if (path.Contains("Knight_v01", StringComparison.OrdinalIgnoreCase)) key = "KNIGHT_STATUE_1";
-            else if (path.Contains("Knight_v02", StringComparison.OrdinalIgnoreCase)) key = "KNIGHT_STATUE_2";
-            else if (path.Contains("Knight_v03", StringComparison.OrdinalIgnoreCase)) key = "KNIGHT_STATUE_3";
+            key = KnightKey(pm) ?? "";
         }
         return (key, sheet);
     }
     public string Key = "";
     public string Sheet = "";
+    public bool DirectNpc;
 
+    // 同一个动作会反复进入。ShowShared 启动新对话时，可能先回调上一次中断的取消事件。
+    private int sequence;
     private bool done;
-    private bool started;
+    private bool closing;
+    private float stalled;
 
     public override void OnEnter()
     {
+        int read = ++sequence;
         done = false;
-        started = false;
-        string text = ResolveText(Key);
+        closing = false;
+        stalled = 0f;
         try
         {
-            if (DialogueBox._instance == null)
+            string text = ResolveText(Key);
+            if (DialogueBox._instance == null || !DialogueBox._instance.isActiveAndEnabled)
             {
                 ModeController.Instance?.ShowNotice(text, 4f, error: false);
-                Complete();
+                Complete(read);
                 return;
             }
-            DialogueBox.StartConversation(text, null, false, DialogueBox.DisplayOptions.Default, Complete, Complete);
-            started = DialogueBox._instance != null && DialogueBox._instance.isDialogueRunning;
-            if (!started)
+            DialogueBox.StartConversation(text, null, false, DialogueBox.DisplayOptions.Default, () => CloseBox(read), () => Complete(read));
+            if (DialogueBox._instance == null || !DialogueBox._instance.isDialogueRunning)
             {
-                Complete();
+                Complete(read);
             }
         }
         catch (Exception e)
         {
             GodhomePlugin.Log.LogWarning($"[Godhome] 前作对话桥接出错，直接结束对话防死锁 / hk1 dialogue bridge failed: {e.Message}");
-            Complete();
+            Complete(read);
         }
     }
 
@@ -1154,27 +1191,58 @@ internal sealed class Hk1Dialogue : FsmStateAction
         {
             return;
         }
-        if (!started || DialogueBox._instance == null || !DialogueBox._instance.isDialogueRunning)
+        DialogueBox box = DialogueBox._instance;
+        if (box == null || !box.isActiveAndEnabled || !box.isDialogueRunning)
         {
-            Complete();
+            Complete(sequence);
+        }
+        else if (DirectNpc)
+        {
+            // 单句碑文只给开关框和打字计时，玩家停下来阅读多久都可以。
+            stalled = !closing && box.waitingToAdvance ? 0f : stalled + ModeController.SteadyDelta;
+            if (stalled > 5f)
+            {
+                if (closing) Complete(sequence);
+                else CloseBox(sequence);
+            }
         }
     }
 
-    public override void OnExit()
+    // 没有 NPCControlBase 发起的对话，丝之歌 RunDialogue 在末句回调后不会自动关框、恢复 HUD。
+    private void CloseBox(int read)
     {
-        if (!done)
+        if (done || closing || read != sequence)
         {
-            done = true;
+            return;
+        }
+        closing = true;
+        stalled = 0f;
+        try
+        {
+            DialogueBox.EndConversation(true, () => Complete(read));
+        }
+        catch (Exception e)
+        {
+            GodhomePlugin.Log.LogWarning($"[Godhome] 前作对话框关闭出错 / hk1 dialogue close failed: {e.Message}");
+            Complete(read);
         }
     }
 
-    private void Complete()
+    public override void OnExit() => done = true;
+
+    private void Complete(int read)
     {
-        if (done)
+        if (done || read != sequence)
         {
             return;
         }
         done = true;
+        if (DirectNpc)
+        {
+            Fsm.Event("CONVO END");
+            Finish();
+            return;
+        }
         try
         {
             if (Owner != null)

@@ -778,6 +778,32 @@ internal static class Hk1Tour
                 Log("雕像 / statues: " + string.Join("，", all.Select(s => $"{s.Name.Replace("GG_Statue_", "")}={s.Shown.Id}{(s.Def.Variants.Count > 1 ? $"({s.Def.Variants.Count})" : "")}")));
                 yield return Shot("workshop-arrive");
                 yield return ClonePrompts("走进手办屋 / walked in", cancelOne: false);
+                // 小骑士不在 Boss 展位表里。连续读两次，核对对话框、移动和暂停都能复原。
+                PlayMakerFSM[] inscriptions = SceneManager.GetActiveScene().GetRootGameObjects()
+                    .Where(r => r.name == "GG_Statue_Knight")
+                    .SelectMany(r => r.GetComponentsInChildren<PlayMakerFSM>(false))
+                    .Where(f => f.isActiveAndEnabled && f.FsmName == "npc_control").ToArray();
+                Check(inscriptions.Length == 1, $"小骑士碑文交互数 / active Knight inscriptions: {inscriptions.Length}");
+                if (inscriptions.Length == 1 && Same() && HubReady())
+                {
+                    PlayMakerFSM npc = inscriptions[0];
+                    Vector3 pos = npc.transform.position;
+                    yield return Go(pos.x, pos.y);
+                    bool Readable() => DialogueBox._instance != null && DialogueBox._instance.isDialogueRunning && DialogueBox._instance.waitingToAdvance;
+                    bool Released() => HubReady() && !PlayerData.instance.disablePause && (DialogueBox._instance == null || !DialogueBox._instance.isDialogueRunning);
+                    for (int read = 1; read <= 2 && Same() && HubReady(); read++)
+                    {
+                        string label = $"小骑士碑文 / Knight inscription {read}";
+                        yield return PressUp(npc.gameObject, label);
+                        yield return Until(Readable, 6f);
+                        Check(Readable(), $"{label} 可读 / readable");
+                        if (!Same() || !Readable()) break;
+                        Try(label, () => DialogueBox._instance.AdvanceConversation());
+                        yield return Until(Released, 6f);
+                        Check(Released(), $"{label} 关框后能移动、暂停 / input and pause restored ({npc.ActiveStateName})");
+                        if (!Released()) break;
+                    }
+                }
                 // 0.10.6 实测清单：推杆只切同一个 Boss 的形态，手办屋要再放 7 尊。量两层地面哪里平（每 1 格往下打一条射线），
                 // 列出现有雕像的位置和底座宽，在右边空着的地方截几张图（不改场景）。
                 {
