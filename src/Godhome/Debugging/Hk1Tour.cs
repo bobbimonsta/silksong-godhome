@@ -784,26 +784,30 @@ internal static class Hk1Tour
                     .SelectMany(r => r.GetComponentsInChildren<PlayMakerFSM>(false))
                     .Where(f => f.isActiveAndEnabled && f.FsmName == "npc_control").ToArray();
                 Check(inscriptions.Length == 1, $"小骑士碑文交互数 / active Knight inscriptions: {inscriptions.Length}");
+                int reads = 0;
                 if (inscriptions.Length == 1 && Same() && HubReady())
                 {
                     PlayMakerFSM npc = inscriptions[0];
                     Vector3 pos = npc.transform.position;
                     yield return Go(pos.x, pos.y);
-                    bool Readable() => DialogueBox._instance != null && DialogueBox._instance.isDialogueRunning && DialogueBox._instance.waitingToAdvance;
-                    bool Released() => HubReady() && !PlayerData.instance.disablePause && (DialogueBox._instance == null || !DialogueBox._instance.isDialogueRunning);
+                    Hk1Dialogue? inscription = npc.Fsm.GetState("Take Control")?.Actions.OfType<Hk1Dialogue>().FirstOrDefault();
+                    bool Readable() => inscription != null && inscription.Readable && Hero().controlReqlinquished;
+                    bool Released() => HubReady() && !PlayerData.instance.disablePause && !Hk1Dialogue.BoxBusy && npc.ActiveStateName == "In Range";
                     for (int read = 1; read <= 2 && Same() && HubReady(); read++)
                     {
                         string label = $"小骑士碑文 / Knight inscription {read}";
                         yield return PressUp(npc.gameObject, label);
                         yield return Until(Readable, 6f);
-                        Check(Readable(), $"{label} 可读 / readable");
+                        Check(Readable(), $"{label} 可读 / readable ({npc.ActiveStateName})");
                         if (!Same() || !Readable()) break;
-                        Try(label, () => DialogueBox._instance.AdvanceConversation());
+                        Try(label, () => inscription!.Dismiss());
                         yield return Until(Released, 6f);
-                        Check(Released(), $"{label} 关框后能移动、暂停 / input and pause restored ({npc.ActiveStateName})");
+                        Check(Released(), $"{label} 关框后能移动、暂停和再次交互 / input, pause and prompt restored ({npc.ActiveStateName})");
                         if (!Released()) break;
+                        reads++;
                     }
                 }
+                Check(reads == 2, $"小骑士碑文连续读两次 / consecutive Knight inscriptions: {reads}/2");
                 // 0.10.6 实测清单：推杆只切同一个 Boss 的形态，手办屋要再放 7 尊。量两层地面哪里平（每 1 格往下打一条射线），
                 // 列出现有雕像的位置和底座宽，在右边空着的地方截几张图（不改场景）。
                 {
