@@ -96,6 +96,9 @@
       "entry": {
         "scene": "Tut_03"
       },
+      "music": {
+        "cue": "Boss Strive"
+      },
       "arena": {
         "health": {
           "Mossbone Mother": 600
@@ -190,6 +193,7 @@
         "scene": "Bone_05"
       },
       "music": {
+        "cue": "BellBattle",
         "$comment": "专属战斗曲 BellBattle（0.14.0 普查）：音乐设成“全部”也不换。",
         "own": true
       },
@@ -253,6 +257,7 @@
         "scene": "Bone_East_12"
       },
       "music": {
+        "cue": "LaceBattle",
         "$comment": "专属战斗曲 LaceBattle（0.14.0 普查）：音乐设成“全部”也不换。",
         "own": true
       },
@@ -343,6 +348,7 @@
         "scene": "Bone_East_08"
       },
       "music": {
+        "cue": "SongGolem",
         "$comment": "专属战斗曲 SongGolem（0.14.0 普查）：音乐设成“全部”也不换。",
         "own": true
       },
@@ -453,6 +459,9 @@
       "entry": {
         "scene": "Ant_19"
       },
+      "music": {
+        "cue": "RipAndShred"
+      },
       "arena": {
         "door": [
           49.6,
@@ -513,6 +522,9 @@
       "additiveLoader": null,
       "entry": {
         "scene": "Shellwood_18"
+      },
+      "music": {
+        "cue": "Creepy Boss Main"
       },
       "arena": {
         "health": {
@@ -581,6 +593,9 @@
       "entry": {
         "scene": "Bone_15"
       },
+      "music": {
+        "cue": "RipAndShred"
+      },
       "arena": {
         "sealAllExits": true,
         "health": {
@@ -637,6 +652,7 @@
         "scene": "Belltown_Shrine"
       },
       "music": {
+        "cue": "Spinner",
         "$comment": "专属战斗曲 Spinner（0.14.0 普查）：音乐设成“全部”也不换。",
         "own": true
       },
@@ -746,6 +762,9 @@
       "entry": {
         "scene": "Coral_11"
       },
+      "music": {
+        "cue": "RipAndShred"
+      },
       "arena": {
         "$comment": "两只螺蝇共用 Driller A 的血量，Driller B 受到的伤害转给它。Boss AI 在 Idle Pause 用 180 的血线算 P2 和 Idle Time，但原版没有地方读 Idle Time（停顿固定 0.75 秒），所以不用跟着血量改。",
         "health": {
@@ -854,6 +873,9 @@
       "entry": {
         "scene": "Greymoor_08"
       },
+      "music": {
+        "cue": "Boss Strive"
+      },
       "arena": {
         "$comment": "钟心镇门口。门在 Fight Start Range（x 23.46–42.51）内。翼主的 Y Control 按玩家脚下地面高度减 3 调整飞行高度。左右界线沿用 CameraLockArea 的 x 7–96.8，只挡玩家，脚下全是 y=3 的平地，避开右侧高台、深水和右上方的 Escape Range。排除同场的沙克拉切磋和商队，vampireGnatRequestedAid 设为 false 让加蒙德不参战。",
         "sealAllExits": true,
@@ -928,6 +950,7 @@
         "scene": "Organ_01"
       },
       "music": {
+        "cue": "Phantom",
         "$comment": "专属战斗曲 Phantom（0.14.0 普查）：音乐设成“全部”也不换。",
         "own": true
       },
@@ -1037,6 +1060,7 @@
         "scene": "Coral_Judge_Arena"
       },
       "music": {
+        "cue": "FinalJudge",
         "$comment": "专属战斗曲 FinalJudge（0.14.0 普查）：音乐设成“全部”也不换。",
         "own": true
       },
@@ -1095,6 +1119,9 @@
       "additiveLoader": null,
       "entry": {
         "scene": "Dock_09"
+      },
+      "music": {
+        "cue": "SongGolem"
       },
       "arena": {
         "$comment": "开战的是场景总控 Boss Scene::Control：[Battle Ready] 用 CheckAlertRangeByName 等玩家进 Battle Start Range（x≈21，西格尼斯旁边），进了才给西格尼斯发 BATTLE START。入场门放在这个范围里。",
@@ -1186,6 +1213,9 @@
       "additiveLoader": null,
       "entry": {
         "scene": "Bone_East_18b"
+      },
+      "music": {
+        "cue": "RipAndShred"
       },
       "arena": {
         "$comment": "开战判定：遇见过（模式里总是遇见过）以后等主角进开战触发区的状态。1.0 是 Encountered → Idle；1.1（悲恸之海）改成 Encountered → Idle 2，配一个新的 Reencounter Start Range（x 158.0–185.6，门在里面，落地就开打），Idle 只剩没遇见过、长椅被砸以后那条路。两个都标上。",
@@ -1294,6 +1324,9 @@
       "entry": {
         "scene": "Dust_Chef"
       },
+      "music": {
+        "cue": "Enemy Battle Grind"
+      },
       "arena": {
         "$comment": "战斗由 Battle Scene 驱动。开战要玩家敲厨房的锣：Kitchen Pipe Gong::Gong Hit Reaction 收到全局 GONG HIT、确认人站在 Hero Detector 里，才锁门并调 Battle Scene 的 StartBattle。入场门放在 Hero Detector 里，进场后广播 GONG HIT。原版第 1 波是两只小蟑螂厨子（Roachkeeper Chef Tiny），神居版跳过（skipWaves），开战直接是第 2 波卢戈利（原版延迟 3 秒出场）。背景里干活的那只（Roachkeeper Chef Tiny (2)）原版由第 1 波叫起来，跳过后一直在背景里，不参战。",
         "health": {
@@ -1356,6 +1389,10 @@
       "additiveLoader": null,
       "entry": {
         "scene": "Shadow_18"
+      },
+      "music": {
+        "cue": "Enemy Battle Grind",
+        "afterWaves": true
       },
       "arena": {
         "$comment": "原版 Battle Scene 前 5 波是小怪（泥沼怪、蚊子，第 3、5 波还有摆锤陷阱），第 6 波才是格洛：神居版跳过前 5 波（skipWaves），开战直接打格洛。第 6 波仍会进入 Fake Battle End，停用小怪战胜利时的 FreezeMoment（EnemyBattleEndSlow）和 PlayAudioEvent（slow_motion_effect_tone_with_texture），保留 3.3 秒后响起的 Groal_leap_out_intro 和 4 秒的等待（按游戏时间算，没了慢动作实际少等约 1 秒）。第 1 波顺带打开的 CamLock BellSequence 和战斗自己的镜头锁（CamLocks/CameraLockArea Battle）位置、大小一样，不用补。",
@@ -1440,6 +1477,9 @@
       "entry": {
         "scene": "Room_CrowCourt_02"
       },
+      "music": {
+        "cue": "Enemy Battle Grind"
+      },
       "arena": {
         "$comment": "原版 Battle Scene 前 5 波是鸦人陪审员，第 6 波才是鸦虫教父：神居版跳过前 5 波（skipWaves），开战直接打鸦虫教父（原版延迟 2 秒出场）。第 1、3、5 波的 Wave Starter 只管人群吼叫和叫本波的小怪开打。战斗中鸦虫教父叫来的陪审员（Crow Summons）是 Boss 自己的招式，不动。",
         "health": {
@@ -1503,6 +1543,9 @@
       "additiveLoader": null,
       "entry": {
         "scene": "Belltown_08"
+      },
+      "music": {
+        "cue": "Creepy Boss Main"
       },
       "arena": {
         "$comment": "Summon Control：Init → Set HP（等 3 秒或 Gate Range 的 ENTER）→ Dormant（等 ENTER）→ Close Gates。落点在 Gate Range 里，Set HP 直接收到 ENTER，不经过 Dormant，所以两个都算等待状态。",
@@ -1626,6 +1669,9 @@
       "entry": {
         "scene": "Coral_29"
       },
+      "music": {
+        "cue": "Creepy Boss Main"
+      },
       "arena": {
         "$comment": "开战的是伏特维姆自己 Zap Core Enemy::Control [Dormant]：CheckAlertRange 等玩家进它的 Alert Range。场地里还有远处叫声的音效触发区（Audio Zap Boss Distant Call），和开战无关。入场门放在 Alert Range 里。",
         "health": {
@@ -1688,6 +1734,9 @@
       "entry": {
         "scene": "Coral_27"
       },
+      "music": {
+        "cue": "RipAndShred"
+      },
       "arena": {
         "$comment": "落点：原来的门 (16.3, 34.6) 正好在钻在地下的 Boss (15.8, 26.5) 上方，进场 0.1 秒就被钻出来的身体打到（0.10.1 玩家反馈进场撞 Boss）。门往右挪到 22.3。",
         "door": [
@@ -1742,6 +1791,9 @@
       "additiveLoader": null,
       "entry": {
         "scene": "Slab_16b"
+      },
+      "music": {
+        "cue": "Boss Strive"
       },
       "arena": {
         "$comment": "原版 Battle Scene Broodmother 前 3 波是石板蝇，第 4 波才是育母：神居版跳过前 3 波（skipWaves），开战直接打育母（原版延迟 2 秒出场）。战斗中育母自己生的小蝇（Spawner Flies）不动。开战靠 Battle Scene Broodmother 自己的触发框（x 55.9–75.3、y 2.0–18.4）；场地地面在 y≈4.6（草、尸体标记都在这个高度），育母藏在地板下面 (61.6, -1.3)。入场门放在触发框里、育母右边的草地上，朝左。草稿原来把门放在育母身上 (61.6, -0.8)，人落到地板下面，碰不到触发框，一直不开战（2026-11-24 冒烟测试）。",
@@ -1800,6 +1852,9 @@
       "additiveLoader": null,
       "entry": {
         "scene": "Slab_10b"
+      },
+      "music": {
+        "cue": "Spinner"
       },
       "arena": {
         "$comment": "原版要在神龛（Shrine First Weaver，PlayMakerNPC）按交互、再按缚丝键，原初罪者才从天上落下开打；神龛的 Inspection：Idle（INTERACT）→ Look Back（人无敌、移到神龛前）→ 见过（encounteredFirstWeaver）走 Bind Prepare Refight → Bind Ready / Bind Prompt 等缚丝键 → Bind Start … Shoot Down → Intro Land 给 First Weaver 发 INTRO。神居版进去就打：保留神龛（keep），进场后发 INTERACT，Bind Prepare Refight 的 FINISHED 直接到 Bind Start（不等缚丝键），后面原样播。整个 Boss Scene 带 DeactivateIfPlayerdataTrue(hasSilkBomb)，神龛 Init 也是 hasSilkBomb 为真就 COMPLETE，所以前置条件临时设 hasSilkBomb=false。门在神龛前的地上（Look Back 也会把人挪到神龛的 x）。",
@@ -2001,6 +2056,7 @@
         "scene": "Library_13"
       },
       "music": {
+        "cue": "Trobbio",
         "$comment": "专属战斗曲 Trobbio（0.14.0 普查）：音乐设成“全部”也不换。",
         "own": true
       },
@@ -2089,6 +2145,9 @@
       },
       "entry": {
         "scene": "Ward_02"
+      },
+      "music": {
+        "cue": "Creepy Boss Main"
       },
       "arena": {
         "$comment": "原版 Boss Scene::Control 进场后先打尸壳：First Slasher（1 只）→ P2（Slasher 1 + Slammer 1），清完才进 P3、Boss Phase 1 给 Conductor Boss 发 WAKE。神居版改跳转（重打走的 Encountered Start、初见走的 Boss Title，FINISHED 都直接到 P3 Pause），跳过这段前置尸壳；P3 数尸壳用的 Husks 子物体数这时本来就是 4。Boss 出场后的尸壳阶段（Twin Slammers、Enemy Phase）是 Boss 自己的阶段，不动。判胜在 Boss Scene::Control 的 Death Explode（Boss 爆开）：原版之后进 Silk Heart，要玩家捡起丝之心才到 Battle End，0.9.0 冒烟测试判胜写在 Battle End，Boss 打死了也一直没判胜。",
@@ -2194,6 +2253,9 @@
       "entry": {
         "scene": "Hang_17b"
       },
+      "music": {
+        "cue": "Grand Forum Battle"
+      },
       "arena": {
         "$comment": "落点：原来的门 (44.5, 7.5) 就在圣歌骑士 (44.6, 5.0) 身上，进场 0.5 秒碰到（0.10.1 玩家反馈进场撞 Boss）。门往左挪到 37.0，还在 Wake Range（x 35.3–53.8）、Arena Range（27.5–53.8）、Alert Range（32.3–56.7）和 CamLock Boss（26.1–54.6）里。",
         "door": [
@@ -2252,6 +2314,7 @@
         "scene": "Song_Tower_01"
       },
       "music": {
+        "cue": "LaceBattle",
         "$comment": "专属战斗曲 LaceBattle（0.14.0 普查）：音乐设成“全部”也不换。",
         "own": true
       },
@@ -2316,6 +2379,7 @@
         "scene": "Cradle_03"
       },
       "music": {
+        "cue": "Silk Boss A",
         "$comment": "专属战斗曲 Silk Boss A / Silk Boss B（0.14.0 普查）：音乐设成“全部”也不换。",
         "own": true
       },
@@ -2607,6 +2671,9 @@
       "entry": {
         "scene": "Cog_07"
       },
+      "music": {
+        "cue": "Enemy Battle Grind"
+      },
       "arena": {
         "$comment": "整个 Battle Scene Test/Battle Scene 由 TestGameObjectActivator 管：blackThreadWorld 为真（第三幕）才激活，所以前置条件临时设 blackThreadWorld=true（0.9.0 全量自检：两只自鸣球都没激活）。 Battle Scene 的触发区是多边形，顶点 (38.6,68.4) (27.5,92.0) (18.4,68.6) (23.6,68.7) (28.0,78.2) (32.5,68.8)：底部中间开了倒 V 口，地面那一层只有 x≈19.3–24.7 和 31.5–37.4 两段在里面；门放在左边那段（原来的 x=12.3 在外面，BattleScene 不开战）。",
         "health": {
@@ -2830,6 +2897,7 @@
         "scene": "Clover_10"
       },
       "music": {
+        "cue": "CloverDancers",
         "$comment": "专属战斗曲 CloverDancers（0.14.0 普查）：音乐设成“全部”也不换。",
         "own": true
       },
@@ -2928,6 +2996,9 @@
       "entry": {
         "scene": "Clover_19"
       },
+      "music": {
+        "cue": "Chapel"
+      },
       "arena": {
         "$comment": "门原来在 (31.1, 18.1)，落地 (30.2, 12.6) 离苍白苜鹿 0.7 格，正落在它身上：它吼叫时定住人（StartRoarEmitter stunHero），吼完（Roar End）才打开头上的伤害盒（Head Box），人躲不开，必挨一下（0.10.1 玩家报）。挪到它右边、朝左：落地离它约 6 格，还在它的 Start Range（x 24.1–39.4，Rest 等人进来才 WAKE）里。",
         "health": {
@@ -2986,6 +3057,7 @@
         "scene": "Shellwood_11b_Memory"
       },
       "music": {
+        "cue": "FlowerBattle",
         "$comment": "专属战斗曲 FlowerBattle（0.14.0 普查）：音乐设成“全部”也不换。",
         "own": true
       },
@@ -3123,6 +3195,7 @@
         "scene": "Memory_Ant_Queen"
       },
       "music": {
+        "cue": "Hunter Queen Carmelita",
         "$comment": "专属战斗曲 Hunter Queen Carmelita（0.14.0 普查）：音乐设成“全部”也不换。",
         "own": true
       },
@@ -3207,6 +3280,7 @@
         "scene": "Shellwood_22"
       },
       "music": {
+        "cue": "Seth Battle",
         "$comment": "专属战斗曲 Seth Battle（0.14.0 普查）：音乐设成“全部”也不换。",
         "own": true
       },
@@ -3269,10 +3343,7 @@
         "scene": "Coral_33"
       },
       "music": {
-        "$comment": "神居战斗曲（像前作的“神与荣耀”）：原版在 Roar End 放 Enemy Battle Abyss。",
-        "replace": [
-          "Enemy Battle Abyss"
-        ]
+        "cue": "Enemy Battle Abyss"
       },
       "arena": {
         "$comment": "开战判定：Control 的 Dormant 收到 EXIT（人出了 Can Start Range）回 Out of Start Range，那里收到 ENTER 又回 Dormant，两个都是等玩家的状态，所以写 Out of Start Range|Dormant；Dormant 收到 WAKE（人进 Stab Range）或 TOOK DAMAGE 才去 Roar Antic 开战。进场步骤关掉 Pre Garmond、打开加蒙德本体。 门改在加蒙德右侧，处于 Can Start Range 和 Stab Range 的交集，朝左面对他。落点的来历：最早的门 (23.7, 66.5) 就在加蒙德 (23.7, 62.0) 头上，进场就碰到（0.10.1 玩家反馈进场撞 Boss），当时往左挪到 18.7、朝右；0.10.8（PR #2）挪到右边 (29.5, 62.0)、朝左。",
@@ -3507,6 +3578,9 @@
       "entry": {
         "scene": "Coral_39"
       },
+      "music": {
+        "cue": "Chapel"
+      },
       "arena": {
         "$comment": "flags.encountered 设 wokeGreyWarrior：醒过的守望者走重打分支 Refight Ready，Close Range 发 WAKE 开战。Refight Ready 先把自己往右平移 15（Translate x=15），Close Range（平移前 x 118.6–133.6，y -2.1–12.2）跟着到 x 133.6–148.6；地面在 y≈7.4（尸体标记 y 8.1），门放在平移后的范围里、地面上方。原来的门 (126.1, 5.0) 在地面以下。 进场检查里进场 1.5 秒左右挨的那一下不是落点的问题：Refight Pause 等 1 秒进 Away → Dig Pos 把自己挪到人的 x ±4 格（夹在 Dig Min X 和 Dig Max X 之间）→ Dig Out Antic 地面震 0.9 秒 → Dig Out 1 从沙里钻出来（sand_burst_effect_out）。这是它原版的开场招，追着人打，门挪到哪都一样（挪到 134.6 试过，一样 1.5 秒），门不动。",
         "sealAllExits": true,
@@ -3564,6 +3638,9 @@
       "additiveLoader": null,
       "entry": {
         "scene": "Bellway_Centipede_Arena"
+      },
+      "music": {
+        "cue": "BellBattle"
       },
       "arena": {
         "$comment": "左右两面虫墙之间偏左入场。人站好后给 Centipede Control 的 Dormant 发 ENTER，原版照常执行 Set HP 和出场。来历：到 0.10.7 门在 Start Range（x 140.2–153.4，y 3.1–23.1）里的 146.5，靠场景自己的触发区发 ENTER；0.10.8（PR #2）门挪到 138.75（Start Range 左边外面），进场后自己发 ENTER，场景的触发器抢先发了就跳过（skipWhen）。Wait For Both Left 仍在等头尾结束攻击并离场。两边 Has Left 都为真后才进 Death Pause，在这里判胜并截断通往 Death Head Antic 的处决演出。",
@@ -3639,6 +3716,9 @@
       "entry": {
         "scene": "Bone_Steel_Servant"
       },
+      "music": {
+        "cue": "Enemy Battle Abyss"
+      },
       "arena": {
         "$comment": "门放进 Start Range（x 17.5–30.9，y 1.8–19.9）。补丁：Init 的 COMPLETED（任务已完成）也回 Idle；Idle 收到 ENTER 直接进 Summon Start，跳过 Capture 的对话。",
         "health": {
@@ -3713,6 +3793,7 @@
         "scene": "Library_13"
       },
       "music": {
+        "cue": "TormentedTrobbio",
         "$comment": "专属战斗曲 TormentedTrobbio（0.14.0 普查）：音乐设成“全部”也不换。",
         "own": true
       },
@@ -3869,6 +3950,9 @@
       "entry": {
         "scene": "Bonetown"
       },
+      "music": {
+        "cue": "RipAndShred"
+      },
       "arena": {
         "$comment": "入侵版在 Invade Ready 等玩家坐椅子（BENCHREST）才出来；进场后替玩家发 BENCHREST。长椅在 (238.8, 6.9)，Boss 从右边冲进来、冲到 x<230 刹车（Charge To），这场的死亡复活点 Death Respawn Marker 在 (235.6, 7.8)，门放在那里。原来的门在右边入口 (312.4, 14.3)，离战斗点 80 多格，人不在 Can Nail Attack Range（半径 22）里，Protect From Below 让它对骨钉免疫。",
         "health": {
@@ -3952,6 +4036,9 @@
       "additiveLoader": null,
       "entry": {
         "scene": "Weave_03"
+      },
+      "music": {
+        "cue": "Boss Strive"
       },
       "arena": {
         "health": {
@@ -4038,6 +4125,9 @@
       },
       "entry": {
         "scene": "Bone_East_08"
+      },
+      "music": {
+        "cue": "RipAndShred"
       },
       "arena": {
         "$comment": "$Rematch 默认为真，Rematch Ready 等 Wake Range，落点就在里面，只停一帧。宿主场景 Bone_East_08 的 Boss Scene 是第四圣咏团的战斗，defeatedSongGolem 为假会在 Start Range 被唤醒（开墙、镜头锁），所以前置条件设 defeatedSongGolem=true，让它走 Defeated 分支。重打版（Rematch）每次选招（Choice）和踩地前（Stomp Pos）看人在不在 Arena Range（Rematch Ready 时从它身上摘下来的范围，x 66.1–96.3、y -2.8–32.1）里，不在就 GO HOME → Buzz To Home 飞回家、等人回到范围里才接着打（原版这场不锁人，人走开它就回家）。神居里人跑到范围边上它就不打了（0.10.1 玩家报“中途丢失仇恨”），所以两处 GO HOME 都改接 Charge Pos：人不在范围里就飞过去冲。0.10.6：Rematch Ready 里 CheckAlertRangeByName(Wake Range → BATTLE START) 排在一串初始化动作中间，落点在 Wake Range 里，进状态当帧就跳走，后面的 Final Slam=1、Low Y Point=9.6、High Y Pos=14、Enemy Remaining Max=1、SetParent(Arena Range, null) 都没执行（FsmState.ActivateActions 见 IsSwitchingState 就返回）：Choice 每次都走 DOOR SLAM，只在原高度来回撞墙、在墙边停（玩家报“飞到一边停着不打”，第九轮没找到这个）；Arena Range 也一直挂在 Boss 身上跟着跑（自检量到 x 77.8–112.6）。用 actionLast 把这个检查挪到最后。 神居强制加载兽蝇，但不接剧情任务。宿主 Beastfly? 先关掉宿主 Lava Plats，再做任务判断，避免六块宿主地板与兽蝇平台重合。",
@@ -4139,6 +4229,9 @@
       "entry": {
         "scene": "Arborium_08"
       },
+      "music": {
+        "cue": "Enemy Battle Mid"
+      },
       "arena": {
         "door": [
           33.7,
@@ -4210,6 +4303,7 @@
         "scene": "Abyss_Cocoon"
       },
       "music": {
+        "cue": "LostLace",
         "$comment": "专属战斗曲 LostLace / LostLace2（0.14.0 普查）：音乐设成“全部”也不换。",
         "own": true
       },
@@ -4415,6 +4509,7 @@
         "scene": "Bay_Treasure_Island"
       },
       "music": {
+        "cue": "Boss Pirate",
         "$comment": "专属战斗曲 Boss Pirate（Control 的 Final Roar End 换上，静态解析 MusicCue 名）：音乐设成“全部”也不换。",
         "own": true
       },
@@ -4512,6 +4607,10 @@
       "entry": {
         "scene": "Bay_Cave_11"
       },
+      "music": {
+        "cue": "BayPirateFight",
+        "afterWaves": true
+      },
       "arena": {
         "$comment": "【草稿，未实测】Boss 战是 Battle Scene（BattleScene，自己没有触发碰撞体，只能靠 FSM 调 StartBattle）的 4 波：Wave 1（钳爪劫掠者：Cannon / Hook Fly / Hookshot Kelp）、Wave 2（Crab / Hook Fly Kelp）、Wave 2a（Cannon Kelp）都是 Boss 前的小怪，跳过；Wave Final 只有 Boss（startDelay 2.75）。重打分支：encounteredKelpPirateCrew 为真时，Boss 身上的 Inspect Region::Control 走 Init → Encountered（关掉“调查”交互，Trigger2dEvent 停留型盯着 Refight Range：x 171.4–190.3，y 50.0–67.5），人在里面就 REFIGHT → Restart Battle：调 BattleScene.StartBattle、淡出磁石闪光。StartBattle 关左边的 Battle Gate Kelp（x 148.3）、锁镜头，battleStartPause 1 秒后开第一波；跳过以后第一波就是 Wave Final，BattleWave.WaveStarted 给它的子物体发 BATTLE START（反编译 BattleWave.cs），Boss 从 Kelp Rest（碰撞体、接触伤害都关着）→ Wake Antic → Wake → Wake Roar（标题卡 BAY_PIRATE_KELP，发 DREADCLAW WAKE 换顶部碰撞体）→ 开打，落地到动手约 7 秒。门：地面 y 51.0–51.1（terrain collider (36) 和 TileMap Chunk 1 5，x 150–187 连成一片，离线射线核对），门放在 Refight Range 左缘内 (172.5, 53.0)，在 Boss (177.8, 54.7) 左边 5.3 格，朝右。判胜：Boss 不是特殊死亡（HealthManager 没有 hasSpecialDeath），OnDeath 够用，不写 end；全局 ZERO HP → Death Cleanup 只是收拾盐弹。",
         "health": {
@@ -4586,6 +4685,9 @@
       "additiveLoader": null,
       "entry": {
         "scene": "Bay_Island_Pillars"
+      },
+      "music": {
+        "cue": "RipAndShred"
       },
       "arena": {
         "$comment": "正式的击杀战在大石柱群顶上的鸟巢（Boss Scene/Bay Gull Huge，hp 1000，不是特殊死亡，靠 bosses 的 OnDeath 判胜，不写 end）。酒馆那场是驱赶战（血量掉到 700 以下或第一次被打晕就飞走，hasSpecialDeath），不在这一条里。开战：默认动画是 Rest，Control 的 Init 走 REST 进 Rest，每帧看 Wake Range（x 101.9–116.4，y 174.1–186.2），人进来或挨打就 Wake Antic → Wake → Roar Antic → Constrain Hero? → Roar（标题卡 BAY_GULL_BOSS，人被夹在 x 99–117.5 两秒）→ Battle Start（RipAndShred）。没有重打分支（每次都是同一段 3 秒左右的醒来吼叫）。门：鸟巢平台的地形 Boss Scene/nest/terrain collider 是 x 98.8–118.1、顶面 y 174.0（离线射线核对），门放在平台左侧 (103.0, 175.5)、在 Wake Range 里、离鸟 (109.8, 175.1) 约 6.8 格，朝右。平台两侧外面一直掉到海面（x 97 / 119 往下没有地形，海面 y≈5.4，咸水），人低于 y 143 时鸟会飞回巢等人，等于要从海里重新爬 170 格。0.20.0 按 Boss 自检通过（第三十二轮）。来历：到 0.20.0 用 playerBounds [98.8, 160, 118.1, 200] 在平台两边加墙；0.21.0（PR #12，TwilightLZH）去掉墙，方便追击飞出平台的鸟，改用 fallRespawnY：开战后主角低于这条线，就走一次原版尖刺伤害、回到入场落点（Arena.CheckFall）。线在 160：站在巢上 y≈175.6；巢下石柱的顶面 y≈155（站上去 y≈156.6），原版在那里放了危险复活触发区（中心 108.1, 158.4），PR 原来的 155 站在柱顶不触发、又跳不回巢（离线读场景核对）；160 在柱顶站着的高度以上，也在鸟回巢的 143 以上。",
@@ -4664,6 +4766,7 @@
         "scene": "Bay_Island_Basement"
       },
       "music": {
+        "cue": "Lifeblood Boss",
         "$comment": "开战（Head::Control 的 Battle Start）放 Lifeblood Boss（audiocuesdynamicpatch_assets_areabay，DLC 新曲）。只有生质拉克斯和生质迪娅用它，算这两只生质 Boss 的专属曲；要不要算 own 由主会话定。",
         "own": true
       },
@@ -4738,6 +4841,7 @@
         "scene": "Bay_Cave_10"
       },
       "music": {
+        "cue": "Lifeblood Boss",
         "$comment": "开战（Blue Angel::Control 的 Battle Start）放 Lifeblood Boss，和生质拉克斯同一首（DLC 新曲，只有这两只用）。要不要算 own 由主会话定。",
         "own": true
       },

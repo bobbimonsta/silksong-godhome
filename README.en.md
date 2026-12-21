@@ -47,7 +47,7 @@ Screenshots are from the Chinese version of the game. All but the last one show 
   - **Silk**: your silk spool is capped.
 
   Pick them at a pantheon door. The binding stand just inside the Hall of Gods (or the Loom's statue gallery) applies them to single statue fights as well.
-- **Godhome battle music**: as in Hollow Knight's Godhome, Pinstress, Shakra, Garmond & Zaza and Lost Garmond fight to a Godhome battle track here. In the game's Sound settings you can also pick All (every boss without a theme of its own gets the Godhome track) or go back to the original.
+- In Sound settings, **Godhome Battle Music** defaults to Original. Choose Godhome to play the Godhome track only for Pinstress, Shakra, and Garmond & Zaza. Choose All to play it for every boss without a theme of its own. In both modes, the same track keeps playing across consecutive pantheon fights unless there is a rest stop.
 - **Hollow Knight's Godhome (optional)**: if *Hollow Knight* is installed on the same PC, this save uses the original Godhome scenes: the lobby, the Hall of Gods, the pantheon doors, the rest-stop spa, and the pantheon transition effects and sounds. They are read at runtime from your own copy of the game. Without *Hollow Knight*, you get the Loom sanctum, built from Silksong's assets. In the Windows version of the game the sanctum also uses Hollow Knight's transitions between fights; that small piece comes with the mod (see [License](#license)).
 - **Safe saves**: during a fight the game saves your state from before the fight, and you return to it whether you win or die. No Steam achievements are unlocked in this save.
 

@@ -1602,7 +1602,7 @@ internal sealed class ModeController : MonoBehaviour
             GodhomePlugin.Log.LogInfo($"[Godhome] 这一场里游戏改了配装，不带到下一场 / the game changed the loadout during this fight; carrying the fight-start one instead（{CurrentBoss?.Id}）");
             gear = run.FightGear;
         }
-        bool rest = run.Def.RestAfter(run.Index) || (DebugTools.Instance != null && DebugTools.Instance.ExtraRest(run));
+        bool rest = run.RestNext;
         RunToolSupply supply;
         try
         {
@@ -2177,6 +2177,7 @@ internal sealed class ModeController : MonoBehaviour
         LastWonFallback = false;
         // 单雕像战绩延后到确认安全度过 BossesDeadWait 离开战场时（CommitSingleWin）才写入，避免同归于尽误记断丝通关。
         SetState(LoomState.Won);
+        GodhomeMusic.OnVictory(this);
         ShowBanner(L.F(fightAssisted ? "BANNER_WIN_ASSISTED" : "BANNER_WIN", b.DisplayName + "·" + L.Get("TIER_" + CurrentTier), L.Time(t)), Arena.BossesDeadWait + 1f);
         GodhomePlugin.Log.LogInfo($"[Godhome] 胜利 / victory: {b.Id} tier {CurrentTier} in {t:0.0}s (by {how}){(fightAssisted ? "，调试辅助不记战绩 / assisted, not recorded" : "")}");
     }
