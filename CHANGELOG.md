@@ -2,6 +2,16 @@
 
 Newest first. Release archives and full notes: https://github.com/passionsugar/silksong-godhome/releases
 
+## 0.24.3 (2026-12-22)
+
+The installer now handles MelonLoader. The mod itself is unchanged; saves need no changes.
+
+- **No "The Loom of Recollection" in the menu when MelonLoader is installed.** While MelonLoader is in the game folder, the game starts only MelonLoader and never BepInEx, so the mod does not load. MelonLoader 0.7 and later also overwrite BepInEx's loader `winhttp.dll`. The installer used to report "All done" anyway. It now explains this and asks whether to disable MelonLoader: it moves only MelonLoader's loader file into `BepInEx\Godhome-backup` (MelonLoader and its mods stay; move the file back to use it again) and puts BepInEx's `winhttp.dll` back if it was overwritten. If BepInEx still cannot start, or is switched off in `doorstop_config.ini`, the installer says the mod is not ready. On macOS and Linux, `install.sh` only shows a warning.
+
+一键安装现在会处理 MelonLoader。模组本身没改，存档不用动。
+
+- **装了 MelonLoader，模式选择里没有「织忆圣所」。** MelonLoader 在游戏文件夹里的时候，游戏只启动 MelonLoader，不启动 BepInEx，模组就不加载；MelonLoader 0.7 起还会把 BepInEx 的启动文件 `winhttp.dll` 盖掉。以前一键安装照样说“全部装好了”。现在会说明原因，问你要不要停用 MelonLoader：只把它的启动文件挪进 `BepInEx\Godhome-backup`（MelonLoader 和它的模组不动，挪回来就能再用），被盖掉的 `winhttp.dll` 换回 BepInEx 的。BepInEx 还是启动不了，或者在 `doorstop_config.ini` 里被关掉时，会明确说没装好。macOS 和 Linux 的 `install.sh` 只提醒。
+
 ## 0.24.2 (2026-12-21)
 
 Fixes the icons of tools that get used up in a fight. Saves need no changes.

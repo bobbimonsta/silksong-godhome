@@ -10,6 +10,7 @@
    - 没装 BepInEx 5 的，从 Thunderstore 下载 BepInExPack_Silksong 1.0.3 装进游戏文件夹。
    - 从 Thunderstore 补齐 DataManager 1.2.2、I18N 1.1.1 和 UnitySceneRepacker 0.3.0，放进 BepInEx\plugins。
    - 把织忆圣所复制到 BepInEx\plugins\Godhome（旧版本整个换掉）。
+   - 游戏里装了 MelonLoader 的，会问你要不要停用它：它在的时候游戏不启动 BepInEx，织忆圣所不会出现。
    装之前会列出要做的事，按回车开始，输入 n 取消。已经装好的不会重复下载。
 3. 看到“全部装好了”就可以开游戏了。第一次装 BepInEx 后，第一次启动会慢一点。
 不碰存档，不改游戏原文件，不改配置文件。游戏开着时它不会装。
@@ -61,6 +62,8 @@ Windows 版游戏里，圣所也放前作的连战转场，这一小段素材随
 - 压缩包里附带一小段《空洞骑士》的素材（连战转场的特效和音效，在 Godhome.dll 里），归 Team Cherry 所有；除此之外不含游戏文件。一键安装只从 thunderstore.io 下载上面列出的前置，并核对 SHA-256 校验和、包名与版本。
 - 调试功能默认关闭，不用管配置文件里 [Debug] 那一段。
 - 还没手动实测的：几位 Boss 的入场点离 Boss 很近（进场时可能马上被撞到）；寡妇要按特殊挑战才开打。
+- 模式选择里没有「织忆圣所」：多半是 BepInEx 没启动。装了 MelonLoader 的，它在的时候游戏只启动 MelonLoader（0.7 起它还会盖掉
+  BepInEx 的 winhttp.dll）。重新运行 install.bat，按提示停用它：它的启动文件挪进 BepInEx\Godhome-backup，想用时挪回来。
 - 出问题时请在上面的 GitHub 地址提 issue，附上 BepInEx\LogOutput.log。
 
 ----------------------------------------------------------------------
@@ -76,7 +79,9 @@ One-click install (recommended)
      (Steam: right click the game → Manage → Browse local files);
    - install BepInExPack_Silksong 1.0.3 from Thunderstore if BepInEx 5 is missing;
    - install any missing plugins from Thunderstore into BepInEx\plugins (DataManager 1.2.2, I18N 1.1.1 and UnitySceneRepacker 0.3.0);
-   - copy the mod to BepInEx\plugins\Godhome (replacing an older version).
+   - copy the mod to BepInEx\plugins\Godhome (replacing an older version);
+   - if MelonLoader is installed, ask whether to disable it: while it is there the game does not start
+     BepInEx and the mod never shows up.
    It shows the plan first; press Enter to go on, or type n to cancel. Nothing is downloaded twice.
 3. When it says "All done", start the game. The first start after installing BepInEx takes longer.
 It never touches your saves, the game's own files or config files, and refuses while the game runs.
@@ -143,5 +148,9 @@ Notes
 - Debug features are off by default; ignore the [Debug] section of the config file.
 - Not yet checked by hand: for a few bosses the entry point is very close to the boss; Widow needs
   the special challenge to start.
+- "The Loom of Recollection" missing from the play mode menu: BepInEx is most likely not starting. With
+  MelonLoader installed the game starts only MelonLoader (from 0.7 on it also overwrites BepInEx's
+  winhttp.dll). Run install.bat again and let it disable MelonLoader: its loader file is moved into
+  BepInEx\Godhome-backup; move it back to use MelonLoader again.
 - If something goes wrong, please open an issue at the GitHub address above and attach
   BepInEx\LogOutput.log.

@@ -1022,6 +1022,16 @@ check_doorstop_config() {
     fi
 }
 
+# 游戏里有 MelonLoader 时提醒：Windows 上实测（MelonLoader 0.7.4）它在的时候游戏只启动 MelonLoader，BepInEx 和织忆圣所都不加载。
+# 这里只提醒，不动它的文件（macOS / Linux 上没实测过）。
+check_melonloader() {
+    local game="$1"
+    if [ -d "$game/MelonLoader" ]; then
+        warn "游戏文件夹里有 MelonLoader。Windows 上实测它在的时候游戏不启动 BepInEx，织忆圣所也不会出现；如果标题菜单里没有「织忆圣所」，先停用 MelonLoader（去掉它的启动项或启动文件）。"
+        warn "MelonLoader found in the game folder. On Windows the game does not start BepInEx while it is there; if the mode is missing from the menu, disable MelonLoader first."
+    fi
+}
+
 # ───────────────────────────── 安装 / 卸载 ─────────────────────────────
 
 # BepInEx 5 已经装好了吗（装的是 6 直接停，什么都没改）。
@@ -1670,6 +1680,7 @@ if [ "$BEPINEX_OK" -eq 1 ]; then
 else
     install_bepinex "$GAME_DIR" "$BEPINEX_ZIP"
 fi
+check_melonloader "$GAME_DIR"
 i=0
 for spec in "${DEP_NAMES[@]}"; do
     install_plugin "$GAME_DIR" "$spec" "${DEP_ZIPS[$i]}" "$BACKUP_DIR"

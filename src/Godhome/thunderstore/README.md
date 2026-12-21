@@ -18,10 +18,11 @@ Install with a Thunderstore-compatible mod manager (r2modman / Gale / Thundersto
 
 - **Optional Hollow Knight's Godhome**: install *Hollow Knight* on the same machine. Non-Steam installs can be configured via `Experimental.Hk1GameDir` in `BepInEx/config/local.silksong.godhome.cfg`.
 - **macOS (Apple Silicon)**: `BepInExPack_Silksong`'s `libdoorstop.dylib` is `x86_64`-only; launch via Rosetta 2 (`arch -x86_64 ./run_bepinex.sh %command%`).
+- **MelonLoader**: while MelonLoader is in the game folder, the game starts only MelonLoader and not BepInEx, so this mod does not show up. Move its loader file (`winhttp.dll`, `version.dll` or `winmm.dll` from MelonLoader) out of the game folder.
 
 使用 r2modman / Gale / Thunderstore Mod Manager 安装，前置（BepInEx、DataManager、I18N、UnitySceneRepacker）会自动装上。不要再用 GitHub 压缩包往同一个游戏里装一份，二选一。
 
-想用前作神居场景的，还需在同一台电脑装好《空洞骑士》（非 Steam 版可在 `BepInEx/config/local.silksong.godhome.cfg` 的 `Experimental.Hk1GameDir` 中手动填写目录）。macOS Apple Silicon 需通过 Rosetta 2 启动（`arch -x86_64 ./run_bepinex.sh %command%`）。
+想用前作神居场景的，还需在同一台电脑装好《空洞骑士》（非 Steam 版可在 `BepInEx/config/local.silksong.godhome.cfg` 的 `Experimental.Hk1GameDir` 中手动填写目录）。macOS Apple Silicon 需通过 Rosetta 2 启动（`arch -x86_64 ./run_bepinex.sh %command%`）。游戏文件夹里有 MelonLoader 时，游戏只启动 MelonLoader、不启动 BepInEx，模式选择里就没有织忆圣所：把 MelonLoader 的启动文件（它的 `winhttp.dll`、`version.dll` 或 `winmm.dll`）挪出游戏文件夹。
 
 ## Links
 
