@@ -74,8 +74,8 @@
     "BINDING_OPTION_CREST":  "纹章",
     "BINDING_OPTION_DESC":  "工具：所有工具失去作用，丝技照常；纹章：黄、蓝槽封锁，只留少数主动槽。下一次挑战开始时生效",
     "BIND_NONE":  "无",
-    "HK1_DLG_KNIGHT_STATUE_1":  "非虫，非兽，非神。",
-    "HK1_DLG_KNIGHT_STATUE_2":  "虚空凝形。",
-    "HK1_DLG_KNIGHT_STATUE_3":  "虚空凝神。",
+    "HK1_DLG_KNIGHT_STATUE_1":  "非虫，非兽，亦非神。",
+    "HK1_DLG_KNIGHT_STATUE_2":  "虚空成形。",
+    "HK1_DLG_KNIGHT_STATUE_3":  "虚空聚焦。",
     "HK1_DLG_DEFAULT":  "一段沉默的古老铭文。"
 }

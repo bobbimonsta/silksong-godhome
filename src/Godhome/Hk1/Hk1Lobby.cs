@@ -1105,6 +1105,50 @@ internal sealed class Hk1ShowPrompt : FsmStateAction
 }
 
 /// <summary>
+/// 小骑士碑文的原生对话发起者。没有碰撞体，提示和交互范围仍由前作的 npc_control 管。
+/// StartDialogueMove 负责走到雕像旁、转身和抬头，原生对话框关好、低头动画结束后才会发 EndedDialogue。
+/// </summary>
+internal sealed class Hk1InscriptionNpc : NPCControlBase
+{
+    internal bool Started { get; private set; }
+    internal bool Done { get; private set; }
+
+    internal void Read(string inscription)
+    {
+        StartedDialogue += () => Open(inscription);
+        EndedDialogue += () => Done = true;
+        HeroAnimation = HeroTalkAnimation.AnimationTypes.LookUp;
+        TargetDistance = 2f; // 前作小骑士 npc_control 的 Move To Offset
+        OutsideRangeBehaviour = OutsideRangeBehaviours.ForceToDistance;
+        StartDialogueMove();
+        RecordControlVersion();
+    }
+
+    private void Open(string text)
+    {
+        // 和 BasicNPCBase 一样，走完后重新接手操作。空的 instigator 会让 RunDialogue 在开框之前退出。
+        if (Hk1Dialogue.BoxBusy || InteractManager.BlockingInteractable != null)
+        {
+            Done = true;
+            return;
+        }
+        DisableInteraction();
+        RecordControlVersion();
+        Started = true;
+        DialogueBox.StartConversation(text, this, false, DialogueBox.DisplayOptions.Default, null, () => Done = true);
+    }
+
+    internal void Release()
+    {
+        CancelHeroMove();
+        if (InteractManager.BlockingInteractable == this)
+        {
+            EnableInteraction();
+        }
+    }
+}
+
+/// <summary>
 /// 桥接前作的 DialogueBox.StartConversation(key, sheet)。小骑士碑文直接在 npc_control 上读，
 /// 其余前作对话保留 CONVO_FINISH 通知。
 /// </summary>
@@ -1150,28 +1194,31 @@ internal sealed class Hk1Dialogue : FsmStateAction
     public string Sheet = "";
     public bool DirectNpc;
 
-    // 丝之歌 RunDialogue 在没有 NPCControlBase 时直接退出，既不开框也不发结束回调。
-    // 碑文是单句，改用无需 NPC 的 ShowInstant。它不设置 isDialogueRunning，由这里读原生翻页键。
+    // 原生对话和即时显示共用一个对话框。只收起自己发起的那一次。
     private static class Box
     {
         internal static readonly AccessTools.FieldRef<DialogueBox> Current =
             AccessTools.StaticFieldRefAccess<DialogueBox>(AccessTools.Field(typeof(DialogueBox), "_instance"));
         internal static readonly AccessTools.FieldRef<DialogueBox, bool> Open = AccessTools.FieldRefAccess<DialogueBox, bool>("isBoxOpen");
         internal static readonly AccessTools.FieldRef<DialogueBox, bool> Running = AccessTools.FieldRefAccess<DialogueBox, bool>("isDialogueRunning");
+        internal static readonly AccessTools.FieldRef<DialogueBox, bool> Waiting = AccessTools.FieldRefAccess<DialogueBox, bool>("waitingToAdvance");
+        internal static readonly AccessTools.FieldRef<DialogueBox, NPCControlBase> Speaker = AccessTools.FieldRefAccess<DialogueBox, NPCControlBase>("instigator");
         internal static readonly AccessTools.FieldRef<DialogueBox, TMProOld.TextMeshPro> Text =
             AccessTools.FieldRefAccess<DialogueBox, TMProOld.TextMeshPro>("textMesh");
     }
 
     private DialogueBox? box;
     private int openedFrame;
-    private HeroController? hero;
-    private int controlVersion;
+    private Hk1InscriptionNpc? npc;
+    private float stalled;
+    private bool displayed;
     private PlayerData? data;
     private bool previousPause;
 
     internal static bool BoxBusy => Box.Current() is DialogueBox current && current != null && (Box.Open(current) || Box.Running(current));
-    internal bool Readable => box != null && box == Box.Current() && box.isActiveAndEnabled && Box.Open(box)
-        && !Box.Running(box) && Box.Text(box) != null && !string.IsNullOrEmpty(Box.Text(box).text);
+    private bool Visible => box != null && box == Box.Current() && box.isActiveAndEnabled && Box.Open(box)
+        && Box.Text(box) != null && !string.IsNullOrEmpty(Box.Text(box).text);
+    internal bool Readable => Visible && npc != null && Box.Speaker(box!) == npc && Box.Running(box!) && Box.Waiting(box!);
 
     public override void OnEnter()
     {
@@ -1183,25 +1230,25 @@ internal sealed class Hk1Dialogue : FsmStateAction
             if (current != null && current.isActiveAndEnabled && !BoxBusy && Box.Text(current) != null && InputHandler.Instance != null)
             {
                 box = current;
+                if (DirectNpc)
+                {
+                    GameObject child = new("Knight Inscription");
+                    child.transform.SetParent(Owner.transform, false);
+                    npc = child.AddComponent<Hk1InscriptionNpc>();
+                    data = PlayerData.instance;
+                    previousPause = data.disablePause;
+                    data.disablePause = true;
+                    stalled = 0f;
+                    displayed = false;
+                    npc.Read(text);
+                    GodhomePlugin.Log.LogInfo($"[Godhome] 小骑士碑文交互 / Knight inscription started: {Key}");
+                    return;
+                }
+                // 其余前作铭牌由原来的 FSM 接管操作，不再收一次。
                 DialogueBox.ShowInstant(text, DialogueBox.DisplayOptions.Default, 0, 0, out int lines, out _);
-                if (lines > 0 && Readable)
+                if (lines > 0 && Visible)
                 {
                     openedFrame = Time.frameCount;
-                    if (DirectNpc)
-                    {
-                        // 看得到字才接管操作，永远不等前作的 CONVO END 才归还。
-                        HeroController player = HeroController.SilentInstance;
-                        if (player != null && !player.controlReqlinquished)
-                        {
-                            hero = player;
-                            player.RelinquishControl();
-                            controlVersion = HeroController.ControlVersion;
-                            data = PlayerData.instance;
-                            previousPause = data.disablePause;
-                            data.disablePause = true;
-                        }
-                        GodhomePlugin.Log.LogInfo($"[Godhome] 小骑士碑文已显示 / Knight inscription opened: {Key}");
-                    }
                     return;
                 }
             }
@@ -1219,7 +1266,25 @@ internal sealed class Hk1Dialogue : FsmStateAction
         try
         {
             InputHandler input = InputHandler.Instance;
-            if (Readable && input != null && (Time.frameCount == openedFrame || !input.WasSkipButtonPressed))
+            if (DirectNpc)
+            {
+                if (npc != null && !npc.Done && input != null && box != null && box == Box.Current() && box.isActiveAndEnabled)
+                {
+                    // 只给走位、开框、打字和收尾计时。等玩家翻页时不设阅读时限。
+                    if (Readable)
+                    {
+                        if (!displayed)
+                            GodhomePlugin.Log.LogInfo($"[Godhome] 小骑士碑文已显示 / Knight inscription readable: {Key}");
+                        displayed = true;
+                        stalled = 0f;
+                        return;
+                    }
+                    stalled += ModeController.SteadyDelta;
+                    if (stalled < 6f) return;
+                    GodhomePlugin.Log.LogWarning($"[Godhome] 小骑士碑文超时 / Knight inscription timed out: {Key} started={npc.Started}");
+                }
+            }
+            else if (Visible && !Box.Running(box!) && input != null && (Time.frameCount == openedFrame || !input.WasSkipButtonPressed))
             {
                 return;
             }
@@ -1237,13 +1302,23 @@ internal sealed class Hk1Dialogue : FsmStateAction
     {
         DialogueBox? owned = box;
         box = null;
+        Hk1InscriptionNpc? reader = npc;
+        npc = null;
         try
         {
-            if (owned != null && owned == Box.Current() && !Box.Running(owned))
+            if (owned != null && owned == Box.Current())
             {
-                // HideInstant 只关框，ShowInstant 隐藏的 HUD 还要单独恢复。
-                try { DialogueBox.HideInstant(); }
-                finally { DialogueBox.EndConversation(true, null); }
+                if (DirectNpc)
+                {
+                    if (reader != null && Box.Speaker(owned) == reader && Box.Running(owned))
+                        DialogueBox.EndConversation(true, null);
+                }
+                else if (!Box.Running(owned))
+                {
+                    // HideInstant 只关框，ShowInstant 隐藏的 HUD 还要单独恢复。
+                    try { DialogueBox.HideInstant(); }
+                    finally { DialogueBox.EndConversation(true, null); }
+                }
             }
         }
         catch (Exception e)
@@ -1255,18 +1330,23 @@ internal sealed class Hk1Dialogue : FsmStateAction
             if (data != null && ReferenceEquals(data, PlayerData.instance))
                 data.disablePause = previousPause;
             data = null;
-            HeroController? player = hero;
-            hero = null;
-            if (player != null && player == HeroController.SilentInstance && HeroController.ControlVersion == controlVersion && player.controlReqlinquished)
+            if (reader != null)
             {
-                player.RegainControl(allowInput: false);
-                player.PreventCastByDialogueEnd();
-                GodhomePlugin.Log.LogInfo($"[Godhome] 小骑士碑文已关闭 / Knight inscription closed: {Key} input={player.acceptingInput} pauseDisabled={PlayerData.instance.disablePause}");
+                reader.Release();
+                Object.Destroy(reader.gameObject);
+                HeroController player = HeroController.SilentInstance;
+                if (player != null && !player.controlReqlinquished)
+                {
+                    player.ForceWalkingSound = false;
+                    if (!player.HasAnimationControl) player.StartAnimationControl();
+                    player.PreventCastByDialogueEnd();
+                    GodhomePlugin.Log.LogInfo($"[Godhome] 小骑士碑文已关闭 / Knight inscription closed: {Key} input={player.acceptingInput} pauseDisabled={PlayerData.instance.disablePause}");
+                }
             }
         }
     }
 
-    internal void Dismiss()
+    private void Dismiss()
     {
         Close();
         if (DirectNpc)

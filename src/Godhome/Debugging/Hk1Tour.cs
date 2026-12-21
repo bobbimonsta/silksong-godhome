@@ -792,7 +792,7 @@ internal static class Hk1Tour
                     yield return Go(pos.x, pos.y);
                     Hk1Dialogue? inscription = npc.Fsm.GetState("Take Control")?.Actions.OfType<Hk1Dialogue>().FirstOrDefault();
                     bool Readable() => inscription != null && inscription.Readable && Hero().controlReqlinquished;
-                    bool Released() => HubReady() && !PlayerData.instance.disablePause && !Hk1Dialogue.BoxBusy && npc.ActiveStateName == "In Range";
+                    bool Released() => HubReady() && Hero().HasAnimationControl && !PlayerData.instance.disablePause && !Hk1Dialogue.BoxBusy && npc.ActiveStateName == "In Range";
                     for (int read = 1; read <= 2 && Same() && HubReady(); read++)
                     {
                         string label = $"小骑士碑文 / Knight inscription {read}";
@@ -800,7 +800,11 @@ internal static class Hk1Tour
                         yield return Until(Readable, 6f);
                         Check(Readable(), $"{label} 可读 / readable ({npc.ActiveStateName})");
                         if (!Same() || !Readable()) break;
-                        Try(label, () => inscription!.Dismiss());
+                        float distance = Mathf.Abs(Hero().transform.position.x - pos.x);
+                        Check(Mathf.Abs(distance - 2f) < 0.3f && !Hero().HasAnimationControl,
+                            $"{label} 走位、抬头 / reading pose (distance={distance:0.00})");
+                        Try(label, () => AccessTools.Method(typeof(DialogueBox), "AdvanceConversation").Invoke(
+                            AccessTools.Field(typeof(DialogueBox), "_instance").GetValue(null), null));
                         yield return Until(Released, 6f);
                         Check(Released(), $"{label} 关框后能移动、暂停和再次交互 / input, pause and prompt restored ({npc.ActiveStateName})");
                         if (!Released()) break;
