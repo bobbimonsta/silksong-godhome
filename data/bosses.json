@@ -809,26 +809,71 @@
         "zh": "灰沼",
         "en": "Greymoor"
       },
-      "scene": "Greymoor_05_boss",
+      "scene": "Greymoor_08_boss",
       "additive": true,
-      "hostScene": "Greymoor_05",
+      "hostScene": "Greymoor_08",
       "additiveLoader": {
-        "object": "Vampire Gnat Boss Scene",
-        "tests": {},
+        "object": "Boss Scene Loader",
+        "tests": {
+          "TestGroups": [
+            {
+              "Tests": [
+                {
+                  "Type": 0,
+                  "FieldName": "visitedBellhart",
+                  "BoolValue": 0,
+                  "NumType": 0,
+                  "IntValue": 0,
+                  "FloatValue": 0.0,
+                  "StringType": 0
+                },
+                {
+                  "Type": 0,
+                  "FieldName": "defeatedVampireGnatBoss",
+                  "BoolValue": 0,
+                  "NumType": 0,
+                  "IntValue": 0,
+                  "FloatValue": 0.0,
+                  "StringType": 0
+                },
+                {
+                  "Type": 0,
+                  "FieldName": "VampireGnatBossInAltLoc",
+                  "BoolValue": 0,
+                  "NumType": 0,
+                  "IntValue": 0,
+                  "FloatValue": 0.0,
+                  "StringType": 0
+                }
+              ]
+            }
+          ]
+        },
         "quests": []
       },
       "entry": {
-        "scene": "Greymoor_05"
+        "scene": "Greymoor_08"
       },
       "arena": {
+        "$comment": "钟心镇门口。门在 Fight Start Range（x 23.46–42.51）内。翼主的 Y Control 按玩家脚下地面高度减 3 调整飞行高度。左右界线沿用 CameraLockArea 的 x 7–96.8，只挡玩家，脚下全是 y=3 的平地，避开右侧高台、深水和右上方的 Escape Range。排除同场的沙克拉切磋和商队，vampireGnatRequestedAid 设为 false 让加蒙德不参战。",
         "sealAllExits": true,
         "door": [
-          50.8,
-          6.6
+          37.4,
+          7.0
+        ],
+        "playerBounds": [
+          7.0,
+          0.0,
+          96.8,
+          30.0
+        ],
+        "noAdditive": [
+          "Greymoor_08_mapper",
+          "Greymoor_08_caravan"
         ],
         "face": "left",
         "wake": {
-          "path": "Vampire Gnat Boss Scene",
+          "path": "Vampire Gnat Scene",
           "fsm": "Control",
           "state": "Idle"
         }
@@ -849,17 +894,16 @@
       },
       "prerequisites": {
         "playerData": {
-          "allowVampireGnatInAltLoc": true,
-          "visitedBellhart": true,
-          "visitedCitadel": true,
-          "greymoor05_clearedOut": false,
-          "encounteredVampireGnatBoss": true
+          "allowVampireGnatInAltLoc": false,
+          "visitedBellhart": false,
+          "blackThreadWorld": false,
+          "vampireGnatRequestedAid": false
         }
       },
       "journal": [
         "Vampire Gnat"
       ],
-      "notes": "附加场景。另有备用地点 Greymoor_08_boss（未去过钟心镇时出现，加载条件 visitedBellhart=false）。"
+      "notes": "使用钟心镇门口原版场景的入场高度（Entry Y 为 12，Greymoor_05_boss 为 15），保留翼主原版血量和招式。"
     },
     {
       "id": "phantom",

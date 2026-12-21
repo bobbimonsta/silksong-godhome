@@ -68,7 +68,7 @@
 | `skull_tyrant` | 颅骨暴君（髓骨洞窟） | Skull Tyrant (The Marrow) | Boss | 髓骨洞窟 | `Bone_15` | `Bone_15 @ (99.6, 15.6)` | 450 | `skullKingDefeated` |
 | `widow` | 黑寡妇 | Widow | Boss | 钟心镇 | `Belltown_Shrine` | `Belltown_Shrine @ (54.4, 9.6)` | 360 | `spinnerDefeated` |
 | `great_conchflies` | 巨型螺蝇 | Great Conchflies | Boss | 风蚀长阶 | `Coral_11` | `Coral_11 @ (61.8, 15.6)` | 400 | `defeatedCoralDrillers` |
-| `moorwing` | 荒沼翼主 | Moorwing | Boss | 灰沼 | `Greymoor_05_boss<br>← Greymoor_05` | `Greymoor_05 @ (50.8, 6.6)` | 600 | `defeatedVampireGnatBoss` |
+| `moorwing` | 荒沼翼主 | Moorwing | Boss | 灰沼 | `Greymoor_08_boss<br>← Greymoor_08` | `Greymoor_08 @ (37.4, 7.0)` | 600 | `defeatedVampireGnatBoss` |
 | `phantom` | 幽影 | Phantom | Boss | 圣堡 | `Organ_01` | `Organ_01 @ (84.4, 105.6)` | 650 | `defeatedPhantom` |
 | `last_judge` | 末代裁决者 | Last Judge | Boss | 风蚀长阶 | `Coral_Judge_Arena` | `Coral_Judge_Arena @ (53.3, 30.7)` | 720 | `defeatedLastJudge` |
 | `forebrothers` | 监工兄弟西格尼斯 & 格隆 | Forebrothers Signis & Gron | Boss | 深坞 | `Dock_09` | `Dock_09 @ (26.5, 8.6)` | 720 / 520 | `defeatedDockForemen` |
@@ -148,7 +148,7 @@ Boss 房是主场景按条件加载的附加场景。重打时条件一般不满
 | 钟道兽 | `Bone_05` → `Bone_05_boss` | `defeatedBellBeast == false` |
 | 第四圣咏团 | `Bone_East_08` → `Bone_East_08_boss_golem` | `defeatedSongGolem == false` 且 `hasBrolly == true`；另有 `_rest` 场景是战前休眠状态 |
 | 残暴的兽蝇（远野） | `Bone_East_08` → `Bone_East_08_boss_beastfly` | 任务条件：已承接、未完成 |
-| 荒沼翼主 | `Greymoor_05` → `Greymoor_05_boss` | 加载器没有条件（由 FSM 控制）；另有备用地点 `Greymoor_08_boss` |
+| 荒沼翼主 | `Greymoor_08` → `Greymoor_08_boss` | 钟心镇门口，原版要求 `visitedBellhart`、`defeatedVampireGnatBoss`、`VampireGnatBossInAltLoc` 都为假；神居里不加载沙克拉和商队 |
 | 机枢舞者 | `Cog_Dancers` → `Cog_Dancers_boss` | 加载器没有条件（由 FSM 控制） |
 | 失缚怨魂 | `Ward_02` → `Ward_02_boss` | `WillLoadWardBoss == true` |
 | 颅骨暴君（入侵） | `Bonetown` → `Bonetown_boss` | `skullKingKilled == false`、`skullKingWillInvade == true`、`blackThreadWorld == false`（还有第二组条件） |
