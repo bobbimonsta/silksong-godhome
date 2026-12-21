@@ -72,6 +72,7 @@ BepInEx 5 插件。非官方粉丝作品，与 Team Cherry 无关。
 
 ## 常见问题
 
+- **主菜单的“模式选择”里没有「织忆圣所」？** 多半是 BepInEx 没启动。装了 MelonLoader 的：它在的时候游戏只启动 MelonLoader，不启动 BepInEx；MelonLoader 0.7 起还会把 BepInEx 的启动文件 `winhttp.dll` 盖掉。Windows 上重新运行一键安装，按提示停用 MelonLoader 就行：它的启动文件挪进 `BepInEx\Godhome-backup`，MelonLoader 文件夹和它的模组不动，想用时挪回来（那时织忆圣所不加载）。没装 MelonLoader 的，请在 [Issues](https://github.com/passionsugar/silksong-godhome/issues) 附上 `BepInEx\LogOutput.log` 和安装记录 `BepInEx\Godhome-install.log`。
 - **装了《空洞骑士》，进去还是织忆圣所？** 请先确认已安装 UnitySceneRepacker 0.3.0。前作不在 Steam 默认的位置时，在配置里填 `Experimental.Hk1GameDir`。还不行的话，请在 [Issues](https://github.com/passionsugar/silksong-godhome/issues) 附上 `BepInEx\LogOutput.log`。
 - **不想用前作神居？** 把配置里的 `Experimental.Hk1Godhome` 改成 `false`，就用丝之歌素材搭的织忆圣所。
 - **会影响普通存档吗？** 不会。模式只在神居存档里生效；普通存档照常玩，模组什么都不改。

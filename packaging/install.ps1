@@ -12,6 +12,8 @@
 #      旧版本留下的多余文件一起清掉；旧文件夹里有不认识的文件（别的东西放在这里）时，旧文件夹整个留在备份里。
 #   5. 游戏里别处还有织忆圣所的旧副本（以前手动装的、把压缩包解压进了 plugins 的），问你以后挪到备份文件夹（不删除）。
 #   6. 装完再核对一遍：BepInEx 实际会加载的就是这个版本，前置都在；不是的话明确说没装好。
+#   7. 游戏里装了 MelonLoader 时说清楚：它在的时候游戏不启动 BepInEx（MelonLoader 0.7 起还会盖掉 BepInEx 的 winhttp.dll）。
+#      问你以后只把它的启动文件挪到备份文件夹（MelonLoader 文件夹和它的模组不动，挪回来就能再用），需要时放回 BepInEx 的 winhttp.dll。
 # 不碰存档，不改游戏原文件，不改配置文件。游戏开着时不装。安装记录写在游戏的 BepInEx\Godhome-install.log，
 # 挪开的旧文件在 BepInEx\Godhome-backup\<时间>（BepInEx 不读那里；卸载也不删，确认没问题后可以自己删）。
 #
@@ -23,7 +25,8 @@
 #   -NoDownload       不联网：必需的东西缺了就停下来告诉你（什么都不改）
 #   -PackageDir <路径> 前置插件的 zip 已经下好放在这里（文件名 作者-名字-版本.zip，和 Thunderstore 下载的一样）；
 #                     不指定时也会看安装脚本旁边有没有
-#   -Yes              不问，直接装（找到不止一份游戏时要用 -GameDir 指定；卸载时删除非标准目录或散落的 Godhome.dll 仍需手动确认）
+#   -Yes              不问，直接装（找到不止一份游戏时要用 -GameDir 指定；卸载时删除非标准目录或散落的 Godhome.dll 仍需手动确认；
+#                     也不替你停用 MelonLoader）
 param(
     [string]$GameDir,
     [switch]$Uninstall,
@@ -115,6 +118,15 @@ function AskToDelete([string]$question) {
     $a = Read-Answer "$question [y/N]"
     if ($null -eq $a) { return $false }
     return $a -match '^\s*[yY]'
+}
+
+# 挪开别的加载器的文件（停用 MelonLoader）：挪进备份、能挪回来，默认“是”（运行安装就是要用织忆圣所）；
+# 但 -Yes 时不替玩家决定；没人回答、答的不是“是”也不挪。
+function AskToMoveOther([string]$question) {
+    if ($Yes) { return $false }
+    $a = Read-Answer "$question [Y/n]"
+    if ($null -eq $a) { return $false }
+    return $a -match '^\s*(y|yes|是)?\s*$'
 }
 
 # 游戏里的相对路径（显示用）。
@@ -633,7 +645,65 @@ function Test-DoorstopConfig([string]$game) {
     }
 }
 
-# BepInEx 5 已经装好了返回 $true，没装返回 $false；装的是 6 或别的版本直接停（什么都没改）。
+# MelonLoader 的启动文件能用的名字（它自己的说明里列的）。
+$MelonNames = @('version.dll', 'winhttp.dll', 'winmm.dll', 'dinput.dll', 'dinput8.dll', 'dsound.dll', 'd3d8.dll', 'd3d9.dll',
+    'd3d10.dll', 'd3d11.dll', 'd3d12.dll', 'ddraw.dll', 'msacm32.dll')
+
+# 文件里有没有这段文字（ASCII 或 UTF-16，不分大小写）。太大的不读。
+function Test-FileHasText([string]$path, [string]$text) {
+    try {
+        if ((Get-Item -LiteralPath $path).Length -gt 64MB) { return $false }
+        $b = [IO.File]::ReadAllBytes($path)
+        $cmp = [StringComparison]::OrdinalIgnoreCase
+        if ([Text.Encoding]::ASCII.GetString($b).IndexOf($text, $cmp) -ge 0) { return $true }
+        if ([Text.Encoding]::Unicode.GetString($b).IndexOf($text, $cmp) -ge 0) { return $true }
+        return ($b.Length -gt 1 -and [Text.Encoding]::Unicode.GetString($b, 1, $b.Length - 1).IndexOf($text, $cmp) -ge 0)
+    } catch { return $false }
+}
+
+# 游戏文件夹里这个启动文件是谁的：melon = MelonLoader，doorstop = BepInEx 的（Unity Doorstop），other = 别的东西，unknown = 认不出来，none = 没有。
+# 先看版本信息；没写版本信息的看文件里的文字。
+function Get-ProxyOwner([string]$path) {
+    if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { return 'none' }
+    $v = (Get-Item -LiteralPath $path).VersionInfo
+    $tag = "$($v.CompanyName) $($v.ProductName) $($v.FileDescription) $($v.InternalName) $($v.LegalCopyright)".Trim()
+    if ($tag -match '(?i)MelonLoader|Lava Gang') { return 'melon' }
+    if ($tag -match '(?i)doorstop|NeighTools|preloader for Unity') { return 'doorstop' }
+    if (-not $tag -and (Test-FileHasText $path 'MelonLoader')) { return 'melon' }
+    if (Test-FileHasText $path 'doorstop') { return 'doorstop' }
+    if ($tag) { return 'other' }
+    return 'unknown'
+}
+
+# 显示用：DLL 的产品名和版本。
+function Get-DllLabel([string]$path) {
+    $v = (Get-Item -LiteralPath $path).VersionInfo
+    $label = "$($v.ProductName) $($v.FileVersion)".Trim()
+    if (-not $label) { return '认不出是什么 / unknown' }
+    return $label
+}
+
+# BepInEx 的启动文件在不在（winhttp.dll，也有人改名成 version.dll、winmm.dll）。MelonLoader 0.7 起也叫 winhttp.dll，解压进游戏时会把它盖掉。
+# winhttp.dll 认不出是谁的时照旧当成 BepInEx 的：不把能用的说成没装好。
+function Test-Loader([string]$game) {
+    foreach ($n in 'winhttp.dll', 'version.dll', 'winmm.dll') {
+        if ((Get-ProxyOwner (Join-Path $game $n)) -eq 'doorstop') { return $true }
+    }
+    return (Get-ProxyOwner (Join-Path $game 'winhttp.dll')) -eq 'unknown'
+}
+
+# 游戏文件夹里 MelonLoader 的启动文件。实测（MelonLoader 0.7.4，丝之歌 1.1.33404）：只要它在，不管叫 winhttp.dll、version.dll
+# 还是 winmm.dll，也不管 BepInEx 的启动文件在不在，游戏都只启动 MelonLoader，BepInEx 和织忆圣所都不加载。
+# 只认文件里确实写着 MelonLoader 的；别的工具（ReShade 的 dxgi.dll 之类）、只剩一个 MelonLoader 文件夹的都不算。
+function Find-MelonLoader([string]$game) {
+    $out = @()
+    foreach ($n in $MelonNames) {
+        $p = Join-Path $game $n
+        if ((Get-ProxyOwner $p) -eq 'melon') { $out += Get-Item -LiteralPath $p -Force }
+    }
+    return $out
+}
+# BepInEx 5 已经装好了返回 $true，没装（或者启动文件 winhttp.dll 不是 BepInEx 的）返回 $false；装的是 6 或别的版本直接停（什么都没改）。
 function Test-BepInEx([string]$game) {
     $core = Join-Path $game 'BepInEx\core\BepInEx.dll'
     $core6 = Join-Path $game 'BepInEx\core\BepInEx.Core.dll'
@@ -645,7 +715,7 @@ function Test-BepInEx([string]$game) {
     if ((Test-Path -LiteralPath $core) -and (Test-Path -LiteralPath $loader)) {
         $v = (Get-Item -LiteralPath $core).VersionInfo.FileVersion
         if ($v -and -not $v.StartsWith('5.')) { Fail "游戏里装的是 BepInEx $v，这个模组要 BepInEx 5。" "BepInEx $v found, this mod needs BepInEx 5." }
-        return $true
+        return (Test-Loader $game)
     }
     return $false
 }
@@ -653,8 +723,12 @@ function Test-BepInEx([string]$game) {
 function Install-BepInEx([string]$game, [string]$zip) {
     Step 'BepInEx 5'
     $core = Join-Path $game 'BepInEx\core\BepInEx.dll'
+    $loader = Join-Path $game 'winhttp.dll'
     if (-not $zip) {
         Ok "已经装了 / already installed (BepInEx $((Get-Item -LiteralPath $core).VersionInfo.FileVersion))"
+        if ((Test-Path -LiteralPath $loader) -and -not (Test-Loader $game)) {
+            Warn "但游戏文件夹里的 winhttp.dll 不是 BepInEx 的启动文件（$(Get-DllLabel $loader)），没换它：BepInEx 不会启动 / winhttp.dll is not BepInEx's loader; left as is"
+        }
         Test-DoorstopConfig $game
         return
     }
@@ -662,11 +736,22 @@ function Install-BepInEx([string]$game, [string]$zip) {
     # 包里放游戏文件夹内容的那一层：有 winhttp.dll 和 BepInEx 文件夹的那个。
     $src = Get-ChildItem -LiteralPath $dir -Recurse -Filter 'winhttp.dll' -File | Select-Object -First 1 | ForEach-Object { $_.DirectoryName }
     if (-not $src -or -not (Test-Path -LiteralPath (Join-Path $src 'BepInEx'))) { Fail 'BepInExPack 的结构和预想的不一样，没装。' 'unexpected BepInExPack layout, nothing installed' }
-    # 只加文件：已经有的不覆盖（例如别的工具留下的 winhttp.dll），并列出来。
+    # 只加文件：已经有的不覆盖（例如别的工具留下的 winhttp.dll），并列出来。BepInEx 本来就在、只是启动文件没了的（被 MelonLoader 盖掉过），
+    # 那二十来个原样留着的文件不用一个个列。
+    $onlyLoader = (Test-Path -LiteralPath $core) -and -not (Test-Path -LiteralPath $loader)
     $skipped = Copy-Tree $src $game -NoOverwrite
+    if ($onlyLoader -and (Test-Loader $game)) {
+        Test-DoorstopConfig $game
+        Ok "放回了 BepInEx 的启动文件 winhttp.dll，缺的别的文件也补上了，原有的没动 / restored BepInEx's loader winhttp.dll and any missing files; existing files kept (BepInEx $((Get-Item -LiteralPath $core).VersionInfo.FileVersion))"
+        return
+    }
     foreach ($s in $skipped) { Warn "已经有了，没覆盖 / kept existing: $s" }
     if (-not (Test-Path -LiteralPath $core)) { Fail 'BepInEx 没装上（BepInEx\core\BepInEx.dll 不在）。' 'BepInEx install failed' }
     Test-DoorstopConfig $game
+    if (-not (Test-Loader $game)) {
+        Warn "游戏文件夹里的 winhttp.dll 不是 BepInEx 的启动文件（$(Get-DllLabel $loader)），没换它：BepInEx 不会启动 / winhttp.dll is not BepInEx's loader; left as is"
+        return
+    }
     Ok "装好了 / installed BepInExPack_Silksong $($BepInExPack.Version)（第一次启动游戏会慢一点 / the first launch takes longer）"
 }
 
@@ -866,6 +951,21 @@ function Move-OtherCopies([string]$game, [string]$backup, $pkg) {
 function Test-Result([string]$game, $pkg) {
     Step '核对 / verify'
     $problems = @()
+    # BepInEx 自己得能启动：启动文件是它的，MelonLoader 不在（在的话游戏只启动 MelonLoader）。
+    $loader = Join-Path $game 'winhttp.dll'
+    if (-not (Test-Path -LiteralPath $loader)) {
+        $problems += '游戏文件夹里没有 winhttp.dll（BepInEx 的启动文件）：BepInEx 不会启动'
+    } elseif (-not (Test-Loader $game)) {
+        $problems += "游戏文件夹里的 winhttp.dll 不是 BepInEx 的启动文件（$(Get-DllLabel $loader)）：BepInEx 不会启动，多半是装别的加载器时被盖掉了"
+    }
+    $cfg = Join-Path $game 'doorstop_config.ini'
+    if ((Test-Path -LiteralPath $cfg) -and [IO.File]::ReadAllText($cfg, [Text.Encoding]::UTF8) -match '(?im)^\s*enabled\s*=\s*false\b') {
+        $problems += 'doorstop_config.ini 里 enabled = false：BepInEx 被关掉了，不会启动。用记事本打开它，改成 enabled = true'
+    }
+    $melon = @(Find-MelonLoader $game)
+    if ($melon.Count -gt 0) {
+        $problems += "MelonLoader 还在（$(($melon | ForEach-Object Name) -join '、')）：它在的时候游戏不启动 BepInEx。再运行一次安装、选停用它，或者自己把这些文件挪出游戏文件夹"
+    }
     $plugins = Join-Path $game 'BepInEx\plugins'
     $dst = Join-Path $plugins 'Godhome'
     $cmp = Compare-FileList $dst $pkg.List
@@ -1068,6 +1168,10 @@ try {
                         'Dependencies and BepInEx were kept. The Godhome save stays in its slot; delete it in game if you like.'
                     if (Test-Path -LiteralPath (Join-Path $game 'BepInEx\Godhome-backup')) {
                         Say "以前安装时挪开的旧文件还在 BepInEx\Godhome-backup（不要了可以删）。" 'Files moved aside by earlier installs are kept in BepInEx\Godhome-backup.'
+                        foreach ($m in @(Get-ChildItem -LiteralPath (Join-Path $game 'BepInEx\Godhome-backup') -Directory -Filter 'MelonLoader-disabled' -Recurse -ErrorAction SilentlyContinue)) {
+                            Say "  其中 $(Rel $game $m.FullName) 是安装时停用的 MelonLoader 启动文件：想再用 MelonLoader，把里面的文件挪回游戏文件夹。" `
+                                "  $(Rel $game $m.FullName) holds the MelonLoader file(s) disabled by an install; move them back to use MelonLoader."
+                        }
                     }
                 }
             }
@@ -1083,6 +1187,10 @@ try {
         }
         Assert-Writable $game
         $bepOk = Test-BepInEx $game
+        $loader = Join-Path $game 'winhttp.dll'
+        # BepInEx 装着，启动文件却被别的东西占了（多半是 MelonLoader 0.7 起的 winhttp.dll）。
+        $loaderTaken = (-not $bepOk) -and (Test-Path -LiteralPath (Join-Path $game 'BepInEx\core\BepInEx.dll')) -and (Test-Path -LiteralPath $loader)
+        $melon = @(Find-MelonLoader $game)
         $depStates = @{}
         foreach ($d in $Deps) { $depStates[$d.Name] = Get-PluginState $game $d }
         if ($NoRepacker -and -not $depStates['UnitySceneRepacker'].Ok) {
@@ -1092,7 +1200,9 @@ try {
         $want = [version]$ModVersion
 
         $plan = @()
-        $plan += $(if ($bepOk) { 'BepInEx 5：已经装了 / already installed' } else { "BepInEx 5：要装 BepInExPack_Silksong $($BepInExPack.Version) / will install" })
+        $plan += $(if ($bepOk) { 'BepInEx 5：已经装了 / already installed' }
+            elseif ($loaderTaken) { "BepInEx 5：装了，但启动文件 winhttp.dll 不是它的（$(Get-DllLabel $loader)）/ installed, but winhttp.dll is not its loader" }
+            else { "BepInEx 5：要装 BepInExPack_Silksong $($BepInExPack.Version) / will install" })
         foreach ($d in $Deps) {
             $s = $depStates[$d.Name]
             $plan += $(if ($s.Ok) { "$($d.Name)：已经有 $($s.Version) / already installed" } else { "$($d.Name)：要装 $($d.Version) / will install" })
@@ -1104,6 +1214,21 @@ try {
         foreach ($m in @(Find-ManagerCopies)) {
             Warn "模组管理器的配置里也有一份织忆圣所 $($m.Version)：$($m.Dir)。从模组管理器启动游戏时用的是那一份，这里不会更新它，请在模组管理器里更新。"
         }
+        # MelonLoader 在就加载不了：说清楚，问要不要停用（只挪它的启动文件，能挪回来）。
+        $disableMelon = $false
+        if ($melon.Count -gt 0) {
+            $names = ($melon | ForEach-Object Name) -join '、'
+            Write-Host ''
+            Warn "这份游戏装了 MelonLoader（$names）。它和 BepInEx 不能同时用：只要它在，游戏就不启动 BepInEx，织忆圣所也不会出现（标题菜单里没有新模式）。"
+            Warn "MelonLoader is installed ($names). While it is there the game does not start BepInEx, so this mod never loads."
+            Say '  停用 = 只把上面的文件挪进备份文件夹；MelonLoader 文件夹和它的模组都不动。以后想用 MelonLoader，把文件挪回游戏文件夹就行（那时织忆圣所不加载）。' `
+                '  Disabling only moves the file(s) above into the backup folder; MelonLoader and its mods stay. Move them back to use MelonLoader again.'
+            $disableMelon = AskToMoveOther '  停用 MelonLoader？/ disable MelonLoader?'
+            if (-not $disableMelon) {
+                if ($Yes) { Warn '加了 -Yes，不替你停用 MelonLoader：照样装，但游戏不会加载织忆圣所。去掉 -Yes 再运行一次就会问你。/ MelonLoader is not disabled with -Yes; run again without it to be asked' }
+                else { Warn '不停用：照样装，但游戏不会加载织忆圣所，最后会说没装好。/ kept: the mod will not load' }
+            }
+        }
         $downgradeOk = $false
         if ($current -and $current.Version -and $current.Version -gt $want) {
             Warn "游戏里的织忆圣所（$($current.Version)）比这个安装包（$ModVersion）新：继续就是降级。是不是运行了旧压缩包里的 install.bat？"
@@ -1114,7 +1239,9 @@ try {
 
         # ── 2. 先把要下载的都下好：必需的拿不到就停，游戏文件夹还没动 ──
         $bepZip = $null
-        if (-not $bepOk) { $bepZip = Get-PackageZip $BepInExPack }
+        # 启动文件被占时，只有那个文件是要停用的 MelonLoader 时才用得上 BepInExPack（别的东西的不动，也就不用下）。
+        $freesLoader = $disableMelon -and @($melon | Where-Object { $_.Name -ieq 'winhttp.dll' }).Count -gt 0
+        if (-not $bepOk -and (-not $loaderTaken -or $freesLoader)) { $bepZip = Get-PackageZip $BepInExPack }
         $depZips = @{}
         foreach ($d in $Deps) { if (-not $depStates[$d.Name].Ok) { $depZips[$d.Name] = Get-PackageZip $d } }
 
@@ -1130,7 +1257,33 @@ try {
             if (-not (AskNo "  确定要换成 $ModVersion？/ downgrade to $ModVersion?")) { Say '取消了，什么都没改。' 'Cancelled, nothing changed.'; return }
         }
         $backup = Join-Path $game "BepInEx\Godhome-backup\$Stamp"
-        Install-BepInEx $game $bepZip
+        $melonMoved = @()
+        try {
+            if ($disableMelon) {
+                Step 'MelonLoader'
+                # 下载、等锁期间文件可能换过：动手前再认一次，只挪刚才问过、现在还是 MelonLoader 的。
+                $asked = @($melon | ForEach-Object Name)
+                foreach ($f in @(Find-MelonLoader $game | Where-Object { $asked -contains $_.Name })) {
+                    $dest = Join-Path $backup "MelonLoader-disabled\$($f.Name)"
+                    New-Item -ItemType Directory -Force (Split-Path $dest) | Out-Null
+                    Invoke-Retry { [IO.File]::Move($f.FullName, $dest) }
+                    $melonMoved += $dest
+                    Ok "停用了 / disabled: $($f.Name) → $(Rel $game $dest)"
+                }
+            }
+            Install-BepInEx $game $bepZip
+        } catch {
+            # BepInEx 没装上：把 MelonLoader 挪回去，不留下两个加载器都没有的游戏。
+            foreach ($m in $melonMoved) {
+                $back = Join-Path $game (Split-Path $m -Leaf)
+                try {
+                    if (Test-Path -LiteralPath $back) { Warn "MelonLoader 的 $(Split-Path $m -Leaf) 留在 $m / kept there"; continue }
+                    [IO.File]::Move($m, $back)
+                    Warn "没装完，MelonLoader 的 $(Split-Path $m -Leaf) 挪回去了 / moved back"
+                } catch { Warn "MelonLoader 的 $(Split-Path $m -Leaf) 没能挪回去，它在 $m / could not be moved back" }
+            }
+            throw
+        }
         foreach ($d in $Deps) { Install-Plugin $game $d $depStates[$d.Name] $depZips[$d.Name] $backup }
         Install-Godhome $game $pkg $backup
         Move-OtherCopies $game $backup $pkg
@@ -1152,6 +1305,10 @@ try {
             Write-Host ''
             Write-Host "全部装好了：$ModVersion。/ All done: $ModVersion." -ForegroundColor Green
             Say '启动游戏 → 主菜单选一个空的存档槽 → “模式选择”里选「织忆圣所」。' 'Start the game → pick an empty save slot → choose "The Loom of Recollection".'
+        }
+        if ($melonMoved.Count -gt 0) {
+            Say "MelonLoader 停用了：想再用它，把 $($melonMoved -join '、') 挪回游戏文件夹（那时织忆圣所不加载）。" `
+                'MelonLoader is disabled; move the file(s) back into the game folder to use it again (this mod will then not load).'
         }
     }
 }

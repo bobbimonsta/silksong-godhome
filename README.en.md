@@ -72,6 +72,7 @@ You need (the installer sets these up):
 
 ## FAQ
 
+- **"The Loom of Recollection" is missing from the play mode menu.** BepInEx is most likely not starting. If MelonLoader is installed, the game starts only MelonLoader while it is there, and MelonLoader 0.7 and later also overwrite BepInEx's loader `winhttp.dll`. On Windows, run the one-click installer again and let it disable MelonLoader: its loader file is moved into `BepInEx\Godhome-backup`, while the MelonLoader folder and its mods stay. Move the file back to use MelonLoader again (this mod will then not load). Without MelonLoader, open an [issue](https://github.com/passionsugar/silksong-godhome/issues) with `BepInEx\LogOutput.log` and the install log `BepInEx\Godhome-install.log`.
 - **I have *Hollow Knight*, but I still get the Loom sanctum.** Check that UnitySceneRepacker 0.3.0 is installed. If *Hollow Knight* is not in Steam's default location, set `Experimental.Hk1GameDir` in the config. If it still does not work, open an [issue](https://github.com/passionsugar/silksong-godhome/issues) with your `BepInEx\LogOutput.log`.
 - **I don't want Hollow Knight's Godhome.** Set `Experimental.Hk1Godhome` to `false` in the config to use the Loom sanctum built from Silksong's assets.
 - **Does it affect my normal saves?** No. The mode only works inside its own save; in your normal saves the mod changes nothing.
