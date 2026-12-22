@@ -2,7 +2,7 @@
 
 Newest first. Release archives and full notes: https://github.com/passionsugar/silksong-godhome/releases
 
-## 0.25.0 (2026-12-22, pre-release)
+## 0.25.0 (2026-12-22)
 
 Fixes bugs that could end a pantheon run or lock the game, and moves Moorwing to the gate of Bellhart. Based on a community contribution (PR #24 by TwilightLZH). Saves need no changes.
 
