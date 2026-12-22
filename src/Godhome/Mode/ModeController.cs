@@ -1437,16 +1437,8 @@ internal sealed class ModeController : MonoBehaviour
         runFight = Run != null;
         if (Run != null)
         {
-            // 开战时的配装（上一场带过来的，或者休息点长椅上刚换的）。换下一场时带它（ContinueRun）。
-            try
-            {
-                Run.FightGear = RunGear.Copy(PlayerData.instance);
-            }
-            catch (Exception e)
-            {
-                Run.FightGear = null;
-                GodhomePlugin.Log.LogWarning($"[Godhome] 记开战时的配装出错，下一场按战斗结束时的带 / copying the loadout at fight start failed: {e.Message}");
-            }
+            // 结算使用最后一战开始时的纹章，连战直接沿用身上的配装。
+            Run.FightCrestId = PlayerData.instance.CurrentCrestID;
         }
         // 万神殿里用过一次调试辅助，整串都算（前作没有这个，是我们不记录辅助战绩的规则）。
         fightAssisted = Run != null && Run.Assisted;
@@ -1619,53 +1611,33 @@ internal sealed class ModeController : MonoBehaviour
         int silk = pd.silk;
         int blue = pd.healthBlue;
         int queuedBlue = GameManager.instance.QueuedBlueHealth;
-        bool leftMemory = pd.HasStoredMemoryState;
-        // 身上的配装（休息点长椅上可能换过）：拷回快照以后放回去（Codex 审计 0.10.3 F03）。
-        RunGear gear = RunGear.Take(pd);
-        if (run.FightGear != null && run.FightGear.Differs(pd))
-        {
-            // 战斗里玩家换不了配装（只能在长椅上换），变了的是游戏自己改的：幽影倒下的 UI Msg 给 hasParry 并 AutoEquipTool 装上十字缝，
-            // 0.10.4 起照样带到了之后各场（玩家报“二门打完幽影自动装上弹反”）。按这一场开战时的带。
-            GodhomePlugin.Log.LogInfo($"[Godhome] 这一场里游戏改了配装，不带到下一场 / the game changed the loadout during this fight; carrying the fight-start one instead（{CurrentBoss?.Id}）");
-            gear = run.FightGear;
-        }
         bool rest = run.RestNext;
-        bool gearChanged;
         try
         {
-            // 拷回开殿快照时，清除记忆区工具覆盖也会发装备事件。此时快照里的纹章可能和实战不同，
-            // 要在拷回之前核对这两场实际携带的纹章。只保留同一角色、同一猎手纹章已有的专注。
-            HeroController hero = HeroController.SilentInstance;
-            if (hero != null && hero.IsHunterCrestEquipped() && pd.CurrentCrestID == gear.CrestId)
-            {
-                run.HunterFocusOwner = hero;
-            }
+            RunGear gear = RunGear.Take(pd);
             var supply = new RunToolSupply(pd);
+            bool refreshTools = pd.HasStoredMemoryState || ToolItemManager.ActiveState != ToolsActiveStates.Active;
             // 直连下一场（!rest）或进入前作温泉时都要在进场后重申剩余工具弹药，防止记忆区 EnteredNewMapZone 覆盖掉剩余次数。
             run.CarrySupply = (!rest || Hk1Spa.Usable) ? supply : null;
             SaveGuard.RestoreKeep(GameManager.instance, "pantheon next / 万神殿下一场", beforeEvents: live =>
             {
-                // 装备事件会同步检查深海珍珠的位置。先放回实战血量，避免把护盾挂到开门快照的第 10 格。
+                // 完整核对快照后、清理记忆区临时用量之前，放回实战配装和剩余次数。
+                // 休息点换过的配装已在角色身上生效，和开殿时不同也不用再发换装事件。
+                gear.PutBack(live);
+                Bindings.ReapplyNeedleLevel(live);
+                if (refreshTools)
+                {
+                    supply.RestoreBeforeEvents(live);
+                }
+                ToolItemManager.RefreshEquippedState();
+                // 深海珍珠按实战血量摆护盾。排队的蓝血仍由原版逐格入账。
                 live.health = Mathf.Clamp(hp, 1, Mathf.Max(1, live.CurrentMaxHealth));
                 live.healthBlue = Mathf.Max(0, blue);
+                live.silk = Mathf.Clamp(silk, 0, Mathf.Max(0, live.CurrentSilkMax));
+                run.RestoringGearFor = HeroController.SilentInstance;
             });
-            Bindings.ReapplyNeedleLevel(pd);
-            gearChanged = gear.PutBack(pd, "pantheon next / 万神殿下一场");
-            if (gearChanged)
-            {
-                RunGear.Refresh("pantheon next / 万神殿下一场");
-            }
+            // 清掉场景的临时指定工具也可能修改次数。此时按最终工具栏再对一次并通知红工具。
             supply.Restore(pd);
-            // 配装刷新后仍按最终上限裁剪。排队的蓝血由原版逐格入账，长椅已清掉的蓝血不带回。
-            pd.health = Mathf.Clamp(hp, 1, Mathf.Max(1, pd.CurrentMaxHealth));
-            pd.healthBlue = Mathf.Max(0, blue);
-            pd.silk = Mathf.Clamp(silk, 0, Mathf.Max(0, pd.CurrentSilkMax));
-            if (leftMemory || gearChanged)
-            {
-                // 上面拷回快照（离开记忆区域）、换过配装时都发过装备事件，图标按开殿前的次数画了；按带过去的次数再来一次（0.24.2）。
-                // 别的场次图标本来就对，无需额外的装备事件。
-                RunToolSupply.RefreshPassiveHud();
-            }
         }
         catch (Exception e)
         {
@@ -1679,7 +1651,7 @@ internal sealed class ModeController : MonoBehaviour
         }
         finally
         {
-            run.HunterFocusOwner = null;
+            run.RestoringGearFor = null;
         }
         // 从这一刻到进下一个战场，不把旧战场（或休息点）的场景状态写进拷回的数据（下一场可能还是同一个场景）。
         SaveGuard.SuppressLevelState = true;
@@ -1691,7 +1663,7 @@ internal sealed class ModeController : MonoBehaviour
         run.Carry = (pd.health, pd.silk, pd.healthBlue + queuedBlue);
         // 从这里到旧场景卸载：玩家还能缚丝，回血、花丝、建筑师的现场打造都要记进去（CarryLatePatches，0.13.2）。
         run.CarryLate = true;
-        GodhomePlugin.Log.LogInfo($"[Godhome] 万神殿下一场 / pantheon next: {run}，带过去 / carried hp {pd.health}、silk {pd.silk}、blue {pd.healthBlue}{(gearChanged ? "、换过的配装 / changed loadout" : "")}{(rest ? "，先去休息点 / resting first" : "")}");
+        GodhomePlugin.Log.LogInfo($"[Godhome] 万神殿下一场 / pantheon next: {run}，带过去 / carried hp {pd.health}、silk {pd.silk}、blue {pd.healthBlue}{(rest ? "，先去休息点 / resting first" : "")}");
         if (rest)
         {
             GoRest(redirect);
@@ -1927,7 +1899,7 @@ internal sealed class ModeController : MonoBehaviour
             Seconds = run.Elapsed,
             Assisted = run.Assisted,
             ThirdMode = Bindings.ThirdMode,
-            CrestId = run.FightGear?.CrestId ?? PlayerData.instance?.CurrentCrestID,
+            CrestId = run.FightCrestId ?? PlayerData.instance?.CurrentCrestID,
         };
         CommitRunClear(run);
         LastPantheonResult = result;

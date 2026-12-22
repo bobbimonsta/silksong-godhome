@@ -2180,7 +2180,7 @@ internal sealed partial class DebugTools : MonoBehaviour
         string crestAtStart = PlayerData.instance.CurrentCrestID;
         string? expectCrest = null;
         int crestOk = 0, crestChecks = 0;
-        // 0.10.6：配装只在开殿和休息点变；战斗里被游戏改的（幽影倒下 AutoEquipTool 装上十字缝）不带到下一场。
+        // 休息点换过的配装应一直保留到连战结束，逐场核对纹章和槽位。
         RunGear? expectGear = null;
         int gearOk = 0, gearChecks = 0;
         string gearBad = "";
@@ -2780,8 +2780,9 @@ internal sealed partial class DebugTools : MonoBehaviour
         {
             yield return WaitFor(() => !SaveGuard.SaveQueueBusy(), 15f);
             // 开殿前为了查护盾装上的深海珍珠换回原来的，不留在存档里。中途中止的不管（配装是测试槽的，链条脚本会整个还原）。
-            if (gearBeforePearl != null && gearBeforePearl.PutBack(PlayerData.instance, "self-test end / 自检结束"))
+            if (gearBeforePearl != null && gearBeforePearl.Differs(PlayerData.instance))
             {
+                gearBeforePearl.PutBack(PlayerData.instance);
                 RunGear.Refresh("self-test end / 自检结束");
             }
             mc.SaveNow("self-test end / 自检结束");
