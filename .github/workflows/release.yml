@@ -71,12 +71,16 @@ jobs:
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
 
           # Novedades de la versión (CHANGELOG.es.md; si falta, las del original en inglés y chino).
-          { echo "notes<<NOTAS_EOF"; python3 -I tools/release_notes.py "$ver"; echo "NOTAS_EOF"; } >> "$GITHUB_OUTPUT"
-          if ! python3 -I tools/release_notes.py --check "$ver"; then
+          # Versión de la última Release anterior: se incluyen también las versiones intermedias sin Release propia.
+          prev=$(git tag -l 'v*-es' 'v*-es.*' | sed -n 's/^v\([0-9]*\.[0-9]*\.[0-9]*\)-es.*/\1/p' | sort -uV | awk -v v="$ver" '$0 != v' | sort -V | awk -v v="$ver" 'BEGIN{split(v,a,".")} {split($0,b,"."); if (b[1]<a[1] || (b[1]==a[1] && (b[2]<a[2] || (b[2]==a[2] && b[3]<a[3])))) p=$0} END{print p}')
+          since=${prev:+--since $prev}
+          echo "Novedades desde: ${prev:-el principio (solo esta versión)}"
+          { echo "notes<<NOTAS_EOF"; python3 -I tools/release_notes.py $since "$ver"; echo "NOTAS_EOF"; } >> "$GITHUB_OUTPUT"
+          if ! python3 -I tools/release_notes.py --check $since "$ver"; then
             if [ "$EVENT" = push ] && [ "$REF_TYPE" = tag ] || [ "$EVENT" = workflow_dispatch ]; then
               echo "::warning::CHANGELOG.es.md no tiene la sección ## $ver: la Release llevará las notas del original sin traducir."
             else
-              echo "::error::Falta la sección ## $ver en CHANGELOG.es.md: no se publica hasta traducir las notas de la versión."
+              echo "::error::Faltan secciones en CHANGELOG.es.md (## $ver o versiones anteriores sin Release): no se publica hasta traducir las notas."
               exit 1
             fi
           fi
