@@ -1630,10 +1630,17 @@ internal sealed class ModeController : MonoBehaviour
             gear = run.FightGear;
         }
         bool rest = run.RestNext;
-        RunToolSupply supply;
+        bool gearChanged;
         try
         {
-            supply = new RunToolSupply(pd);
+            // 拷回开殿快照时，清除记忆区工具覆盖也会发装备事件。此时快照里的纹章可能和实战不同，
+            // 要在拷回之前核对这两场实际携带的纹章。只保留同一角色、同一猎手纹章已有的专注。
+            HeroController hero = HeroController.SilentInstance;
+            if (hero != null && hero.IsHunterCrestEquipped() && pd.CurrentCrestID == gear.CrestId)
+            {
+                run.HunterFocusOwner = hero;
+            }
+            var supply = new RunToolSupply(pd);
             // 直连下一场（!rest）或进入前作温泉时都要在进场后重申剩余工具弹药，防止记忆区 EnteredNewMapZone 覆盖掉剩余次数。
             run.CarrySupply = (!rest || Hk1Spa.Usable) ? supply : null;
             SaveGuard.RestoreKeep(GameManager.instance, "pantheon next / 万神殿下一场", beforeEvents: live =>
@@ -1643,6 +1650,22 @@ internal sealed class ModeController : MonoBehaviour
                 live.healthBlue = Mathf.Max(0, blue);
             });
             Bindings.ReapplyNeedleLevel(pd);
+            gearChanged = gear.PutBack(pd, "pantheon next / 万神殿下一场");
+            if (gearChanged)
+            {
+                RunGear.Refresh("pantheon next / 万神殿下一场");
+            }
+            supply.Restore(pd);
+            // 配装刷新后仍按最终上限裁剪。排队的蓝血由原版逐格入账，长椅已清掉的蓝血不带回。
+            pd.health = Mathf.Clamp(hp, 1, Mathf.Max(1, pd.CurrentMaxHealth));
+            pd.healthBlue = Mathf.Max(0, blue);
+            pd.silk = Mathf.Clamp(silk, 0, Mathf.Max(0, pd.CurrentSilkMax));
+            if (leftMemory || gearChanged)
+            {
+                // 上面拷回快照（离开记忆区域）、换过配装时都发过装备事件，图标按开殿前的次数画了；按带过去的次数再来一次（0.24.2）。
+                // 别的场次图标本来就对，无需额外的装备事件。
+                RunToolSupply.RefreshPassiveHud();
+            }
         }
         catch (Exception e)
         {
@@ -1654,25 +1677,13 @@ internal sealed class ModeController : MonoBehaviour
             LeaveForLobby(redirect, "pantheon restore failed / 万神殿换场还原失败");
             return;
         }
+        finally
+        {
+            run.HunterFocusOwner = null;
+        }
         // 从这一刻到进下一个战场，不把旧战场（或休息点）的场景状态写进拷回的数据（下一场可能还是同一个场景）。
         SaveGuard.SuppressLevelState = true;
         run.Index++;
-        bool gearChanged = gear.PutBack(pd, "pantheon next / 万神殿下一场");
-        if (gearChanged)
-        {
-            RunGear.Refresh("pantheon next / 万神殿下一场");
-        }
-        supply.Restore(pd);
-        // 配装刷新后仍按最终上限裁剪。排队的蓝血由原版逐格入账，长椅已清掉的蓝血不带回。
-        pd.health = Mathf.Clamp(hp, 1, Mathf.Max(1, pd.CurrentMaxHealth));
-        pd.healthBlue = Mathf.Max(0, blue);
-        pd.silk = Mathf.Clamp(silk, 0, Mathf.Max(0, pd.CurrentSilkMax));
-        if (leftMemory || gearChanged)
-        {
-            // 上面拷回快照（离开记忆区域）、换过配装时都发过装备事件，图标按开殿前的次数画了；按带过去的次数再来一次（0.24.2）。
-            // 别的场次图标本来就对，不发：这个事件会重置纹章状态（猎手的连击等）。
-            RunToolSupply.RefreshPassiveHud();
-        }
         // 仍在旧场景、仍是旧场次：下一场 BeginBoss 会换编号并登记新的角色所有权。
         // 不能挪到新场景 FinishedEnteringScene 后，那时新 Boss 的开场可能已经拿走控制。
         heroRecovery.LeaveFight(GameManager.instance, fightSerial, "pantheon next / 万神殿下一场");

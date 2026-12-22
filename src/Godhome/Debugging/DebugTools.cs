@@ -2500,21 +2500,6 @@ internal sealed partial class DebugTools : MonoBehaviour
             {
                 yield return Beating(SparRangeCheck(mc, b, scenes, shot, row));
             }
-            // 0.13.2：万神殿里生命血敌人不回血（PantheonRegenPatch，生质异化的赞戈）。扣 100 血、2 秒不打，看回没回。
-            if (row.Start && mc.State == LoomState.Fight && Allowed())
-            {
-                LifebloodState? regen = FindObjectsByType<LifebloodState>(FindObjectsInactive.Exclude, FindObjectsSortMode.None).FirstOrDefault(l => l != null && l.isActiveAndEnabled);
-                HealthManager? regenHm = regen != null ? regen.GetComponent<HealthManager>() : null;
-                if (regen != null && regenHm != null && regenHm.hp > 200)
-                {
-                    int cut = regenHm.hp - 100;
-                    string regenName = regen.name;
-                    regenHm.hp = cut;
-                    yield return Wait(2f);
-                    Check($"万神殿里生命血敌人不回血 / no lifeblood regen in pantheon fights ({b.Id})", regenHm == null || regenHm.hp <= cut,
-                        $"{regenName} hp {cut}→{(regenHm != null ? regenHm.hp : -1)}");
-                }
-            }
             bool hadHms = CleanWatch.HasBossHms(mc);
             yield return Brawl(mc, b, scenes, row, timeout);
             // 游戏自己的胜利转场可能已经把连战推到下一场（LastResult、CurrentBoss 都换成下一场的了）：

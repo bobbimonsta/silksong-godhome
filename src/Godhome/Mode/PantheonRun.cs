@@ -40,6 +40,9 @@ internal sealed class PantheonRun
     /// <summary>完成情况已经记过了（最后一场判胜后退出到标题时先记，见 ModeController.OnReturningToTitle）。</summary>
     internal bool ClearCommitted { get; set; }
 
+    /// <summary>仅在换场同步还原配装时保留这位角色的猎手专注，不跨帧保存命中数。</summary>
+    internal HeroController? HunterFocusOwner { get; set; }
+
     /// <summary>挂着受伤事件的那个角色（结束时从它身上摘掉）。</summary>
     internal HeroController? DamageHook { get; set; }
 
