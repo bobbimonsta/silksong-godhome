@@ -286,7 +286,7 @@ internal static class SaveGuard
     /// </summary>
     /// <param name="leaving">离开战场的这一次（回程开始、万神殿下一场）：顺带清掉 Boss 演出关掉的暂停等。到达时那次传 false。</param>
     /// <param name="beforeEvents">
-    /// 核对完、下面几步发装备事件之前调（万神殿下一场先放回实战血量）。装备事件会让 HUD 按当时的血量重排深海珍珠的护盾，
+    /// 核对完、下面几步发装备事件之前调（万神殿下一场先放回实战配装、工具用量和血量）。装备事件会让 HUD 按当时的血量重排深海珍珠的护盾，
     /// 这时 health 还是快照里的满血，面具束缚下护盾会先跑到藏起来的那格（例如离开苍白苜鹿的记忆区域）。
     /// </param>
     internal static RespawnState? RestoreKeep(GameManager gm, string when, bool leaving = true, Action<PlayerData>? beforeEvents = null)

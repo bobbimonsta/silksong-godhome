@@ -49,23 +49,39 @@ internal sealed class RunToolSupply
     internal int AmountOf(string tool) => amounts.TryGetValue(tool, out int n) ? n : -1;
 
     /// <summary>
-    /// 拷回快照以后把记下的剩余次数、药液数据放回去，并通知工具栏刷新。
-    /// 被动工具的图标不在这里刷：要等调用方把血量也放好，见 RefreshPassiveHud。
+    /// 离开记忆区时，ClearToolAmountsOverride 会清除临时用量并立即通知装备和被动工具图标。
+    /// 在那之前直接写回快照还原出的工具栏，否则 SetToolData 只会改即将丢弃的临时用量。
     /// </summary>
+    internal void RestoreBeforeEvents(PlayerData pd) => RestoreAmounts(pd, writeBase: !pd.HasStoredMemoryState);
+
+    /// <summary>进场后按原版当前的用量层再对一次（记忆区可能已启用新的临时用量）。</summary>
     internal void Restore(PlayerData pd)
     {
-        // RestoreKeep 已还原物品栏，只把连战用量带回去，解锁和任务标记沿用快照。
+        RestoreAmounts(pd, writeBase: false);
+        ToolItemManager.ReportAllBoundAttackToolsUpdated();
+    }
+
+    private void RestoreAmounts(PlayerData pd, bool writeBase)
+    {
+        // 只带剩余次数，解锁和任务标记沿用快照。
         foreach (var entry in amounts)
         {
-            var data = pd.GetToolData(entry.Key);
-            if (data.IsUnlocked && data.AmountLeft != entry.Value)
+            var data = writeBase ? pd.Tools.GetData(entry.Key) : pd.GetToolData(entry.Key);
+            if (!data.IsUnlocked || data.AmountLeft == entry.Value)
             {
-                data.AmountLeft = entry.Value;
+                continue;
+            }
+            data.AmountLeft = entry.Value;
+            if (writeBase)
+            {
+                pd.Tools.SetData(entry.Key, data);
+            }
+            else
+            {
                 pd.SetToolData(entry.Key, data);
             }
         }
         pd.ToolLiquids = liquids;
-        ToolItemManager.ReportAllBoundAttackToolsUpdated();
     }
 
     /// <summary>
