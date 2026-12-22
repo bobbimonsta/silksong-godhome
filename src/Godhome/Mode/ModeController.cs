@@ -384,33 +384,35 @@ internal sealed class ModeController : MonoBehaviour
         }
     }
 
-    private float firstLoadHk1At = -1f;
+    /// <summary>首次读档进前作房间已经等了多少秒，没在等是 -1。用 SteadyDelta 一帧帧数，时钟一帧跳一大截（加载时切窗口）不算等完（0.25.0）。</summary>
+    private float firstLoadHk1Waited = -1f;
     private string? firstLoadHk1Scene;
 
     private void ArmFirstLoadHk1Watchdog(string scene)
     {
-        firstLoadHk1At = Time.unscaledTime;
+        firstLoadHk1Waited = 0f;
         firstLoadHk1Scene = scene;
     }
 
     private void TickFirstLoadHk1Watchdog(GameManager gm)
     {
-        if (firstLoadHk1At < 0f)
+        if (firstLoadHk1Waited < 0f)
         {
             return;
         }
         if (!GodhomeSave.IsGodhome(gm) || !Hk1Lobby.Active)
         {
-            firstLoadHk1At = -1f;
+            firstLoadHk1Waited = -1f;
             firstLoadHk1Scene = null;
             return;
         }
-        if (Time.unscaledTime - firstLoadHk1At < TransitionTimeout)
+        firstLoadHk1Waited += SteadyDelta;
+        if (firstLoadHk1Waited < TransitionTimeout)
         {
             return;
         }
         string target = firstLoadHk1Scene ?? Hk1Lobby.Atrium;
-        firstLoadHk1At = -1f;
+        firstLoadHk1Waited = -1f;
         firstLoadHk1Scene = null;
         GodhomePlugin.Log.LogError($"[Godhome] 首次读档进前作房间 {target} 超时，放弃前作神居并退回织忆圣所 / initial load into hk1 room {target} timed out; falling back to Loom sanctum");
         Hk1Lobby.Abandon($"initial load into {target} timed out");
@@ -492,11 +494,15 @@ internal sealed class ModeController : MonoBehaviour
             {
                 Hk1Lobby.Reset();
             }
-            TickFirstLoadHk1Watchdog(gm);
+            // 先看人到了没有：刚好这一帧到场的不能算超时。
             TryAttach(gm);
+            if (State == LoomState.Off)
+            {
+                TickFirstLoadHk1Watchdog(gm);
+            }
             return;
         }
-        firstLoadHk1At = -1f;
+        firstLoadHk1Waited = -1f;
         firstLoadHk1Scene = null;
         GodhomeResources.Tick();
         // 普通运行下不挂载 DebugTools，外部作弊器开启无敌时由 ModeController 直接标记本场辅助不记战绩。
@@ -695,10 +701,12 @@ internal sealed class ModeController : MonoBehaviour
     /// <summary>
     /// 退出到标题画面前（ReturnToMainMenuPatch.Prefix，在 SaveGame 之前）调用：
     /// 若单雕像战已判胜且主角仍存活（非同归于尽），在写盘前补提交战绩，避免玩家在 BossesDeadWait 期间退出而丢失本次通关记录。
+    /// 万神殿的最后一场打赢了也一样（0.25.0）；还没打到最后一场就退出，照旧作废。
     /// </summary>
     internal void OnReturningToTitle()
     {
-        if (State != LoomState.Won || Run != null || singleWinCommitted || fightAssisted || CurrentBoss == null)
+        if (State != LoomState.Won || fightAssisted || CurrentBoss == null
+            || (Run != null ? !Run.IsLast || Run.Assisted || Run.ClearCommitted : singleWinCommitted))
         {
             return;
         }
@@ -707,8 +715,27 @@ internal sealed class ModeController : MonoBehaviour
         {
             return;
         }
+        if (Run != null)
+        {
+            GodhomePlugin.Log.LogInfo($"[Godhome] 最后一场判胜后退出到标题，先记下万神殿完成 / committing the finished pantheon before returning to title ({Run}，{L.Time(Run.Elapsed)})");
+            CommitRunClear(Run);
+            return;
+        }
         GodhomePlugin.Log.LogInfo($"[Godhome] 判胜等待期间退出到标题，先提交单雕像战绩 / committing single-statue win before returning to title ({CurrentBoss.Id} tier {CurrentTier})");
         CommitSingleWin();
+    }
+
+    /// <summary>记一次万神殿完成。只记一次：退出到标题没退成、接着走完离场的，不重复记。</summary>
+    private static void CommitRunClear(PantheonRun run)
+    {
+        if (run.Assisted || run.ClearCommitted)
+        {
+            return;
+        }
+        run.ClearCommitted = true;
+        PantheonRecord rec = GodhomePlugin.Instance.Records.Pantheon(run.Def.Id);
+        rec.Attempts++;
+        rec.RecordClear(run.Bindings, run.Damaged, run.Elapsed);
     }
 
     private void LeaveWon()
@@ -1881,7 +1908,6 @@ internal sealed class ModeController : MonoBehaviour
         PantheonRun run = Run!;
         run.Assisted |= fightAssisted;
         UnhookDamage();
-        PantheonRecord rec = GodhomePlugin.Instance.Records.Pantheon(run.Def.Id);
         var result = new PantheonResult
         {
             Def = run.Def,
@@ -1892,11 +1918,7 @@ internal sealed class ModeController : MonoBehaviour
             ThirdMode = Bindings.ThirdMode,
             CrestId = run.FightGear?.CrestId ?? PlayerData.instance?.CurrentCrestID,
         };
-        if (!run.Assisted)
-        {
-            rec.Attempts++;
-            rec.RecordClear(run.Bindings, run.Damaged, run.Elapsed);
-        }
+        CommitRunClear(run);
         LastPantheonResult = result;
         pendingResult = result;
         returnStatue = DoorSpot(run.Def.Id);
@@ -1915,7 +1937,7 @@ internal sealed class ModeController : MonoBehaviour
         }
         run.Assisted |= fightAssisted;
         UnhookDamage();
-        if (!run.Assisted && countAttempt)
+        if (!run.Assisted && countAttempt && !run.ClearCommitted)
         {
             GodhomePlugin.Instance.Records.Pantheon(run.Def.Id).Attempts++;
         }
@@ -2992,7 +3014,12 @@ internal sealed class ModeController : MonoBehaviour
                 {
                     Hk1Spa.ClearSetup();
                     // 前作温泉超时重试直接退回本作休息点，避免重复卡在损坏的前作温泉包。
-                    (string scene, string gate, bool respawning) = (PantheonCatalog.RestScene, PantheonCatalog.RestMarker, true);
+                    // 温泉要一起标成用不了：到场时按 RestStop() 核对场景，它还答温泉的话，到了备用房间反而算“进错场景”、连战作废（0.25.0）。
+                    if (Hk1Spa.Usable)
+                    {
+                        Hk1Assets.MarkSceneFailed(Hk1Lobby.Spa, "the transition to the rest stop timed out / 去休息点超时");
+                    }
+                    (string scene, string gate, bool respawning) = RestStop();
                     Hk1Spa.BeforeLoad(scene);
                     Transition(scene, gate, respawning);
                 }

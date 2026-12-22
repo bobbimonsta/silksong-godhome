@@ -85,11 +85,11 @@ internal static class GodhomeConfig
     {
         // 面向玩家的配置项（可见于 ConfigurationManager）。
         bool bossMusicInFile = InFile(cfg, "Audio", "BossMusic");
-        BossMusic = cfg.Bind("Audio", "BossMusic", BossMusicMode.Original,
-            "游戏“声音”设置里的“神居战斗音乐”。Original（默认）保留原版音乐。Godhome 只为针姬、沙克拉、加蒙德与扎扎播放神居战斗曲。" +
-            "AllBosses 为所有没有专属战斗曲的 Boss 播放神居战斗曲。\n" +
-            "Godhome Battle Music in the game's Sound settings. Original (default) keeps the game's music. Godhome plays the Godhome track only for Pinstress, Shakra, and Garmond & Zaza. " +
-            "AllBosses plays it for every boss without a theme of its own.");
+        BossMusic = cfg.Bind("Audio", "BossMusic", BossMusicMode.Godhome,
+            "游戏“声音”设置里的“神居战斗音乐”。Godhome（默认）只为针姬、沙克拉、加蒙德与扎扎播放神居战斗曲。" +
+            "AllBosses 为所有没有专属战斗曲的 Boss 播放神居战斗曲。Original 保留原版音乐。\n" +
+            "Godhome Battle Music in the game's Sound settings. Godhome (default) plays the Godhome track only for Pinstress, Shakra, and Garmond & Zaza. " +
+            "AllBosses plays it for every boss without a theme of its own. Original keeps the game's music.");
         if (InFile(cfg, "Audio", "GodhomeBossMusic"))
         {
             MigrateBossMusic(cfg, bossMusicInFile);
@@ -102,7 +102,7 @@ internal static class GodhomeConfig
         // BepInEx 也认数字：配置文件里手填了没有的选项，换回默认（设置行、音乐、束缚读到的就都是有的选项；Codex 审查 0.14.0）。
         if (!Enum.IsDefined(typeof(BossMusicMode), BossMusic.Value))
         {
-            GodhomePlugin.Log.LogWarning($"[Godhome] Audio.BossMusic = {(int)BossMusic.Value} 不是可选的值，换回 Original / not a valid choice, reset to Original");
+            GodhomePlugin.Log.LogWarning($"[Godhome] Audio.BossMusic = {(int)BossMusic.Value} 不是可选的值，换回 {BossMusic.DefaultValue} / not a valid choice, reset");
             BossMusic.Value = (BossMusicMode)BossMusic.DefaultValue;
         }
         if (!Enum.IsDefined(typeof(ThirdBindingMode), ThirdBinding.Value))

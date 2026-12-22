@@ -16,10 +16,10 @@ namespace Godhome;
 /// 在神居里改放神居的战斗曲（插件目录 music/godhome.mp3）。哪些 Boss、换掉哪首原曲写在 bosses.json 的 music.replace
 /// （原版 MusicCue 的名字）。只在神居的战斗里（ModeController 的 ToFight / Fight / Won）、这一场的场景里换。
 /// 设置 Audio.BossMusic（游戏“声音”设置里的一行）：
-/// - 神居（Godhome）：只换 music.replace 里的；
+/// - 神居（Godhome，默认）：只换 music.replace 里的；
 /// - 全部（AllBosses，0.14.0）：另外，没有专属战斗曲（music.own）的 Boss，开打前、打的时候放的有声音的曲子也都换（赢了以后不换，
 ///   Boss 在结尾换回场景音乐照原版）；
-/// - 原版（Original，默认）：都不换。
+/// - 原版（Original）：都不换。
 /// 万神殿里用前两种设置时，下一场开战曲相同就越过退场和进场的临时停乐，保持播放位置。
 /// 战斗中（暂停菜单里）改设置，正在放的曲子马上换过去。
 ///
@@ -363,8 +363,8 @@ internal static class GodhomeMusic
         try
         {
             ModeController? mc = ModeController.Instance;
-            if (mc == null || mc.Run == null || mc.State is not (LoomState.ToFight or LoomState.Fight or LoomState.Won)
-                || snapshot == null)
+            // 单场也要看：换成 Action Only 声道的 Boss，单场里神居曲一样会没声音（续播只在万神殿里，Continuing 自己会看 Run）。
+            if (mc == null || mc.State is not (LoomState.ToFight or LoomState.Fight or LoomState.Won) || snapshot == null)
             {
                 return true;
             }

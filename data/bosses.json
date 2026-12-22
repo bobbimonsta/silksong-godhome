@@ -1793,7 +1793,7 @@
         "scene": "Slab_16b"
       },
       "music": {
-        "cue": "Boss Strive"
+        "cue": "Enemy Battle Grind"
       },
       "arena": {
         "$comment": "原版 Battle Scene Broodmother 前 3 波是石板蝇，第 4 波才是育母：神居版跳过前 3 波（skipWaves），开战直接打育母（原版延迟 2 秒出场）。战斗中育母自己生的小蝇（Spawner Flies）不动。开战靠 Battle Scene Broodmother 自己的触发框（x 55.9–75.3、y 2.0–18.4）；场地地面在 y≈4.6（草、尸体标记都在这个高度），育母藏在地板下面 (61.6, -1.3)。入场门放在触发框里、育母右边的草地上，朝左。草稿原来把门放在育母身上 (61.6, -0.8)，人落到地板下面，碰不到触发框，一直不开战（2026-11-24 冒烟测试）。",

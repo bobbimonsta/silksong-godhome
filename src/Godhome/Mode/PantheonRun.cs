@@ -37,6 +37,9 @@ internal sealed class PantheonRun
     /// <summary>用过调试辅助（自检、秒杀键、调试无敌）：不记录完成情况。</summary>
     internal bool Assisted { get; set; }
 
+    /// <summary>完成情况已经记过了（最后一场判胜后退出到标题时先记，见 ModeController.OnReturningToTitle）。</summary>
+    internal bool ClearCommitted { get; set; }
+
     /// <summary>挂着受伤事件的那个角色（结束时从它身上摘掉）。</summary>
     internal HeroController? DamageHook { get; set; }
 

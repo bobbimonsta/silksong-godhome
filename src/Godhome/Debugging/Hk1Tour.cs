@@ -792,7 +792,7 @@ internal static class Hk1Tour
                     yield return Go(pos.x, pos.y);
                     Hk1Dialogue? inscription = npc.Fsm.GetState("Take Control")?.Actions.OfType<Hk1Dialogue>().FirstOrDefault();
                     bool Readable() => inscription != null && inscription.Readable && Hero().controlReqlinquished;
-                    bool Released() => HubReady() && Hero().HasAnimationControl && !PlayerData.instance.disablePause && !Hk1Dialogue.BoxBusy && npc.ActiveStateName == "In Range";
+                    bool Released() => HubReady() && Hero().HasAnimationControl && !PlayerData.instance.disablePause && !Hk1Dialogue.BoxBusy;
                     for (int read = 1; read <= 2 && Same() && HubReady(); read++)
                     {
                         string label = $"小骑士碑文 / Knight inscription {read}";
@@ -806,8 +806,13 @@ internal static class Hk1Tour
                         Try(label, () => AccessTools.Method(typeof(DialogueBox), "AdvanceConversation").Invoke(
                             AccessTools.Field(typeof(DialogueBox), "_instance").GetValue(null), null));
                         yield return Until(Released, 6f);
-                        Check(Released(), $"{label} 关框后能移动、暂停和再次交互 / input, pause and prompt restored ({npc.ActiveStateName})");
+                        Check(Released(), $"{label} 关框后能移动、暂停 / input and pause restored ({npc.ActiveStateName})");
                         if (!Released()) break;
+                        // 读的时候人走到 2 格外，刚好出了交互范围；和玩家一样走回去，才该再出提示。
+                        yield return Go(pos.x, pos.y);
+                        yield return Until(() => npc.ActiveStateName == "In Range", 4f);
+                        Check(npc.ActiveStateName == "In Range", $"{label} 走近后能再次交互 / can interact again up close ({npc.ActiveStateName})");
+                        if (npc.ActiveStateName != "In Range") break;
                         reads++;
                     }
                 }

@@ -47,8 +47,15 @@ internal sealed partial class DebugTools
                 yield break;
             }
             int before = pd.health + pd.healthBlue;
-            // 本场开打时已经测过踩刺。单独检查白幕这一下也会取消无伤，不跨帧改动原记录。
             PantheonRun run = mc.Run;
+            if (h.cState.hazardDeath || h.cState.hazardRespawning || h.DoingHazardRespawn)
+            {
+                // 人自己掉进了真的刺坑，正在走危险复活：要测的情形已经发生了，再补一下也扣不到血。只看连战有没有断，进下一场和血量由后面的检查接着看。
+                Check(label, mc.State == LoomState.Won,
+                    $"已经踩在真刺上 / already hit by real spikes: 血量 / hp {before}, damaged={run.Damaged}, state={mc.State}");
+                yield break;
+            }
+            // 本场开打时已经测过踩刺。单独检查白幕这一下也会取消无伤，不跨帧改动原记录。
             bool damagedBefore = run.Damaged;
             try
             {

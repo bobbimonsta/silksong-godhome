@@ -2,6 +2,32 @@
 
 Newest first. Release archives and full notes: https://github.com/passionsugar/silksong-godhome/releases
 
+## 0.25.0 (unreleased)
+
+Fixes bugs that could end a pantheon run or lock the game, and moves Moorwing to the gate of Bellhart. Based on a community contribution (PR #24 by TwilightLZH). Saves need no changes.
+
+- **Pantheons: spikes right after a win.** If you touched spikes while the screen was fading to white after a won fight, the run stopped and you were back in the lobby. The run now waits until you are back on your feet and goes on to the next fight with the health you have left. A hit that kills you still ends the run.
+- **The Knight's statue in Hollow Knight's Hall of Gods.** Inspecting it locked the game: no moving, no pausing. The inscription can be read now, and you get control back as soon as it closes.
+- **Moorwing** is now fought in its arena at the gate of Bellhart. Its health is unchanged.
+- **Battle music in pantheons.** With "Godhome" or "All", the track keeps playing when two fights in a row use the same one, unless there is a rest stop in between. Lost Garmond keeps his own music with "Godhome"; "All" still replaces it. The default is still "Godhome".
+- **"All" in single fights.** Watcher at the Edge had no battle music and Dreadclaw's was too quiet.
+- **Pantheon rest stops.** If Hollow Knight's hot spring could not be loaded, the run was dropped. You now rest in the bench room instead and go on.
+- **Quitting right after the last boss of a pantheon.** The clear is now recorded, as it already was for single fights.
+- **Sent to the Loom sanctum although Hollow Knight is installed.** Switching windows while the save loaded could do this, and Hollow Knight's Godhome then stayed off until you restarted the game.
+- **`install.sh` on Linux.** Giving `--game-dir` the path of the game's executable no longer makes it say that the game is running.
+
+修好几个会中断万神殿连战、或让游戏卡死的问题，翼主换到钟心镇门口打。主要来自社区贡献（PR #24，TwilightLZH）。存档不用动。
+
+- **万神殿里刚打赢就踩到刺。** 打赢以后画面变白的那一小段里踩到刺，连战会直接中断、回到大厅。现在会等你站起来，带着剩下的血量接着打下一场。这一下要是致命，还是算输。
+- **前作手办屋的小骑士雕像。** 以前检查它会卡死，不能动也不能暂停。现在能读碑文了，读完马上能动。
+- **荒沼翼主** 换到钟心镇门口的场地打，血量没变。
+- **万神殿里的战斗音乐。** 选“神居”或“全部”时，相邻两场用同一首曲子就接着放，中间有休息点时除外。失心加蒙德在“神居”下放他自己的曲子，“全部”下照样换。默认还是“神居”。
+- **单场挑战选“全部”。** 天涯守望者以前没有战斗音乐，恐怖之爪的偏小，都修好了。
+- **万神殿的休息点。** 前作的温泉加载不出来时，以前连战会直接作废；现在改去长椅房间休息，接着打。
+- **万神殿最后一场刚打赢就退出到标题。** 现在照样记完成，和单场挑战一样。
+- **装了前作却进了织忆圣所。** 读档时切换窗口可能会这样，而且要重启游戏才能再用前作神居，修好了。
+- **Linux 的 `install.sh`。** `--game-dir` 写成游戏程序的路径时，不再误报“游戏正在运行”。
+
 ## 0.24.3 (2026-12-22)
 
 The installer now handles MelonLoader. The mod itself is unchanged; saves need no changes.
