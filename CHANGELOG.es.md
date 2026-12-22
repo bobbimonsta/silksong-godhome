@@ -5,6 +5,34 @@ Original (inglés y chino): [CHANGELOG.md](CHANGELOG.md) · versiones de passion
 
 Cada sección empieza por `## x.y.z`: la Release en español de esa versión copia su texto tal cual.
 
+## 0.25.1 (2026-12-22)
+
+Cambios en los panteones, casi todos de una contribución de la comunidad (PR #25 de TwilightLZH). Las partidas no necesitan cambios.
+
+- **Los jefes de sangre vital vuelven a curarse en los panteones.** Plasmalax y Plasmidia recuperan vida como en el juego base, con o sin vínculos. Se desactivó en la 0.13.2 porque Zango plasmificado podía ser demasiado difícil con algunos equipamientos; Zango ya no está en los panteones desde la 0.21.0. Los combates sueltos siempre funcionaron así.
+- **Tu blasón conserva su estado entre combates del panteón.** Salir de una arena de recuerdo, o cualquier combate posterior tras cambiar el equipamiento en un descanso, borraba lo que el blasón había acumulado, como la concentración del blasón de cazadora. Recibir un golpe y los temporizadores lo siguen terminando como siempre.
+- **Las Voltvasijas mantienen la forma que elegiste.** Si cambiabas su forma en un descanso, volvía a la anterior tras un solo combate. Ahora dura el resto de la partida, como los demás cambios de equipamiento.
+
+## 0.25.0 (2026-12-22)
+
+Arregla fallos que podían terminar una partida de panteón o bloquear el juego, y lleva a la Bestia alada del Páramo a la puerta de Campanilla. Basada en una contribución de la comunidad (PR #24 de TwilightLZH). Las partidas no necesitan cambios.
+
+- **Panteones: pinchos justo después de ganar.** Si tocabas pinchos mientras la pantalla se fundía en blanco tras ganar un combate, la partida se detenía y volvías al vestíbulo. Ahora espera a que vuelvas a estar de pie y sigue al siguiente combate con la vida que te quede. Un golpe mortal sigue terminando la partida.
+- **La estatua del Caballero en la Sala de los Dioses de *Hollow Knight*.** Examinarla bloqueaba el juego: no podías moverte ni pausar. Ahora se puede leer la inscripción y recuperas el control en cuanto se cierra.
+- **La Bestia alada del Páramo** se combate ahora en su arena de la puerta de Campanilla. Su vida no cambia.
+- **Música de combate en los panteones.** Con «Hogar de Dioses» o «Todos», el tema sigue sonando cuando dos combates seguidos usan el mismo, salvo que haya un descanso entre ellos. Garmond perdido mantiene su propia música con «Hogar de Dioses»; «Todos» la sigue sustituyendo. La opción predeterminada sigue siendo «Hogar de Dioses».
+- **«Todos» en combates sueltos.** El Vigilante de la frontera no tenía música de combate y la de Garra Pavorosa sonaba demasiado baja.
+- **Descansos de los panteones.** Si no se podían cargar las aguas termales de *Hollow Knight*, se abandonaba la partida. Ahora descansas en la sala del banco y sigues.
+- **Salir justo después del último jefe de un panteón.** Ahora se registra la victoria, como ya pasaba en los combates sueltos.
+- **Enviado al santuario del Telar aunque tengas *Hollow Knight*.** Cambiar de ventana mientras cargaba la partida podía provocarlo, y el Hogar de Dioses de *Hollow Knight* quedaba desactivado hasta reiniciar el juego.
+- **`install.sh` en Linux.** Si le das a `--game-dir` la ruta del ejecutable del juego, ya no dice que el juego está abierto.
+
+## 0.24.3 (2026-12-22)
+
+El instalador ahora tiene en cuenta MelonLoader. El mod en sí no cambia; las partidas no necesitan cambios.
+
+- **No aparece «Telar de Memorias» en el menú si tienes MelonLoader.** Mientras MelonLoader esté en la carpeta del juego, el juego solo arranca MelonLoader y nunca BepInEx, así que el mod no se carga. MelonLoader 0.7 o posterior además sobrescribe el cargador de BepInEx, `winhttp.dll`. Antes el instalador decía «Todo listo» de todas formas. Ahora lo explica y pregunta si quieres desactivar MelonLoader: solo mueve su archivo cargador a `BepInEx\Godhome-backup` (MelonLoader y sus mods se quedan; devuelve el archivo para volver a usarlo) y restaura el `winhttp.dll` de BepInEx si estaba sobrescrito. Si BepInEx sigue sin poder arrancar, o está desactivado en `doorstop_config.ini`, el instalador avisa de que el mod no está listo. En macOS y Linux, `install.sh` solo muestra un aviso.
+
 ## 0.24.2 (2026-12-21)
 
 Arregla los iconos de las herramientas que se gastan en un combate. Las partidas no necesitan cambios.

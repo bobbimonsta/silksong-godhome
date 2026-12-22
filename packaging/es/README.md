@@ -17,6 +17,7 @@ Tus partidas normales no se tocan.
 - **Cogfly, r2modman o Gale:** importa este zip con la opción de instalación manual o local de tu gestor. BepInEx, DataManager, I18N y UnitySceneRepacker son dependencias; si tu gestor no las instala solo, búscalas en él e instálalas.
 - **Si ya tenías el mod original (passionsugar-Godhome), desinstálalo antes.** Los dos a la vez no funcionan.
 - **Opcional, Hogar de Dioses de Hollow Knight:** ten *Hollow Knight* instalado en el mismo PC.
+- **MelonLoader:** mientras MelonLoader esté en la carpeta del juego, el juego solo arranca MelonLoader y no BepInEx, así que este mod no aparece. Saca de la carpeta del juego su archivo cargador (el `winhttp.dll`, `version.dll` o `winmm.dll` de MelonLoader).
 
 ## Qué cambia respecto al original
 
