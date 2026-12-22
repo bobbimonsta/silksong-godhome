@@ -8,7 +8,7 @@ namespace Godhome;
 /// <summary>神居战斗音乐（Audio.BossMusic）。序号就是“声音”设置里那一行的选项顺序。</summary>
 internal enum BossMusicMode
 {
-    /// <summary>针姬、沙克拉、加蒙德与扎扎、失心加蒙德（bosses.json 的 music.replace）换神居战斗曲。</summary>
+    /// <summary>针姬、沙克拉、加蒙德与扎扎（bosses.json 的 music.replace）换神居战斗曲。</summary>
     Godhome,
 
     /// <summary>除了有专属曲的 Boss（music.own），神居里 Boss 战的曲子都换神居战斗曲。</summary>
@@ -86,13 +86,16 @@ internal static class GodhomeConfig
         // 面向玩家的配置项（可见于 ConfigurationManager）。
         bool bossMusicInFile = InFile(cfg, "Audio", "BossMusic");
         BossMusic = cfg.Bind("Audio", "BossMusic", BossMusicMode.Godhome,
-            "神居战斗音乐（像前作神居的“神与荣耀”）。Godhome = 针姬、沙克拉、加蒙德与扎扎、失心加蒙德放神居战斗曲；" +
-            "AllBosses = 除了有专属战斗曲的 Boss，神居里的 Boss 战都放神居战斗曲；Original = 都放原版。游戏“声音”设置里的“神居战斗音乐”就是这一项。\n" +
-            "Godhome battle music (like Hollow Knight's Gods & Glory). Godhome = Pinstress, Shakra, Garmond & Zaza and Lost Garmond fight to it; " +
-            "AllBosses = every boss fight in Godhome except bosses with their own battle theme; Original = original music everywhere. Same as \"Godhome Battle Music\" in the game's Audio settings.\n" +
-            "Música de combate del Hogar de Dioses (como «Dioses y Gloria» en Hollow Knight). Godhome = suena en los combates contra Alfilera, Shakra, Garmond y Zaza y Garmond Perdido; " +
-            "AllBosses = suena en todos los combates contra jefes del Hogar de Dioses, salvo los jefes con tema de combate propio; Original = música original en todos. Equivale a «Música de combate del Hogar de Dioses» en el apartado Audio de las opciones del juego.");
-        MigrateBossMusic(cfg, bossMusicInFile);
+            "游戏“声音”设置里的“神居战斗音乐”。Godhome（默认）只为针姬、沙克拉、加蒙德与扎扎播放神居战斗曲。" +
+            "AllBosses 为所有没有专属战斗曲的 Boss 播放神居战斗曲。Original 保留原版音乐。\n" +
+            "Godhome Battle Music in the game's Sound settings. Godhome (default) plays the Godhome track only for Pinstress, Shakra, and Garmond & Zaza. " +
+            "AllBosses plays it for every boss without a theme of its own. Original keeps the game's music.\n" +
+            "Música de combate del Hogar de Dioses en el apartado Sonido de las opciones del juego. Godhome (predeterminado) solo pone el tema del Hogar de Dioses en los combates contra Alfilera, Shakra y Garmond y Zaza. " +
+            "AllBosses lo pone en todos los jefes sin tema de combate propio. Original mantiene la música del juego.");
+        if (InFile(cfg, "Audio", "GodhomeBossMusic"))
+        {
+            MigrateBossMusic(cfg, bossMusicInFile);
+        }
         ThirdBinding = cfg.Bind("Gameplay", "ThirdBinding", ThirdBindingMode.Tools,
             "万神殿、雕像挑战的第三种束缚。Tools = 工具束缚：工具都不算装备，丝技照常；Crest = 纹章束缚：黄、蓝槽封住，萨满留两个丝技槽、" +
             "建筑师留两个红工具槽、其他纹章各留一个丝技槽和一个红工具槽。下一次挑战开始时生效。游戏“游戏”设置里的“第三种束缚”就是这一项。\n" +
@@ -103,8 +106,8 @@ internal static class GodhomeConfig
         // BepInEx 也认数字：配置文件里手填了没有的选项，换回默认（设置行、音乐、束缚读到的就都是有的选项；Codex 审查 0.14.0）。
         if (!Enum.IsDefined(typeof(BossMusicMode), BossMusic.Value))
         {
-            GodhomePlugin.Log.LogWarning($"[Godhome] Audio.BossMusic = {(int)BossMusic.Value} 不是可选的值，换回 Godhome / not a valid choice, reset");
-            BossMusic.Value = BossMusicMode.Godhome;
+            GodhomePlugin.Log.LogWarning($"[Godhome] Audio.BossMusic = {(int)BossMusic.Value} 不是可选的值，换回 {BossMusic.DefaultValue} / not a valid choice, reset");
+            BossMusic.Value = (BossMusicMode)BossMusic.DefaultValue;
         }
         if (!Enum.IsDefined(typeof(ThirdBindingMode), ThirdBinding.Value))
         {
@@ -213,19 +216,17 @@ internal static class GodhomeConfig
     }
 
     /// <summary>
-    /// 0.14.0 以前神居战斗音乐是开关 Audio.GodhomeBossMusic（false = 原版）。关着的换成新一项的“原版”，然后把旧的一项从配置文件里删掉
-    /// （这次启动绑上、删掉；文件里没有它时绑出来是默认的 true，不改新的一项）。
-    /// 文件里本来就写了新的一项（手动加的），照新的那一项，不拿旧开关覆盖（Codex 审查 0.14.0）。
+    /// 只迁移 0.14.0 以前写入的开关。新旧设置并存时以 Audio.BossMusic 为准，移除旧开关。
     /// </summary>
     private static void MigrateBossMusic(ConfigFile cfg, bool newInFile)
     {
         try
         {
-            ConfigEntry<bool> old = cfg.Bind("Audio", "GodhomeBossMusic", true, "0.14.0 起换成 Audio.BossMusic / replaced by Audio.BossMusic since 0.14.0");
-            if (!old.Value && !newInFile && BossMusic.Value == BossMusicMode.Godhome)
+            ConfigEntry<bool> old = cfg.Bind("Audio", "GodhomeBossMusic", false, "0.14.0 起换成 Audio.BossMusic / replaced by Audio.BossMusic since 0.14.0");
+            if (!newInFile)
             {
-                BossMusic.Value = BossMusicMode.Original;
-                GodhomePlugin.Log.LogInfo("[Godhome] 旧设置 Audio.GodhomeBossMusic = false 换成 Audio.BossMusic = Original / migrated the old music switch");
+                BossMusic.Value = old.Value ? BossMusicMode.Godhome : BossMusicMode.Original;
+                GodhomePlugin.Log.LogInfo($"[Godhome] 旧设置 Audio.GodhomeBossMusic = {old.Value} 换成 Audio.BossMusic = {BossMusic.Value} / migrated the old music switch");
             }
             cfg.Remove(old.Definition);
             cfg.Save();

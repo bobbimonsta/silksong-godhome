@@ -1374,7 +1374,16 @@ is_game_running() {
         pgrep -x "$PROC_NAME" >/dev/null 2>&1 || pgrep -f -- "$game/$APP_NAME" >/dev/null 2>&1
     else
         # Linux /proc/pid/comm 限制 15 字符，pgrep -x 需匹配前缀或用 -f 匹配完整路径。
-        pgrep -f -- "$game/$APP_NAME" >/dev/null 2>&1 || pgrep -x 'Hollow Knight S' >/dev/null 2>&1
+        # -f 也会匹配到这个脚本自己（--game-dir 后面写的是游戏程序的路径时）：命令行里带 --game-dir 的不是游戏。
+        local pid cmd
+        for pid in $(pgrep -f -- "$game/$APP_NAME" 2>/dev/null || true); do
+            cmd="$(ps -o args= -p "$pid" 2>/dev/null || true)"
+            case "$cmd" in
+                ''|*--game-dir*) ;;
+                *) return 0 ;;
+            esac
+        done
+        pgrep -x 'Hollow Knight S' >/dev/null 2>&1
     fi
 }
 
