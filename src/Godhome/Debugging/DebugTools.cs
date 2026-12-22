@@ -1690,6 +1690,19 @@ internal sealed partial class DebugTools : MonoBehaviour
         }
     }
 
+    /// <summary>自检用：在休息点把能切换形态的工具（Voltvessels）都换成另一种形态，之后各场由 RunGear 的核对看有没有带着。回大厅时跟着快照还原。</summary>
+    private static void ToggleToolFormsForTest()
+    {
+        foreach (ToolItem tool in ToolItemManager.GetAllTools())
+        {
+            if (tool is ToolItemToggleState form && form.IsUnlocked && form.DoToggle(out _))
+            {
+                GodhomePlugin.Log.LogInfo($"[Godhome] 自检在休息点切换工具形态 / self-test toggled a tool's form at the rest stop: {form.name}");
+            }
+        }
+        ToolItemManager.ReportAllBoundAttackToolsUpdated();
+    }
+
     /// <summary>自检用：给身上的纹章装上深海珍珠（和物品栏一样发配装改变事件）。开殿前那次在自检结束时换回去，休息点那次回大厅时跟着快照还原。</summary>
     private static void EquipPearlForTest()
     {
@@ -2237,7 +2250,11 @@ internal sealed partial class DebugTools : MonoBehaviour
                     yield return SpaBenchTest(shot, row.Shots);
                 }
                 // 像玩家在长椅上那样换个纹章（第一次休息点换一次），看之后每一场都还是它。
-                expectCrest ??= SwapCrestForTest();
+                if (expectCrest == null)
+                {
+                    expectCrest = SwapCrestForTest();
+                    ToggleToolFormsForTest();
+                }
                 if (pearlTest)
                 {
                     EquipPearlForTest();

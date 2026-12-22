@@ -1633,11 +1633,14 @@ internal sealed class ModeController : MonoBehaviour
                 // 深海珍珠按实战血量摆护盾。排队的蓝血仍由原版逐格入账。
                 live.health = Mathf.Clamp(hp, 1, Mathf.Max(1, live.CurrentMaxHealth));
                 live.healthBlue = Mathf.Max(0, blue);
-                live.silk = Mathf.Clamp(silk, 0, Mathf.Max(0, live.CurrentSilkMax));
+                // 丝先不按上限裁：游戏还在过场状态时装着的工具不算数，这里读到的上限少了 Spool Extender 加的那几格。
+                live.silk = Mathf.Max(0, silk);
                 run.RestoringGearFor = HeroController.SilentInstance;
             });
             // 清掉场景的临时指定工具也可能修改次数。此时按最终工具栏再对一次并通知红工具。
             supply.Restore(pd);
+            // 工具已经恢复启用，上限是对的了，再裁。
+            pd.silk = Mathf.Clamp(silk, 0, Mathf.Max(0, pd.CurrentSilkMax));
         }
         catch (Exception e)
         {

@@ -2,6 +2,19 @@
 
 Newest first. Release archives and full notes: https://github.com/passionsugar/silksong-godhome/releases
 
+## 0.25.1 (unreleased)
+
+Pantheon changes, mostly a community contribution (PR #25 by TwilightLZH). Saves need no changes.
+
+- **Lifeblood bosses heal again in pantheons.** Plasmalax and Plasmidia recover health as they do in the base game, with or without bindings. This was switched off in 0.13.2 because Plasmified Zango could be too hard for some loadouts; Zango has not been in the pantheons since 0.21.0. Single fights always worked this way.
+- **Your crest keeps its state between pantheon fights.** Leaving a memory arena, or any later fight after you had changed your loadout at a rest stop, cleared what the crest had built up, such as the Hunter crest's focus. Getting hit and timers still end it as usual.
+- **Voltvessels keep the form you chose.** If you switched their form at a rest stop, it went back to the old one after a single fight. It now lasts for the rest of the run, like other loadout changes.
+
+万神殿的几处改动，主要来自社区贡献（PR #25，TwilightLZH）。存档不用动。
+
+- **万神殿里的生命血 Boss 又会回血了。** 生质拉克斯和生质迪娅照原版回血，开不开束缚都一样。0.13.2 关掉回血，是因为有些配装打不过生质异化的赞戈；0.21.0 起赞戈已经不在万神殿里。单场挑战一直是原版回血。
+- **连战换场时，纹章攒的状态不再清空。** 以前从忆境场地离开，或者在休息点换过配装以后，每次换场都会清掉猎手纹章的专注这类状态。受伤和计时照旧会让它们结束。
+- **Voltvessels 保留你选的形态。** 以前在休息点切换形态只管一场，再下一场就变回去了；现在和别的配装一样，管到这次连战结束。
 ## 0.25.0 (2026-12-22)
 
 Fixes bugs that could end a pantheon run or lock the game, and moves Moorwing to the gate of Bellhart. Based on a community contribution (PR #24 by TwilightLZH). Saves need no changes.
