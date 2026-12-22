@@ -183,6 +183,10 @@ internal sealed class ModeController : MonoBehaviour
     /// </summary>
     private void OnUnitySceneUnloaded(Scene scene)
     {
+        if (scene.handle == victoryExitScene)
+        {
+            victoryExitScene = 0;
+        }
         try
         {
             // 万神殿换场：旧场景卸掉以后，再有的回血、花丝都是新场景里的（进新场景时游戏可能回满血），不再记进带过去的数。
@@ -573,6 +577,12 @@ internal sealed class ModeController : MonoBehaviour
         switch (State)
         {
             case LoomState.Won:
+                if (waitingForHazard)
+                {
+                    // 白幕已放完。危险复活会多次触发 FinishedEnteringScene，等角色真正复位再走。
+                    LeaveWon();
+                    break;
+                }
                 // 前作的“出去”放了太久还没回调（协程半路出错停了：Codex 审计 0.10.3 F06）：不再等，自己走。
                 // 下面的兜底计时进 FinishWon 时看到 wonLeaving 会直接返回，所以这里单独数，不靠那个协程活着。
                 if (wonLeaving && Time.unscaledTime - wonLeavingAt > WonOutCap)
@@ -603,7 +613,7 @@ internal sealed class ModeController : MonoBehaviour
     /// <summary>赢了以后离开战场：万神殿去下一场（或结算），单场回大厅。</summary>
     private void FinishWon()
     {
-        if (State != LoomState.Won || wonLeaving)
+        if (State != LoomState.Won || wonLeaving || waitingForHazard)
         {
             return;
         }
@@ -636,7 +646,14 @@ internal sealed class ModeController : MonoBehaviour
     /// <summary>调试：前作的“出去”正在放（巡视在这时打死大黄蜂）。</summary>
     internal bool WonLeaving => wonLeaving;
 
-    /// <summary>开始等“出去”的时刻（暂停的时间往后推）。</summary>
+    private bool waitingForHazard;
+
+    // 只在白幕放完、准备提交本场结果时记录旧场景。BeginBoss 会提前换掉 CurrentBoss 和场次号，
+    // 同名的下一场也必须能正常进场、受伤，所以只认旧场景的句柄。
+    private int victoryExitScene;
+    internal bool InVictoryTransition => victoryExitScene != 0 && SceneManager.GetActiveScene().handle == victoryExitScene;
+
+    /// <summary>当前等待（退场动画或随后的危险复活）的起点，暂停和时钟跳变不计。</summary>
     private float wonLeavingAt;
 
     /// <summary>
@@ -644,6 +661,7 @@ internal sealed class ModeController : MonoBehaviour
     /// 到了就当协程已经停了，自己离开战场（Codex 审计 0.10.3 F06）。
     /// </summary>
     private const float WonOutCap = 20f;
+    private const float HazardWaitCap = 8f;
 
     private float pendingWinDuration;
     private bool singleWinCommitted;
@@ -695,6 +713,26 @@ internal sealed class ModeController : MonoBehaviour
 
     private void LeaveWon()
     {
+        // 白幕里仍按原版扣血、判无伤和死亡。非致命踩刺时保持 Won 和本场快照，
+        // 等复活协程结束才读取要带走的血量、推进连战；不要重放白幕或铃声。
+        HeroController hero = HeroController.SilentInstance;
+        if (hero != null && (hero.cState.hazardDeath || hero.cState.hazardRespawning || hero.DoingHazardRespawn))
+        {
+            if (!waitingForHazard)
+            {
+                waitingForHazard = true;
+                wonLeavingAt = Time.unscaledTime;
+                GodhomePlugin.Log.LogInfo("[Godhome] 白幕期间受伤，等危险复活后换场 / waiting for hazard respawn before leaving");
+            }
+            if (Time.unscaledTime - wonLeavingAt < HazardWaitCap)
+            {
+                return;
+            }
+            LastWonFallback = true;
+            GodhomePlugin.Log.LogWarning("[Godhome] 危险复活超时，继续胜利转场 / hazard respawn timed out, continuing after victory");
+        }
+        waitingForHazard = false;
+        victoryExitScene = SceneManager.GetActiveScene().handle;
         if (Run != null)
         {
             ContinueRun(null);
@@ -1564,7 +1602,7 @@ internal sealed class ModeController : MonoBehaviour
             GodhomePlugin.Log.LogInfo($"[Godhome] 这一场里游戏改了配装，不带到下一场 / the game changed the loadout during this fight; carrying the fight-start one instead（{CurrentBoss?.Id}）");
             gear = run.FightGear;
         }
-        bool rest = run.Def.RestAfter(run.Index) || (DebugTools.Instance != null && DebugTools.Instance.ExtraRest(run));
+        bool rest = run.RestNext;
         RunToolSupply supply;
         try
         {
@@ -2139,6 +2177,7 @@ internal sealed class ModeController : MonoBehaviour
         LastWonFallback = false;
         // 单雕像战绩延后到确认安全度过 BossesDeadWait 离开战场时（CommitSingleWin）才写入，避免同归于尽误记断丝通关。
         SetState(LoomState.Won);
+        GodhomeMusic.OnVictory(this);
         ShowBanner(L.F(fightAssisted ? "BANNER_WIN_ASSISTED" : "BANNER_WIN", b.DisplayName + "·" + L.Get("TIER_" + CurrentTier), L.Time(t)), Arena.BossesDeadWait + 1f);
         GodhomePlugin.Log.LogInfo($"[Godhome] 胜利 / victory: {b.Id} tier {CurrentTier} in {t:0.0}s (by {how}){(fightAssisted ? "，调试辅助不记战绩 / assisted, not recorded" : "")}");
     }
@@ -2570,6 +2609,7 @@ internal sealed class ModeController : MonoBehaviour
                 if (State == LoomState.Won)
                 {
                     WinRedirects++;
+                    victoryExitScene = SceneManager.GetActiveScene().handle;
                     // 演出自行切场时没有 OutRoutine，要补同一个事件的声音，包括最后一场。
                     Hk1Battle.PlayChime(SceneManager.GetActiveScene(), WonTransition);
                 }
@@ -2648,6 +2688,13 @@ internal sealed class ModeController : MonoBehaviour
         if (!GodhomeSave.IsGodhome(gm))
         {
             ForceReset("entered a scene without a godhome save / 到场时不是神居存档");
+            return;
+        }
+        // 危险复活也调 FinishedEnteringScene。下一场已经排好、旧场地还没卸载时，
+        // 旧场地的复活不能当成下一场到达（加蒙德 Library_09 → 机枢舞者 Cog_Dancers）。
+        if (InVictoryTransition && State is LoomState.ToFight or LoomState.ToRest or LoomState.ToLobby)
+        {
+            GodhomePlugin.Log.LogInfo($"[Godhome] 忽略胜利退场时旧场景的到达 / ignoring entry in the outgoing arena: {gm.GetSceneNameString()} ({State})");
             return;
         }
         string scene = gm.GetSceneNameString();
@@ -2959,6 +3006,10 @@ internal sealed class ModeController : MonoBehaviour
     private void SetState(LoomState s)
     {
         LoomState was = State;
+        if (s is LoomState.Off or LoomState.Lobby or LoomState.Fight or LoomState.Rest)
+        {
+            victoryExitScene = 0;
+        }
         if (s != LoomState.Lobby)
         {
             heroRecovery.CancelLobby();
@@ -2968,6 +3019,7 @@ internal sealed class ModeController : MonoBehaviour
             GodhomePlugin.Log.LogInfo($"[Godhome] 状态 / state {State} → {s}");
             transitionGaveUp = false;
             wonLeaving = false;
+            waitingForHazard = false;
         }
         State = s;
         pearlHudPending = s is LoomState.Fight or LoomState.Rest or LoomState.Lobby;

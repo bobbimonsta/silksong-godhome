@@ -2578,6 +2578,17 @@ internal sealed partial class DebugTools : MonoBehaviour
             // 等的时间要盖过运行时的兜底回程（ModeController.WonTimeout），不然兜底能正常走的也报卡住（Codex 审查 0.9.0 #13）。
             // 等的同时看倒下后还有没有活着的本体（和单场一样，Codex 审查 0.9.0 第二轮 #10）；胜利转场已经走了的看不到，写 N/A。
             var cleanWatch = new CleanWatch(hadHms);
+            if (!advanced && SparRangeBosses.Contains(b.Id) && Hk1Battle.Usable && Allowed())
+            {
+                cleanWatch.Sample(mc, b);
+                yield return SparOutroHit(mc, fightNo);
+                // 后续的换场缚丝、红血和蓝血检查都以白幕踩刺后的实际数值为准。
+                if (mc.State == LoomState.Won && mc.FightSerial == fightNo && Allowed())
+                {
+                    carried = pd.health;
+                    blueSet = pd.healthBlue + gm.QueuedBlueHealth;
+                }
+            }
             yield return WaitFor(() =>
             {
                 cleanWatch.Sample(mc, b);
@@ -2603,6 +2614,8 @@ internal sealed partial class DebugTools : MonoBehaviour
                 HeroController? lh = HeroController.SilentInstance;
                 if (lr != null && lr.CarryLate && lr.Carry is (int ch, int cs, _) && lh != null)
                 {
+                    Check("旧战场卸载前仍防伤 / protected until the old arena unloads",
+                        VictoryProtection.ShouldProtect(lh), $"state={mc.State}, scene={GameManager.instance.GetSceneNameString()}");
                     lh.AddHealth(1);
                     lh.TakeSilk(1);
                     bool crafted = lateTool != null && ToolItemManager.TryReplenishTools(true, ToolItemManager.ReplenishMethod.QuickCraft);

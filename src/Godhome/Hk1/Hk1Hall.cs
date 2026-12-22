@@ -24,7 +24,7 @@ internal static class Hk1Hall
     /// 下层的展位，从左到右（前作雕像的名字，去掉 GG_Statue_）。Godhome_ 开头的是照 Template 复制出来的
     /// （0.10.6 实测清单：推杆只切同一个 Boss 的形态，拆开 7 对合并以后前作的 36 尊不够）。
     /// 回程门、战斗记录、死亡复活点都按雕像名找，所以复制品沿用 0.10.7 的名字：名字里的数字是当时的 x 坐标，和现在的位置无关。
-    /// （x 249.9 的 GG_Statue_Knight 只是摆设，没有 BossStatue，用不上。）
+    /// （x 249.9 的 GG_Statue_Knight 只有碑文交互，没有 BossStatue，不占展位。）
     /// </summary>
     private static readonly string[] Lower =
     {
@@ -573,6 +573,17 @@ internal static class Hk1Hall
         {
             switch (r.name)
             {
+                case "GG_Statue_Knight":
+                    // 三个形态的 Interact 在同一位置，场景里初始全开。没有全通任一档时，
+                    // BossStatueCompletionStates.Start 只开空的 defaultState，不会收起另外两尊。
+                    // 先只留第一尊。达标时 Start 仍会按记录关掉全部形态，再打开对应的一尊。
+                    Transform? statue = r.transform.Find("Base/Statue");
+                    if (statue != null && statue.Find("Knight_v01") is Transform first && first.gameObject.activeSelf)
+                    {
+                        statue.Find("Knight_v02")?.gameObject.SetActive(false);
+                        statue.Find("Knight_v03")?.gameObject.SetActive(false);
+                    }
+                    break;
                 case "Zote_Appear_bits":
                     foreach (DeactivateIfPlayerdataFalse d in r.GetComponents<DeactivateIfPlayerdataFalse>())
                     {

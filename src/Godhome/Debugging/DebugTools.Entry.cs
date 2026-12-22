@@ -10,14 +10,14 @@ namespace Godhome;
 
 /// <summary>
 /// 调试：入场点专项（0.10.5，双苔母有一次被放在地图外面进不来）。只对 EntryCheckBosses 里的 Boss 跑：
-/// 1. 落点：人在开战触发区（BattleScene）里、站在地上；
+/// 1. 落点：人在开战触发区里、站在地上；
 /// 2. 危险复活：关掉无敌，用游戏自己的 TakeDamage 吃一下尖刺类伤害，走原版的危险死亡、危险复活，看复活到哪；
 /// 3. 死亡重试（这一场打完回大厅以后）：再进一次、被打死、回大厅，再进第三次，落点要和第一次一样，最后放弃回大厅。
 /// 全程走游戏和模组自己的流程，自检只发伤害、开战和放弃。
 /// </summary>
 internal sealed partial class DebugTools
 {
-    private static readonly HashSet<string> EntryCheckBosses = new() { "moss_mother_duo" };
+    private static readonly HashSet<string> EntryCheckBosses = new() { "moss_mother_duo", "moorwing" };
 
     private static bool EntryChecked(BossDef b) => EntryCheckBosses.Contains(b.Id);
 
@@ -28,9 +28,16 @@ internal sealed partial class DebugTools
         GodhomePlugin.Log.LogInfo($"[Godhome]   入场检查 / entry check {row.Boss.Id}: {(ok ? "PASS" : "FAIL")} {what}: {detail}");
     }
 
-    /// <summary>开战触发区（场景里启用的 BattleScene 物体上的触发碰撞体）用形状数据算的世界范围；触发区开战后会被关掉，不能用 bounds。</summary>
+    /// <summary>用形状数据算开战触发区的世界范围，触发区开战后会被关掉，不能用 bounds。</summary>
     private static List<Rect> BattleRegions(BossDef b)
     {
+        // 钟心镇门口由附加场景的 Control / Idle 监听，开战后关掉整个 Fight Start Range。
+        if (b.Id == "moorwing")
+        {
+            return Object.FindObjectsByType<BoxCollider2D>(FindObjectsInactive.Include, FindObjectsSortMode.None)
+                .Where(c => c.gameObject.scene.name == b.Scene && c.name == "Fight Start Range" && c.isTrigger)
+                .Select(BoxRect).ToList();
+        }
         var list = new List<Rect>();
         List<string> scenes = ModeController.ScenesOf(b);
         foreach (BattleScene bs in Object.FindObjectsByType<BattleScene>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))

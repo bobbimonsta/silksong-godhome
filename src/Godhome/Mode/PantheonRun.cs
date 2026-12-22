@@ -63,6 +63,8 @@ internal sealed class PantheonRun
 
     internal bool IsLast => Index >= Def.Bosses.Count - 1;
 
+    internal bool RestNext => Def.RestAfter(Index) || (DebugTools.Instance != null && DebugTools.Instance.ExtraRest(this));
+
     public override string ToString() => $"{Def.Id} {Index + 1}/{Def.Bosses.Count}（{Godhome.Bindings.Describe(Bindings)}）";
 }
 

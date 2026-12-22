@@ -33,7 +33,9 @@
 | `allowScenes` | 战斗中允许切去的场景（多场景的 Boss 战）。切到别的场景都改道回大厅，记作放弃。目前表里没有 Boss 用到它 |
 | `arena` | **神居场地**：入场门位置 `door`、朝向 `face`、加载时补丁 `patch`、特殊结局 `end`、进场步骤 `enter`、不关的交互物体 `keep`、挑战位 `challenge`、开战判定 `wake`（可写离开时的事件 `via`）、这一场不加载的附加场景 `noAdditive`。见 [`arena.md`](arena.md) 第 2 节 |
 | `journal`, `statueArt` | 只给长廊雕像找立绘用，不参与判胜 |
-| `music.replace` | 神居战斗曲（像前作神居的“神与荣耀”）：这一场里放到这些原版 MusicCue（按名字，例如 `Boss Strive`）时换成 `music/godhome.mp3`。设置 `Audio.BossMusic`（游戏“声音”设置里的“神居战斗音乐”）是神居或全部时换，原版时不换。见 `GodhomeMusic.cs` |
+| `music.cue` | 开战时原版发出的 `MusicCue` 名，缺省取 `music.replace` 第一项。只供「神居」「全部」判断万神殿下一场能否续播。没有可靠开场曲名的战斗留空（如机枢舞者自行播放音乐），不把上一场音乐带进去。 |
+| `music.afterWaves` | 波次战会先放同一首曲子，Boss 出场又停乐、重放时填 `true`。续播等到 Boss 自己发曲再交还控制。 |
+| `music.replace` | 神居战斗曲（像前作神居的“神与荣耀”）：这一场里放到这些原版 MusicCue（按名字，针姬的 `Boss Strive`、沙克拉和加蒙德与扎扎的 `Enemy Battle Mid`）时换成 `music/godhome.mp3`。设置 `Audio.BossMusic`（游戏“声音”设置里的“神居战斗音乐”）是神居或全部时换，默认的原版不换。见 `GodhomeMusic.cs` |
 | `music.own` | `true` = 这个 Boss 有自己专属的战斗曲（0.14.0 第 31 轮普查标的 15 个，例如蕾丝的 `LaceBattle`）。`Audio.BossMusic` 是全部时，没标的 Boss 开打前、打的时候放的有声音的曲子都换成神居战斗曲，标了的照放原版。借用别的 Boss 曲子的（监工兄弟、原初罪者、噬钟者）和放区域曲的不算 |
 | `debug.kill` | **只在调试自检里用**：对没有血量组件的 Boss 的“击杀”步骤 |
 | `debug.timeout / killInterval` | 自检这个 Boss 最多等几秒（默认用配置 `Debug.SelfTestStepTimeout`）；一击打空后隔几秒再打下一击（默认 5，让倒地 / 换阶段演出走完） |
@@ -68,7 +70,7 @@
 | `skull_tyrant` | 颅骨暴君（髓骨洞窟） | Skull Tyrant (The Marrow) | Boss | 髓骨洞窟 | `Bone_15` | `Bone_15 @ (99.6, 15.6)` | 450 | `skullKingDefeated` |
 | `widow` | 黑寡妇 | Widow | Boss | 钟心镇 | `Belltown_Shrine` | `Belltown_Shrine @ (54.4, 9.6)` | 360 | `spinnerDefeated` |
 | `great_conchflies` | 巨型螺蝇 | Great Conchflies | Boss | 风蚀长阶 | `Coral_11` | `Coral_11 @ (61.8, 15.6)` | 400 | `defeatedCoralDrillers` |
-| `moorwing` | 荒沼翼主 | Moorwing | Boss | 灰沼 | `Greymoor_05_boss<br>← Greymoor_05` | `Greymoor_05 @ (50.8, 6.6)` | 600 | `defeatedVampireGnatBoss` |
+| `moorwing` | 荒沼翼主 | Moorwing | Boss | 灰沼 | `Greymoor_08_boss<br>← Greymoor_08` | `Greymoor_08 @ (37.4, 7.0)` | 600 | `defeatedVampireGnatBoss` |
 | `phantom` | 幽影 | Phantom | Boss | 圣堡 | `Organ_01` | `Organ_01 @ (84.4, 105.6)` | 650 | `defeatedPhantom` |
 | `last_judge` | 末代裁决者 | Last Judge | Boss | 风蚀长阶 | `Coral_Judge_Arena` | `Coral_Judge_Arena @ (53.3, 30.7)` | 720 | `defeatedLastJudge` |
 | `forebrothers` | 监工兄弟西格尼斯 & 格隆 | Forebrothers Signis & Gron | Boss | 深坞 | `Dock_09` | `Dock_09 @ (26.5, 8.6)` | 720 / 520 | `defeatedDockForemen` |
@@ -148,7 +150,7 @@ Boss 房是主场景按条件加载的附加场景。重打时条件一般不满
 | 钟道兽 | `Bone_05` → `Bone_05_boss` | `defeatedBellBeast == false` |
 | 第四圣咏团 | `Bone_East_08` → `Bone_East_08_boss_golem` | `defeatedSongGolem == false` 且 `hasBrolly == true`；另有 `_rest` 场景是战前休眠状态 |
 | 残暴的兽蝇（远野） | `Bone_East_08` → `Bone_East_08_boss_beastfly` | 任务条件：已承接、未完成 |
-| 荒沼翼主 | `Greymoor_05` → `Greymoor_05_boss` | 加载器没有条件（由 FSM 控制）；另有备用地点 `Greymoor_08_boss` |
+| 荒沼翼主 | `Greymoor_08` → `Greymoor_08_boss` | 钟心镇门口，原版要求 `visitedBellhart`、`defeatedVampireGnatBoss`、`VampireGnatBossInAltLoc` 都为假；神居里不加载沙克拉和商队 |
 | 机枢舞者 | `Cog_Dancers` → `Cog_Dancers_boss` | 加载器没有条件（由 FSM 控制） |
 | 失缚怨魂 | `Ward_02` → `Ward_02_boss` | `WillLoadWardBoss == true` |
 | 颅骨暴君（入侵） | `Bonetown` → `Bonetown_boss` | `skullKingKilled == false`、`skullKingWillInvade == true`、`blackThreadWorld == false`（还有第二组条件） |
