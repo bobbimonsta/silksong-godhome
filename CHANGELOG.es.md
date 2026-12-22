@@ -11,7 +11,7 @@ Cambios en los panteones, casi todos de una contribución de la comunidad (PR #2
 
 - **Los jefes de sangre vital vuelven a curarse en los panteones.** Plasmalax y Plasmidia recuperan vida como en el juego base, con o sin vínculos. Se desactivó en la 0.13.2 porque Zango plasmificado podía ser demasiado difícil con algunos equipamientos; Zango ya no está en los panteones desde la 0.21.0. Los combates sueltos siempre funcionaron así.
 - **Tu blasón conserva su estado entre combates del panteón.** Salir de una arena de recuerdo, o cualquier combate posterior tras cambiar el equipamiento en un descanso, borraba lo que el blasón había acumulado, como la concentración del blasón de cazadora. Recibir un golpe y los temporizadores lo siguen terminando como siempre.
-- **Las Voltvasijas mantienen la forma que elegiste.** Si cambiabas su forma en un descanso, volvía a la anterior tras un solo combate. Ahora dura el resto de la partida, como los demás cambios de equipamiento.
+- **Los Recipientes voltaicos mantienen la forma que elegiste.** Si cambiabas su forma en un descanso, volvía a la anterior tras un solo combate. Ahora dura el resto de la partida, como los demás cambios de equipamiento.
 
 ## 0.25.0 (2026-12-22)
 
