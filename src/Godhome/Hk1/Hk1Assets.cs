@@ -283,6 +283,16 @@ internal static class Hk1Assets
     /// <summary>运行中发现用不了（场景进不去）：之后都当成失败。</summary>
     internal static void MarkFailed(string why) => Fail(why);
 
+    /// <summary>运行中发现某个可选场景（温泉）进不去：只把这一个当成失败，Locate 之后都返回 null，大厅照常用。</summary>
+    internal static void MarkSceneFailed(string scene, string why)
+    {
+        located.Remove(scene);
+        if (failedScenes.Add(scene))
+        {
+            GodhomePlugin.Log.LogWarning($"[Godhome] 前作可选场景 {scene} 进不去，之后不再用它 / optional hk1 scene {scene} could not be entered; not using it again: {why}");
+        }
+    }
+
     private static void Fail(string why)
     {
         Failed = true;

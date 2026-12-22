@@ -33,7 +33,9 @@
 | `allowScenes` | 战斗中允许切去的场景（多场景的 Boss 战）。切到别的场景都改道回大厅，记作放弃。目前表里没有 Boss 用到它 |
 | `arena` | **神居场地**：入场门位置 `door`、朝向 `face`、加载时补丁 `patch`、特殊结局 `end`、进场步骤 `enter`、不关的交互物体 `keep`、挑战位 `challenge`、开战判定 `wake`（可写离开时的事件 `via`）、这一场不加载的附加场景 `noAdditive`。见 [`arena.md`](arena.md) 第 2 节 |
 | `journal`, `statueArt` | 只给长廊雕像找立绘用，不参与判胜 |
-| `music.replace` | 神居战斗曲（像前作神居的“神与荣耀”）：这一场里放到这些原版 MusicCue（按名字，例如 `Boss Strive`）时换成 `music/godhome.mp3`。设置 `Audio.BossMusic`（游戏“声音”设置里的“神居战斗音乐”）是神居或全部时换，原版时不换。见 `GodhomeMusic.cs` |
+| `music.cue` | 开战时原版发出的 `MusicCue` 名，缺省取 `music.replace` 第一项。只供「神居」「全部」判断万神殿下一场能否续播。没有可靠开场曲名的战斗留空（如机枢舞者自行播放音乐），不把上一场音乐带进去。 |
+| `music.afterWaves` | 波次战会先放同一首曲子，Boss 出场又停乐、重放时填 `true`。续播等到 Boss 自己发曲再交还控制。 |
+| `music.replace` | 神居战斗曲（像前作神居的“神与荣耀”）：这一场里放到这些原版 MusicCue（按名字，针姬的 `Boss Strive`、沙克拉和加蒙德与扎扎的 `Enemy Battle Mid`）时换成 `music/godhome.mp3`。设置 `Audio.BossMusic`（游戏“声音”设置里的“神居战斗音乐”）是神居（默认）或全部时换，原版时不换。见 `GodhomeMusic.cs` |
 | `music.own` | `true` = 这个 Boss 有自己专属的战斗曲（0.14.0 第 31 轮普查标的 15 个，例如蕾丝的 `LaceBattle`）。`Audio.BossMusic` 是全部时，没标的 Boss 开打前、打的时候放的有声音的曲子都换成神居战斗曲，标了的照放原版。借用别的 Boss 曲子的（监工兄弟、原初罪者、噬钟者）和放区域曲的不算 |
 | `debug.kill` | **只在调试自检里用**：对没有血量组件的 Boss 的“击杀”步骤 |
 | `debug.timeout / killInterval` | 自检这个 Boss 最多等几秒（默认用配置 `Debug.SelfTestStepTimeout`）；一击打空后隔几秒再打下一击（默认 5，让倒地 / 换阶段演出走完） |
@@ -61,14 +63,14 @@
 |---|---|---|---|---|---|---|---|---|
 | `moss_mother` | 苔藓之母（初遇） | Moss Mother (First Encounter) | Boss | 骸底镇 | `Tut_03` | `Tut_03 @ (54.1, 18.6)` | 120 | `defeatedMossMother` |
 | `bell_beast` | 钟道兽 | Bell Beast | Boss | 髓骨洞窟 | `Bone_05_boss<br>← Bone_05` | `Bone_05 @ (85.5, 4.6)` | 150 | `defeatedBellBeast` |
-| `lace_1` | 蕾丝（初次交锋） | Lace (First Duel) | Boss | 深坞 | `Bone_East_12` | `Bone_East_12 @ (95.8, 8.6)` | 250 | `defeatedLace1` |
+| `lace_1` | 蕾丝（初次交锋） | Lace (First Duel) | Boss | 深坞 | `Bone_East_12` | `Bone_East_12 @ (88.8, 8.6)` | 250 | `defeatedLace1` |
 | `fourth_chorus` | 第四圣咏团 | Fourth Chorus | Boss | 远野 | `Bone_East_08_boss_golem<br>← Bone_East_08` | `Bone_East_08 @ (78.0, 8.1)` | 500 | `defeatedSongGolem` |
 | `savage_beastfly` | 残暴的兽蝇（野兽教堂） | Savage Beastfly (Chapel of the Beast) | Boss | 猎者小径 | `Ant_19` | `Ant_19 @ (49.6, 35.6)` | 550 | `defeatedBoneFlyerGiant` |
 | `sister_splinter` | 碎裂者长姊 | Sister Splinter | Boss | 壳木林 | `Shellwood_18` | `Shellwood_18 @ (51.4, 9.6)` | 310 | `defeatedSplinterQueen` |
 | `skull_tyrant` | 颅骨暴君（髓骨洞窟） | Skull Tyrant (The Marrow) | Boss | 髓骨洞窟 | `Bone_15` | `Bone_15 @ (99.6, 15.6)` | 450 | `skullKingDefeated` |
 | `widow` | 黑寡妇 | Widow | Boss | 钟心镇 | `Belltown_Shrine` | `Belltown_Shrine @ (54.4, 9.6)` | 360 | `spinnerDefeated` |
 | `great_conchflies` | 巨型螺蝇 | Great Conchflies | Boss | 风蚀长阶 | `Coral_11` | `Coral_11 @ (61.8, 15.6)` | 400 | `defeatedCoralDrillers` |
-| `moorwing` | 荒沼翼主 | Moorwing | Boss | 灰沼 | `Greymoor_05_boss<br>← Greymoor_05` | `Greymoor_05 @ (50.8, 6.6)` | 600 | `defeatedVampireGnatBoss` |
+| `moorwing` | 荒沼翼主 | Moorwing | Boss | 灰沼 | `Greymoor_08_boss<br>← Greymoor_08` | `Greymoor_08 @ (37.4, 7.0)` | 600 | `defeatedVampireGnatBoss` |
 | `phantom` | 幽影 | Phantom | Boss | 圣堡 | `Organ_01` | `Organ_01 @ (84.4, 105.6)` | 650 | `defeatedPhantom` |
 | `last_judge` | 末代裁决者 | Last Judge | Boss | 风蚀长阶 | `Coral_Judge_Arena` | `Coral_Judge_Arena @ (53.3, 30.7)` | 720 | `defeatedLastJudge` |
 | `forebrothers` | 监工兄弟西格尼斯 & 格隆 | Forebrothers Signis & Gron | Boss | 深坞 | `Dock_09` | `Dock_09 @ (26.5, 8.6)` | 720 / 520 | `defeatedDockForemen` |
@@ -84,14 +86,14 @@
 | `crawfather` | 鸦虫教父 | Crawfather | Boss | 灰沼 | `Room_CrowCourt_02` | `Room_CrowCourt_02 @ (35.2, 22.6)` | 1300 | `defeatedCrowCourt` |
 | `father_of_the_flame` | 炽焰之父 | Father of the Flame | Boss | 火灵竹丛 | `Belltown_08` | `Belltown_08 @ (59.0, 10.0)` | ? | `defeatedWispPyreEffigy` |
 | `voltvyrm` | 伏特维姆 | Voltvyrm | Boss | 卡拉卡沙川 | `Coral_29` | `Coral_29 @ (170.0, 25.6)` | 550 | `defeatedZapCoreEnemy` |
-| `raging_conchfly` | 狂暴的螺蝇 | Raging Conchfly | Boss | 卡拉卡沙川 | `Coral_27` | `Coral_27 @ (16.3, 34.6)` | 820 | `defeatedCoralDrillerSolo` |
+| `raging_conchfly` | 狂暴的螺蝇 | Raging Conchfly | Boss | 卡拉卡沙川 | `Coral_27` | `Coral_27 @ (22.3, 34.6)` | 820 | `defeatedCoralDrillerSolo` |
 | `broodmother` | 育母 | Broodmother | Boss | 罪石牢狱 | `Slab_16b` | `Slab_16b @ (67.5, 7.5)` | 700 | `defeatedBroodMother` |
 | `first_sinner` | 原初罪者 | First Sinner | Boss | 罪石牢狱 | `Slab_10b` | `Slab_10b @ (38.3, 9.5)` | 1300 | `defeatedFirstWeaver` |
 | `cogwork_dancers` | 机枢舞者 | Cogwork Dancers | Boss | 机枢核心 | `Cog_Dancers_boss<br>← Cog_Dancers` | `Cog_Dancers @ (39.9, 5.5)` | 300 / 300 | `defeatedCogworkDancers` |
 | `trobbio` | 特罗比奥 | Trobbio | Boss | 圣堡 | `Library_13` | `Library_13 @ (69.5, 15.6)` | 700 | `defeatedTrobbio` |
 | `the_unravelled` | 失缚怨魂 | The Unravelled | Boss | 白愈厅 | `Ward_02_boss<br>← Ward_02` | `Ward_02 @ (44.0, 8.9)` | 1000 | `wardBossDefeated` |
-| `second_sentinel` | 次席戍卫 | Second Sentinel | Boss | 高庭 | `Hang_17b` | `Hang_17b @ (44.5, 7.5)` | 800 | `defeatedSongChevalierBoss` |
-| `lace_2` | 蕾丝（高塔之战） | Lace (Tower Duel) | Boss | 摇篮圣所 | `Song_Tower_01` | `Song_Tower_01 @ (59.2, 102.8)` | 800 | `defeatedLaceTower` |
+| `second_sentinel` | 次席戍卫 | Second Sentinel | Boss | 高庭 | `Hang_17b` | `Hang_17b @ (37.0, 7.5)` | 800 | `defeatedSongChevalierBoss` |
+| `lace_2` | 蕾丝（高塔之战） | Lace (Tower Duel) | Boss | 摇篮圣所 | `Song_Tower_01` | `Song_Tower_01 @ (50.2, 102.8)` | 800 | `defeatedLaceTower` |
 | `grand_mother_silk` | 崇高圣母灵丝 | Grand Mother Silk | Boss | 摇篮圣所 | `Cradle_03` | `Cradle_03 @ (42.2, 134.6)` | 1204 | `待查` |
 | `garmond_zaza` | 加蒙德 & 扎扎 | Garmond And Zaza | 切磋 | 圣堡 | `Library_09` | `Library_09 @ (73.8, 16.7)` | 460 | `garmondWillAidInForumBattle` |
 | `cogwork_clapper` | 机枢击钹者 | Cogwork Clapper | 小 Boss | 圣堡 | `Cog_07` | `Cog_07 @ (21.5, 72.0)` | 190 / 190 | `待查` |
@@ -103,13 +105,13 @@
 | id | 名称 | 英文名 | 类型 | 地区 | 场景 | 入场门 door_dreamEnter | 血量 | 击败标记 |
 |---|---|---|---|---|---|---|---|---|
 | `clover_dancers` | 三叶草舞者 | Clover Dancers | Boss | 翠庭 | `Clover_10` | `Clover_10 @ (85.0, 39.5)` | 300 / 300 | `defeatedCloverDancers` |
-| `palestag` | 苍白苜鹿 | Palestag | Boss | 翠庭 | `Clover_19` | `Clover_19 @ (31.1, 18.1)` | 480 | `defeatedWhiteCloverstag` |
+| `palestag` | 苍白苜鹿 | Palestag | Boss | 翠庭 | `Clover_19` | `Clover_19 @ (37.5, 18.1)` | 480 | `defeatedWhiteCloverstag` |
 | `nyleth` | 尼莱斯 | Nyleth | Boss | 忆境 | `Shellwood_11b_Memory` | `Shellwood_11b_Memory @ (18.0, 109.5)` | 1250 | `defeatedFlowerQueen` |
 | `crust_king_khann` | 壳王卡汗 | Crust King Khann | Boss | 忆境 | `Memory_Coral_Tower` | `Memory_Coral_Tower @ (50.6, 558.1)` | 1650 | `defeatedCoralKing` |
 | `karmelita` | 斯卡尔歌后卡梅莉塔 | Skarrsinger Karmelita | Boss | 忆境 | `Memory_Ant_Queen` | `Memory_Ant_Queen @ (149.0, 21.1)` | 1500 | `defeatedAntQueen` |
-| `seth` | 圣所守卫者赛斯 | Shrine Guardian Seth | Boss | 壳木林 | `Shellwood_22` | `Shellwood_22 @ (104.8, 10.5)` | 1185 | `defeatedSeth` |
+| `seth` | 圣所守卫者赛斯 | Shrine Guardian Seth | Boss | 壳木林 | `Shellwood_22` | `Shellwood_22 @ (111.0, 10.5)` | 1185 | `defeatedSeth` |
 | `lost_garmond` | 失心加蒙德 | Lost Garmond | Boss | 风蚀长阶 | `Coral_33` | `Coral_33 @ (29.5, 62.0)` | 900 | `garmondBlackThreadDefeated` |
-| `plasmified_zango` | 生质异化的赞戈 | Plasmified Zango | Boss | 沙噬虫道 | `Crawl_10` | `Crawl_10 @ (16.8, 8.0)` | 1000 | `待查` |
+| `plasmified_zango` | 生质异化的赞戈 | Plasmified Zango | Boss | 沙噬虫道 | `Crawl_10` | `Crawl_10 @ (26.7, 8.0)` | 1000 | `待查` |
 | `pinstress` | 针姬 | Pinstress | Boss | 雪灵山 | `Peak_07` | `Peak_07 @ (32.0, 87.4)` | 910 | `待查` |
 | `watcher_at_the_edge` | 边陲守望者 | Watcher at the Edge | Boss | 卡拉卡沙川 | `Coral_39` | `Coral_39 @ (137.0, 9.5)` | 900 | `defeatedGreyWarrior` |
 | `bell_eater` | 噬钟者 | Bell Eater | Boss | 钟心镇 | `Bellway_Centipede_Arena` | `Bellway_Centipede_Arena @ (138.75, 8.0)` | 400 / 400 | `待查` |
@@ -148,7 +150,7 @@ Boss 房是主场景按条件加载的附加场景。重打时条件一般不满
 | 钟道兽 | `Bone_05` → `Bone_05_boss` | `defeatedBellBeast == false` |
 | 第四圣咏团 | `Bone_East_08` → `Bone_East_08_boss_golem` | `defeatedSongGolem == false` 且 `hasBrolly == true`；另有 `_rest` 场景是战前休眠状态 |
 | 残暴的兽蝇（远野） | `Bone_East_08` → `Bone_East_08_boss_beastfly` | 任务条件：已承接、未完成 |
-| 荒沼翼主 | `Greymoor_05` → `Greymoor_05_boss` | 加载器没有条件（由 FSM 控制）；另有备用地点 `Greymoor_08_boss` |
+| 荒沼翼主 | `Greymoor_08` → `Greymoor_08_boss` | 钟心镇门口，原版要求 `visitedBellhart`、`defeatedVampireGnatBoss`、`VampireGnatBossInAltLoc` 都为假；神居里不加载沙克拉和商队 |
 | 机枢舞者 | `Cog_Dancers` → `Cog_Dancers_boss` | 加载器没有条件（由 FSM 控制） |
 | 失缚怨魂 | `Ward_02` → `Ward_02_boss` | `WillLoadWardBoss == true` |
 | 颅骨暴君（入侵） | `Bonetown` → `Bonetown_boss` | `skullKingKilled == false`、`skullKingWillInvade == true`、`blackThreadWorld == false`（还有第二组条件） |

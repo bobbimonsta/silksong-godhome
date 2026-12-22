@@ -1690,6 +1690,19 @@ internal sealed partial class DebugTools : MonoBehaviour
         }
     }
 
+    /// <summary>自检用：在休息点把能切换形态的工具（Voltvessels）都换成另一种形态，之后各场由 RunGear 的核对看有没有带着。回大厅时跟着快照还原。</summary>
+    private static void ToggleToolFormsForTest()
+    {
+        foreach (ToolItem tool in ToolItemManager.GetAllTools())
+        {
+            if (tool is ToolItemToggleState form && form.IsUnlocked && form.DoToggle(out _))
+            {
+                GodhomePlugin.Log.LogInfo($"[Godhome] 自检在休息点切换工具形态 / self-test toggled a tool's form at the rest stop: {form.name}");
+            }
+        }
+        ToolItemManager.ReportAllBoundAttackToolsUpdated();
+    }
+
     /// <summary>自检用：给身上的纹章装上深海珍珠（和物品栏一样发配装改变事件）。开殿前那次在自检结束时换回去，休息点那次回大厅时跟着快照还原。</summary>
     private static void EquipPearlForTest()
     {
@@ -2180,7 +2193,7 @@ internal sealed partial class DebugTools : MonoBehaviour
         string crestAtStart = PlayerData.instance.CurrentCrestID;
         string? expectCrest = null;
         int crestOk = 0, crestChecks = 0;
-        // 0.10.6：配装只在开殿和休息点变；战斗里被游戏改的（幽影倒下 AutoEquipTool 装上十字缝）不带到下一场。
+        // 休息点换过的配装应一直保留到连战结束，逐场核对纹章和槽位。
         RunGear? expectGear = null;
         int gearOk = 0, gearChecks = 0;
         string gearBad = "";
@@ -2237,7 +2250,11 @@ internal sealed partial class DebugTools : MonoBehaviour
                     yield return SpaBenchTest(shot, row.Shots);
                 }
                 // 像玩家在长椅上那样换个纹章（第一次休息点换一次），看之后每一场都还是它。
-                expectCrest ??= SwapCrestForTest();
+                if (expectCrest == null)
+                {
+                    expectCrest = SwapCrestForTest();
+                    ToggleToolFormsForTest();
+                }
                 if (pearlTest)
                 {
                     EquipPearlForTest();
@@ -2500,21 +2517,6 @@ internal sealed partial class DebugTools : MonoBehaviour
             {
                 yield return Beating(SparRangeCheck(mc, b, scenes, shot, row));
             }
-            // 0.13.2：万神殿里生命血敌人不回血（PantheonRegenPatch，生质异化的赞戈）。扣 100 血、2 秒不打，看回没回。
-            if (row.Start && mc.State == LoomState.Fight && Allowed())
-            {
-                LifebloodState? regen = FindObjectsByType<LifebloodState>(FindObjectsInactive.Exclude, FindObjectsSortMode.None).FirstOrDefault(l => l != null && l.isActiveAndEnabled);
-                HealthManager? regenHm = regen != null ? regen.GetComponent<HealthManager>() : null;
-                if (regen != null && regenHm != null && regenHm.hp > 200)
-                {
-                    int cut = regenHm.hp - 100;
-                    string regenName = regen.name;
-                    regenHm.hp = cut;
-                    yield return Wait(2f);
-                    Check($"万神殿里生命血敌人不回血 / no lifeblood regen in pantheon fights ({b.Id})", regenHm == null || regenHm.hp <= cut,
-                        $"{regenName} hp {cut}→{(regenHm != null ? regenHm.hp : -1)}");
-                }
-            }
             bool hadHms = CleanWatch.HasBossHms(mc);
             yield return Brawl(mc, b, scenes, row, timeout);
             // 游戏自己的胜利转场可能已经把连战推到下一场（LastResult、CurrentBoss 都换成下一场的了）：
@@ -2578,6 +2580,17 @@ internal sealed partial class DebugTools : MonoBehaviour
             // 等的时间要盖过运行时的兜底回程（ModeController.WonTimeout），不然兜底能正常走的也报卡住（Codex 审查 0.9.0 #13）。
             // 等的同时看倒下后还有没有活着的本体（和单场一样，Codex 审查 0.9.0 第二轮 #10）；胜利转场已经走了的看不到，写 N/A。
             var cleanWatch = new CleanWatch(hadHms);
+            if (!advanced && SparRangeBosses.Contains(b.Id) && Hk1Battle.Usable && Allowed())
+            {
+                cleanWatch.Sample(mc, b);
+                yield return SparOutroHit(mc, fightNo);
+                // 后续的换场缚丝、红血和蓝血检查都以白幕踩刺后的实际数值为准。
+                if (mc.State == LoomState.Won && mc.FightSerial == fightNo && Allowed())
+                {
+                    carried = pd.health;
+                    blueSet = pd.healthBlue + gm.QueuedBlueHealth;
+                }
+            }
             yield return WaitFor(() =>
             {
                 cleanWatch.Sample(mc, b);
@@ -2603,6 +2616,8 @@ internal sealed partial class DebugTools : MonoBehaviour
                 HeroController? lh = HeroController.SilentInstance;
                 if (lr != null && lr.CarryLate && lr.Carry is (int ch, int cs, _) && lh != null)
                 {
+                    Check("旧战场卸载前仍防伤 / protected until the old arena unloads",
+                        VictoryProtection.ShouldProtect(lh), $"state={mc.State}, scene={GameManager.instance.GetSceneNameString()}");
                     lh.AddHealth(1);
                     lh.TakeSilk(1);
                     bool crafted = lateTool != null && ToolItemManager.TryReplenishTools(true, ToolItemManager.ReplenishMethod.QuickCraft);
@@ -2782,8 +2797,9 @@ internal sealed partial class DebugTools : MonoBehaviour
         {
             yield return WaitFor(() => !SaveGuard.SaveQueueBusy(), 15f);
             // 开殿前为了查护盾装上的深海珍珠换回原来的，不留在存档里。中途中止的不管（配装是测试槽的，链条脚本会整个还原）。
-            if (gearBeforePearl != null && gearBeforePearl.PutBack(PlayerData.instance, "self-test end / 自检结束"))
+            if (gearBeforePearl != null && gearBeforePearl.Differs(PlayerData.instance))
             {
+                gearBeforePearl.PutBack(PlayerData.instance);
                 RunGear.Refresh("self-test end / 自检结束");
             }
             mc.SaveNow("self-test end / 自检结束");

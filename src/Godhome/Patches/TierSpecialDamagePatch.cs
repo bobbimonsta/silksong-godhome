@@ -16,14 +16,20 @@ namespace Godhome;
 [HarmonyPatch(typeof(HeroController), "DoSpecialDamage")]
 internal static class TierSpecialDamagePatch
 {
-    private static void Prefix(ref int damageAmount, out int __state)
+    private static bool Prefix(HeroController __instance, ref int damageAmount, out int __state)
     {
+        // 白幕中的盐伤、激流和冰冻照常结算，提交换场后才屏蔽旧场地的伤害。
+        if (VictoryProtection.ShouldProtect(__instance, special: true))
+        {
+            __state = -1;
+            return false;
+        }
         PlayerData pd = PlayerData.instance;
         __state = pd != null ? pd.health + pd.healthBlue : -1;
         if (damageAmount <= 0 || !BossSceneController.IsBossScene
             || ModeController.Instance == null || !ModeController.Instance.InMode)
         {
-            return;
+            return true;
         }
         switch (BossSceneController.Instance.BossLevel)
         {
@@ -34,6 +40,7 @@ internal static class TierSpecialDamagePatch
                 damageAmount = 9999;
                 break;
         }
+        return true;
     }
 
     private static void Postfix(int __state)

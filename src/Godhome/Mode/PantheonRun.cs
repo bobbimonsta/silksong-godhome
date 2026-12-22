@@ -10,7 +10,6 @@ namespace Godhome;
 /// - 血、丝：进入战场和温泉都带，备用休息房在长椅上醒来时补给；
 /// - 蓝血（PlayerData.healthBlue）：一直带，用掉的不补回来、途中得到的不丢（Codex 审计 0.10.3 F04）；长椅照游戏的规矩清掉；
 /// - 配装（纹章、装着的工具，见 RunGear）：一直带，休息点长椅上换的管到这次连战结束（F03）。
-///   带的是每场开战时的配装（FightGear）：战斗里玩家换不了配装，变了的是游戏自己改的（幽影倒下自动装上十字缝），不带。
 /// 工具的剩余次数和药液储备随场携带，在休息点的长椅补充工具次数。
 /// </summary>
 internal sealed class PantheonRun
@@ -37,6 +36,12 @@ internal sealed class PantheonRun
     /// <summary>用过调试辅助（自检、秒杀键、调试无敌）：不记录完成情况。</summary>
     internal bool Assisted { get; set; }
 
+    /// <summary>完成情况已经记过了（最后一场判胜后退出到标题时先记，见 ModeController.OnReturningToTitle）。</summary>
+    internal bool ClearCommitted { get; set; }
+
+    /// <summary>仅在连战快照核对后同步刷新工具时，保留当前角色的纹章状态。</summary>
+    internal HeroController? RestoringGearFor { get; set; }
+
     /// <summary>挂着受伤事件的那个角色（结束时从它身上摘掉）。</summary>
     internal HeroController? DamageHook { get; set; }
 
@@ -56,12 +61,14 @@ internal sealed class PantheonRun
     /// </summary>
     internal bool CarryLate { get; set; }
 
-    /// <summary>这一场开战时身上的配装（深拷贝，BeginBoss 记）。换下一场时带它，不带战斗里被游戏改过的。</summary>
-    internal RunGear? FightGear { get; set; }
+    /// <summary>开战时的纹章，用于结算和识别换场时有没有换纹章。</summary>
+    internal string? FightCrestId { get; set; }
 
     internal BossDef Current => Def.Bosses[Math.Max(0, Math.Min(Index, Def.Bosses.Count - 1))];
 
     internal bool IsLast => Index >= Def.Bosses.Count - 1;
+
+    internal bool RestNext => Def.RestAfter(Index) || (DebugTools.Instance != null && DebugTools.Instance.ExtraRest(this));
 
     public override string ToString() => $"{Def.Id} {Index + 1}/{Def.Bosses.Count}（{Godhome.Bindings.Describe(Bindings)}）";
 }

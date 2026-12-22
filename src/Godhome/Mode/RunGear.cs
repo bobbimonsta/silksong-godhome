@@ -1,14 +1,17 @@
 using System;
+using System.Collections.Generic;
+using System.Reflection;
+using HarmonyLib;
 
 namespace Godhome;
 
 /// <summary>
 /// [Godhome] 万神殿连战里身上的配装：纹章和装着的工具（PlayerData 的 CurrentCrestID / PreviousCrestID / IsCurrentCrestTemp、
-/// ToolEquips、ExtraToolEquips）。
+/// ToolEquips、ExtraToolEquips），还有能切换形态的工具（Voltvessels）现在是哪种形态。
 ///
 /// 整串连战用开殿前的一份快照，每场之间把快照拷回实时数据（上一场改过的剧情标记、场景状态都撤掉）。以前配装也跟着拷回去：
 /// 休息点长椅上换的纹章、工具只管紧接着的那一场，再下一场又变回开殿时的（Codex 审计 0.10.3 F03）。
-/// 现在换场前先记下身上的配装，拷回快照以后放回去；和快照里的不一样时刷新工具和纹章招式。
+/// 连战在快照核对后、原版发装备事件前放回当前配装，角色一直沿用实战的工具和纹章招式。
 ///
 /// 只带这几个字段，不拿整份实时数据去盖快照：快照里照样只有开殿前的状态，战斗期间存档也只写它。
 /// 连战结束回大厅时配装回到开殿前。工具的使用次数由 RunToolSupply 单独传到下一场。
@@ -21,7 +24,10 @@ internal sealed class RunGear
     private ToolCrestsData? equips;
     private FloatingCrestSlotsData? extra;
 
-    internal string? CrestId => crest;
+    /// <summary>工具的形态：PlayerData 里的布尔字段名 → 值。它不在槽位数据里，只带槽位的话，长椅上切换的形态打一场就变回开殿时的。</summary>
+    private Dictionary<string, bool> forms = new();
+
+    private static readonly FieldInfo? FormField = AccessTools.Field(typeof(ToolItemToggleState), "statePdBool");
 
     /// <summary>记下身上的配装（拿的是对象本身：拷回快照时游戏数据里换成新对象，这几个旧对象不会被改）。</summary>
     internal static RunGear Take(PlayerData pd) => new()
@@ -31,12 +37,10 @@ internal sealed class RunGear
         crestTemp = pd.IsCurrentCrestTemp,
         equips = pd.ToolEquips,
         extra = pd.ExtraToolEquips,
+        forms = ReadForms(pd),
     };
 
-    /// <summary>
-    /// 记下一份深拷贝（每场开战时）。战斗里游戏会原地改 pd.ToolEquips（例如幽影倒下时 UI Msg 的 AutoEquipTool 把十字缝装上，
-    /// ToolItemManager.AutoEquip），只拿引用的话记下的也跟着变。
-    /// </summary>
+    /// <summary>自检中需要对照换装前后的槽位，深拷贝以免被原地修改。</summary>
     internal static RunGear Copy(PlayerData pd) => new()
     {
         crest = pd.CurrentCrestID,
@@ -44,20 +48,42 @@ internal sealed class RunGear
         crestTemp = pd.IsCurrentCrestTemp,
         equips = SaveGuard.Clone(pd.ToolEquips),
         extra = SaveGuard.Clone(pd.ExtraToolEquips),
+        forms = ReadForms(pd),
     };
 
-    /// <summary>和 pd 里现在的配装（刚拷回的快照）比：纹章或者任何一个槽位不一样就是 true。比不出来（序列化出错）也当作不一样。</summary>
+    private static Dictionary<string, bool> ReadForms(PlayerData pd)
+    {
+        var found = new Dictionary<string, bool>();
+        foreach (ToolItem tool in ToolItemManager.GetAllTools())
+        {
+            if (tool is ToolItemToggleState && FormField?.GetValue(tool) is string { Length: > 0 } field)
+            {
+                found[field] = pd.GetBool(field);
+            }
+        }
+        return found;
+    }
+
+    private bool FormsDiffer(PlayerData pd)
+    {
+        foreach (var entry in forms)
+        {
+            if (pd.GetBool(entry.Key) != entry.Value)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /// <summary>和 pd 里现在的配装（刚拷回的快照）比：纹章、任何一个槽位或者工具形态不一样就是 true。比不出来（序列化出错）也当作不一样。</summary>
     internal bool Differs(PlayerData pd)
         => crest != pd.CurrentCrestID || prevCrest != pd.PreviousCrestID || crestTemp != pd.IsCurrentCrestTemp
-            || !SaveGuard.SameJson(equips, pd.ToolEquips) || !SaveGuard.SameJson(extra, pd.ExtraToolEquips);
+            || FormsDiffer(pd) || !SaveGuard.SameJson(equips, pd.ToolEquips) || !SaveGuard.SameJson(extra, pd.ExtraToolEquips);
 
-    /// <summary>
-    /// 拷回快照以后放回记下的配装。返回和快照里的是否不一样（不一样时调用方要 Refresh）。
-    /// 一样也放回原来的对象：游戏里别处可能还拿着它们。
-    /// </summary>
-    internal bool PutBack(PlayerData pd, string why)
+    /// <summary>放回原来的配装对象，游戏里别处可能还拿着它们。</summary>
+    internal void PutBack(PlayerData pd)
     {
-        bool changed = Differs(pd);
         pd.CurrentCrestID = crest;
         pd.PreviousCrestID = prevCrest;
         pd.IsCurrentCrestTemp = crestTemp;
@@ -69,11 +95,10 @@ internal sealed class RunGear
         {
             pd.ExtraToolEquips = extra;
         }
-        if (changed)
+        foreach (var entry in forms)
         {
-            GodhomePlugin.Log.LogInfo($"[Godhome] 连战换过配装，带到下一场 / the run's loadout differs from the snapshot, carrying it on（纹章 / crest {crest}，{why}）");
+            pd.SetBool(entry.Key, entry.Value);
         }
-        return changed;
     }
 
     /// <summary>
