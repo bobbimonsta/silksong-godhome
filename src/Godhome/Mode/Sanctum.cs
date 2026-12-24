@@ -336,9 +336,9 @@ internal static class Sanctum
     }
 
     /// <summary>
-    /// 长椅脚下的地面（Codex 审查 v0.6.0 #12）：地形层、不算触发器、只算这个大厅场景里的碰撞体，取最近的一个。
+    /// 大厅长椅或休息屋入口脚下的地面：地形层、不算触发器、只算当前场景里的碰撞体，取最近的一个。
     /// </summary>
-    private static float MeasureFloor(Vector2 bp, Scene scene)
+    internal static float MeasureFloor(Vector2 bp, Scene scene)
     {
         var filter = new ContactFilter2D();
         filter.SetLayerMask(1 << TerrainLayer);
