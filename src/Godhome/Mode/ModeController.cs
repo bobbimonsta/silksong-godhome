@@ -283,13 +283,16 @@ internal sealed class ModeController : MonoBehaviour
             if (Run != null && State is (LoomState.ToRest or LoomState.Rest) && scene.name == PantheonCatalog.RestScene)
             {
                 Hk1Battle.Cover(scene);
-                foreach (var root in scene.GetRootGameObjects())
+                var roots = scene.GetRootGameObjects();
+                foreach (var root in roots)
                 {
                     foreach (var pm in root.GetComponentsInChildren<PlayMakerFSM>(true))
                     {
                         PantheonRestBench.Configure(pm);
                     }
                 }
+                // 建门放在长椅改好以后：万一建门出错，长椅也已经不登记复活点、不存档。
+                PantheonRestBench.PrepareEntry(scene, roots);
                 return;
             }
             if (scene.name != Lobby.SanctumScene)
@@ -1547,7 +1550,7 @@ internal sealed class ModeController : MonoBehaviour
 
     /// <summary>
     /// 离开休息点去下一场。redirect 不为空是玩家从出口走出去（FilterTransition 把那次转场改道）；为空是自己发起转场（自检）。
-    /// 走之前记下现在的血、丝、蓝血带到下一场（0.10.8，PR #2：丝不再到场回满，在长椅上回了多少就带多少）。
+    /// 走之前记下现在的血、丝、蓝血带到下一场（0.10.8，PR #2：温泉不在到场时回满丝，在水里、长椅上回了多少就带多少）。
     /// </summary>
     private void LeaveRest(GameManager.SceneLoadInfo? redirect)
     {
@@ -1617,8 +1620,8 @@ internal sealed class ModeController : MonoBehaviour
             RunGear gear = RunGear.Take(pd);
             var supply = new RunToolSupply(pd);
             bool refreshTools = pd.HasStoredMemoryState || ToolItemManager.ActiveState != ToolsActiveStates.Active;
-            // 直连下一场（!rest）或进入前作温泉时都要在进场后重申剩余工具弹药，防止记忆区 EnteredNewMapZone 覆盖掉剩余次数。
-            run.CarrySupply = (!rest || Hk1Spa.Usable) ? supply : null;
+            // 休息屋也要先还原剩余次数，避免进出记忆区顺带补满被动工具或药液。
+            run.CarrySupply = supply;
             SaveGuard.RestoreKeep(GameManager.instance, "pantheon next / 万神殿下一场", beforeEvents: live =>
             {
                 // 完整核对快照后、清理记忆区临时用量之前，放回实战配装和剩余次数。
@@ -1679,10 +1682,10 @@ internal sealed class ModeController : MonoBehaviour
 
     /// <summary>
     /// 万神殿的休息点。用前作神居时照前作，是前作的温泉 GG_Spa（从前作 Boss 场景都有的 door_dreamEnter 走进来，
-    /// 前作的场景控制器放前作的连战转场，Hk1Spa）；不然是本作的长椅房间，醒来坐在长椅上。
+    /// 前作的场景控制器放前作的连战转场，Hk1Spa）；备用休息屋从长椅旁的临时门站立入场。
     /// </summary>
-    private static (string Scene, string Gate, bool Respawning) RestStop()
-        => Hk1Spa.Usable ? (Hk1Lobby.Spa, Hk1Lobby.DreamEnterGate, false) : (PantheonCatalog.RestScene, PantheonCatalog.RestMarker, true);
+    private static (string Scene, string Gate) RestStop()
+        => Hk1Spa.Usable ? (Hk1Lobby.Spa, Hk1Lobby.DreamEnterGate) : (PantheonCatalog.RestScene, PantheonRestBench.EntryGate);
 
     /// <summary>
     /// 上一场的演出把 HUD 收起来了，叫回来。HUD 本来就在就什么都不做。
@@ -1875,16 +1878,16 @@ internal sealed class ModeController : MonoBehaviour
         SetState(LoomState.ToRest);
         lobbyAttempts = 0;
         SetDeathRespawnToLobby();
-        (string scene, string gate, bool respawning) = RestStop();
+        (string scene, string gate) = RestStop();
         Hk1Spa.BeforeLoad(scene);
         if (redirect != null)
         {
             retriedTransition = false;
-            Redirect(GameManager.instance, redirect, scene, gate, respawning, "pantheon rest / 万神殿休息点");
+            Redirect(GameManager.instance, redirect, scene, gate, respawning: false, "pantheon rest / 万神殿休息点");
         }
         else
         {
-            Transition(scene, gate, respawning);
+            Transition(scene, gate, respawning: false);
         }
     }
 
@@ -2313,7 +2316,7 @@ internal sealed class ModeController : MonoBehaviour
     /// 万神殿进场后把带过来的血、丝和蓝血再设一次（进入游戏自己的记忆区域时 EnteredNewMapZone 会回满血，见 PantheonRun.Carry）。
     /// 只用一次：之后这一场里的回血照常。
     /// </summary>
-    private void ReapplyCarry()
+    private void ReapplyCarry(bool refillVitals = false)
     {
         if (Run?.Carry is not (int hp, int silk, int blue))
         {
@@ -2329,8 +2332,9 @@ internal sealed class ModeController : MonoBehaviour
         Run.Carry = null;
         Run.CarrySupply?.Restore(pd);
         Run.CarrySupply = null;
-        int wantHp = Mathf.Clamp(hp, 1, Mathf.Max(1, pd.CurrentMaxHealth));
-        int wantSilk = Mathf.Clamp(silk, 0, Mathf.Max(0, pd.CurrentSilkMax));
+        // 备用休息屋按束缚后的上限补血、补丝。HeroController.MaxHealth 会清蓝血和纹章状态。
+        int wantHp = refillVitals ? pd.CurrentMaxHealth : Mathf.Clamp(hp, 1, Mathf.Max(1, pd.CurrentMaxHealth));
+        int wantSilk = refillVitals ? pd.CurrentSilkMax : Mathf.Clamp(silk, 0, Mathf.Max(0, pd.CurrentSilkMax));
         int wantBlue = Mathf.Max(0, blue);
         bool blueChanged = pd.healthBlue + GameManager.instance.QueuedBlueHealth != wantBlue;
         if (pd.health == wantHp && pd.silk == wantSilk && !blueChanged)
@@ -2824,25 +2828,13 @@ internal sealed class ModeController : MonoBehaviour
                 SaveGuard.SuppressLevelState = false;
                 SetState(LoomState.Rest);
                 SetDeathRespawnToLobby();
-                if (scene == Hk1Lobby.Spa)
+                bool benchRoom = scene != Hk1Lobby.Spa;
+                ReapplyCarry(refillVitals: benchRoom);
+                if (benchRoom)
                 {
-                    ReapplyCarry();
-                    SyncSilkHud("rest stop / 休息点");
+                    RunToolSupply.RefillAtRest(gm.playerData, spring: true);
                 }
-                else
-                {
-                    // 备用休息房直接在本作长椅上醒来，照原来的规则补给。
-                    if (Run.Carry is { } carry)
-                    {
-                        gm.playerData.silk = Mathf.Clamp(carry.Silk, 0, gm.playerData.CurrentSilkMax);
-                        HeroController.SilentInstance?.RefreshSilk();
-                        Run.Carry = null;
-                        SyncSilkHud("rest stop / 休息点");
-                    }
-                    Run.CarrySupply = null;
-                    HeroController.SilentInstance?.MaxHealth();
-                    RunToolSupply.RefillAtRest(gm.playerData);
-                }
+                SyncSilkHud("rest stop / 休息点");
                 PantheonLifeblood.Arrive(SceneManager.GetSceneByName(scene));
                 GodhomePlugin.Log.LogInfo($"[Godhome] 到了休息点 / at the rest stop: {scene}（下一场 / next {Run.Current.Id}，{Run}）");
                 if (scene == Hk1Lobby.Spa)
@@ -3005,9 +2997,9 @@ internal sealed class ModeController : MonoBehaviour
                     {
                         Hk1Assets.MarkSceneFailed(Hk1Lobby.Spa, "the transition to the rest stop timed out / 去休息点超时");
                     }
-                    (string scene, string gate, bool respawning) = RestStop();
+                    (string scene, string gate) = RestStop();
                     Hk1Spa.BeforeLoad(scene);
-                    Transition(scene, gate, respawning);
+                    Transition(scene, gate, respawning: false);
                 }
                 break;
         }

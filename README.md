@@ -65,7 +65,7 @@ BepInEx 5 插件。非官方粉丝作品，与 Team Cherry 无关。
 
 需要（一键安装会自动装好）：
 
-- 正版《空洞骑士：丝之歌》1.1.33339（“悲恸之海”更新）或更新的版本（已在 1.1.33404 上实测）。旧版 1.0.30000 请用 0.14.0。
+- 正版《空洞骑士：丝之歌》1.1.33339（“悲恸之海”更新）或更新的版本（已在 1.1.33502 上实测）。旧版 1.0.30000 请用 0.14.0。
 - BepInEx 5（`silksong_modding-BepInExPack_Silksong` 1.0.3）
 - 前置插件（Thunderstore 上有）：`silksong_modding-DataManager` 1.2.2、`silksong_modding-I18N` 1.1.1、`jakobhellermann-UnitySceneRepacker` 0.3.0
 - 想用前作神居，还需在同一台电脑安装《空洞骑士》。Steam 版会自动找到；装在别处的，在 `BepInEx\config\local.silksong.godhome.cfg` 的 `Experimental.Hk1GameDir` 里填前作的游戏目录。

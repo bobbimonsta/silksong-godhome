@@ -38,9 +38,15 @@ internal sealed class PantheonLifeblood : MonoBehaviour, IHitResponder
         return marks;
     }
 
-    internal static int SeedCount(GodhomeSaveData records) => SeedsFor(CompletedBindings(records));
+    /// <summary>
+    /// 休息点按几个束缚算。自检的存档没有束缚记录：第一个休息点按自检给的数算，才有蓝茧可打（DebugTools.CocoonTest）。
+    /// 温泉左端把茧封住的墙（Wall_L）读 blueRoomActivated，也走 SeedCount（Hk1PlayerData），两处要用同一个数。
+    /// </summary>
+    private static int RestMarks(GodhomeSaveData records) => DebugTools.Instance != null && DebugTools.Instance.CocoonMarks is int test ? test : CompletedBindings(records);
 
-    private static int SeedsFor(int marks) => marks >= 16 ? 5 : marks >= 12 ? 4 : marks >= 8 ? 3 : 0;
+    internal static int SeedCount(GodhomeSaveData records) => SeedsFor(RestMarks(records));
+
+    internal static int SeedsFor(int marks) => marks >= 16 ? 5 : marks >= 12 ? 4 : marks >= 8 ? 3 : 0;
 
     internal static void RefreshHub(Scene scene)
     {
@@ -82,6 +88,10 @@ internal sealed class PantheonLifeblood : MonoBehaviour, IHitResponder
         {
             bindings.enabled = false;
         }
+        foreach (Breakable plant in vines.GetComponentsInChildren<Breakable>(true))
+        {
+            PrepareSpaPlant(plant);
+        }
         if (vines.GetComponentInChildren<HealthCocoon>(true) is { } cocoon)
         {
             cocoon.enabled = false;
@@ -91,6 +101,27 @@ internal sealed class PantheonLifeblood : MonoBehaviour, IHitResponder
             }
             // Hit 调用 IHitResponder 时不检查组件的 enabled，配好蓝虫后才开放茧的碰撞。
             cocoon.gameObject.SetActive(false);
+        }
+    }
+
+    private static void PrepareSpaPlant(Breakable plant)
+    {
+        // 茧旁的 health plant 02 break 缺少本作新增的字段。Breakable.Hit 抛异常会丢掉同一刀余下的命中。
+        foreach (string name in new[] { "requireBroken", "flingDrops", "itemDropGroups" })
+        {
+            var field = AccessTools.Field(typeof(Breakable), name);
+            if (field?.FieldType.IsArray == true && field.GetValue(plant) == null)
+            {
+                field.SetValue(plant, Array.CreateInstance(field.FieldType.GetElementType()!, 0));
+            }
+        }
+        foreach (string name in new[] { "hitShake", "breakShake" })
+        {
+            var field = AccessTools.Field(typeof(Breakable), name);
+            if (field?.FieldType == typeof(CameraShakeTarget) && field.GetValue(plant) == null)
+            {
+                field.SetValue(plant, new CameraShakeTarget());
+            }
         }
     }
 
@@ -107,7 +138,7 @@ internal sealed class PantheonLifeblood : MonoBehaviour, IHitResponder
         {
             return;
         }
-        int marks = CompletedBindings(GodhomePlugin.Instance.Records);
+        int marks = RestMarks(GodhomePlugin.Instance.Records);
         int seeds = SeedsFor(marks);
         GodhomePlugin.Log.LogInfo($"[Godhome] 休息房蓝血 / rest lifeblood: {scene.name}, slot {GameManager.instance.profileID}, bindings {marks}, seeds {seeds}");
         GameObject? vines = scene.name == Hk1Lobby.Spa ? roots.FirstOrDefault(r => r.name == "blue stuff") : null;
@@ -152,7 +183,21 @@ internal sealed class PantheonLifeblood : MonoBehaviour, IHitResponder
             ConfigureCocoon(cocoon, seed, count);
             cocoon.gameObject.SetActive(true);
             cocoon.enabled = true;
+            PrepareCocoonHitbox(cocoon);
             GodhomePlugin.Log.LogInfo($"[Godhome] 原版蓝茧 / spa cocoon: {cocoon.transform.position}, active {cocoon.gameObject.activeInHierarchy}, {count} × {seed.name}");
+            // HealthCocoon.Start 在茧下预生成未激活的蓝虫。只改温泉里的实例，不改共用 prefab。
+            yield return null;
+            if (cocoon != null)
+            {
+                foreach (Transform child in cocoon.transform)
+                {
+                    if (child.TryGetComponent<HealthFlyer>(out _) || child.TryGetComponent<ScuttlerControl>(out _))
+                    {
+                        // 只修受击框，保留原生出生保护。同一刀的命中记录会在每个物理帧清空。
+                        child.gameObject.AddComponent<SpaLifeseed>();
+                    }
+                }
+            }
             yield break;
         }
 
@@ -187,6 +232,32 @@ internal sealed class PantheonLifeblood : MonoBehaviour, IHitResponder
         box.isTrigger = true;
         shell = box;
         GodhomePlugin.Log.LogInfo($"[Godhome] 备用蓝茧 / bench cocoon: {transform.position}, {count} × {seed.name}");
+    }
+
+    private static void PrepareCocoonHitbox(HealthCocoon cocoon)
+    {
+        // 前作蓝茧的实体框和受击框完全重叠，都在地形层。实体框仍挡人，挥针只走原茧的触发框。
+        var boxes = cocoon.GetComponents<BoxCollider2D>();
+        var trigger = boxes.FirstOrDefault(box => box.enabled && box.isTrigger);
+        if (trigger == null)
+        {
+            return;
+        }
+        foreach (var box in boxes)
+        {
+            if (!box.isTrigger)
+            {
+                box.excludeLayers |= (1 << (int)GlobalEnums.PhysLayers.HERO_ATTACK) | (1 << (int)GlobalEnums.PhysLayers.TINKER);
+            }
+        }
+        // 只取初始茧身，避免流下来的蓝液也能打破茧。破茧时原版会一起关闭这两个框。
+        if (cocoon.TryGetComponent<tk2dSprite>(out var sprite))
+        {
+            var bounds = new Bounds(trigger.offset, trigger.size);
+            bounds.Encapsulate(sprite.GetBounds());
+            trigger.offset = bounds.center;
+            trigger.size = bounds.size;
+        }
     }
 
     private static void ConfigureCocoon(HealthCocoon cocoon, GameObject seed, int seeds)

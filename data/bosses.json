@@ -2510,7 +2510,7 @@
             "path": "Boss Scene/Silk Boss",
             "fsm": "Phase Control",
             "name": "P1 HP",
-            "int": 164,
+            "int": 148,
             "required": true
           },
           {
@@ -2518,7 +2518,7 @@
             "path": "Boss Scene/Silk Boss",
             "fsm": "Phase Control",
             "name": "P2 HP",
-            "int": 314,
+            "int": 283,
             "required": true
           },
           {
@@ -2526,7 +2526,7 @@
             "path": "Boss Scene/Silk Boss",
             "fsm": "Phase Control",
             "name": "P3 HP",
-            "int": 392,
+            "int": 353,
             "required": true
           },
           {
@@ -2534,7 +2534,7 @@
             "path": "Boss Scene/Silk Boss",
             "fsm": "Phase Control",
             "name": "P4 HP",
-            "int": 180,
+            "int": 162,
             "required": true
           },
           {
@@ -2542,7 +2542,7 @@
             "path": "Boss Scene/Silk Boss",
             "fsm": "Phase Control",
             "name": "P5 HP",
-            "int": 395,
+            "int": 355,
             "required": true
           },
           {
@@ -2550,7 +2550,7 @@
             "path": "Boss Scene/Silk Boss",
             "fsm": "Phase Control",
             "name": "P6 HP",
-            "int": 555,
+            "int": 499,
             "required": true
           }
         ]
@@ -2980,7 +2980,7 @@
             "path": "Boss Scene/Dancer Control",
             "fsm": "Control",
             "name": "Phase 1 HP",
-            "int": 750,
+            "int": 650,
             "required": true
           },
           {
@@ -2988,7 +2988,7 @@
             "path": "Boss Scene/Dancer Control",
             "fsm": "Control",
             "name": "Phase 2 HP",
-            "int": 750,
+            "int": 650,
             "required": true
           }
         ],
@@ -3088,6 +3088,10 @@
           "state": "Idle"
         }
       },
+      "debug": {
+        "$comment": "它一直瞬移，自检每次出手约一成能打中，默认时限有时凑不够三下（第五十轮）。",
+        "timeout": 150
+      },
       "bossObjects": [
         "Cloverstag White Boss"
       ],
@@ -3139,7 +3143,7 @@
       "arena": {
         "$comment": "门放进 Boss Scene 的 Enter Range（x 6.7–23，y 106.8–120.6）；Terrain Intro 的碰撞体在 (18.5, 107.5)，人站在它上面。 补丁：Boss Scene 的 Enter 1 做完（FINISHED）直接进 Scream，不在 Enter 2 等玩家弹奏或往回走。",
         "health": {
-          "Flower Queen Boss": 1500
+          "Flower Queen Boss": 1250
         },
         "door": [
           18.0,
@@ -3210,7 +3214,7 @@
       },
       "arena": {
         "health": {
-          "Coral King": 1800
+          "Coral King": 1650
         },
         "door": [
           50.6,
@@ -3281,7 +3285,7 @@
       "arena": {
         "$comment": "在神居关闭手动挑战区。落地后给背景跳舞中的卡梅莉塔发送原生 CHALLENGE。保留 Battle Roar End → Launch In Antic，跳过猎手小怪的四波前置战。来历：原版卡梅莉塔吼完进 Battle Dance，调 Boss Scene/Battle Scene 的 StartBattle 让 4 波猎手小怪先打（最后一波是两只 Bone Hunter Fly Chief），自己在背景跳舞，收到 BATTLE END 才下场（Launch In Antic）；Battle Dance 里只有开战和换音乐，Launch In Antic 自己会换 Boss 战音乐，所以直接接过去。到 0.10.7 不跳过挑战（和崇高圣母灵丝一样：保留挑战区，入场门在挑战区上方，玩家按交互键才开打，自检用 debug.react 替玩家按）；0.10.8（PR #2）改成落地后自动发 CHALLENGE，用户决定保留。0.9.0 冒烟测试时挑战区被当成交互物体关掉过，她一直停在 BG Dance：现在是特意关掉、由进场步骤发 CHALLENGE。",
         "health": {
-          "Hunter Queen Boss": 1700
+          "Hunter Queen Boss": 1500
         },
         "door": [
           149.0,
@@ -3674,7 +3678,7 @@
         "$comment": "flags.encountered 设 wokeGreyWarrior：醒过的守望者走重打分支 Refight Ready，Close Range 发 WAKE 开战。Refight Ready 先把自己往右平移 15（Translate x=15），Close Range（平移前 x 118.6–133.6，y -2.1–12.2）跟着到 x 133.6–148.6；地面在 y≈7.4（尸体标记 y 8.1），门放在平移后的范围里、地面上方。原来的门 (126.1, 5.0) 在地面以下。 进场检查里进场 1.5 秒左右挨的那一下不是落点的问题：Refight Pause 等 1 秒进 Away → Dig Pos 把自己挪到人的 x ±4 格（夹在 Dig Min X 和 Dig Max X 之间）→ Dig Out Antic 地面震 0.9 秒 → Dig Out 1 从沙里钻出来（sand_burst_effect_out）。这是它原版的开场招，追着人打，门挪到哪都一样（挪到 134.6 试过，一样 1.5 秒），门不动。",
         "sealAllExits": true,
         "health": {
-          "Coral Warrior Grey": 1000
+          "Coral Warrior Grey": 900
         },
         "door": [
           137.0,
@@ -4418,7 +4422,7 @@
       "arena": {
         "$comment": "重打出场的蕾丝在 x 38.0，背景的 Silk_body 在 x 45.15。门放两者中间，在原生开场触发范围内。来历：到 0.10.7 门在 46.0（Intro Control 的 Start Range：x 38.7–59.8，y 3.6–32.7）；开战看 Intro Control 离开 Idle，之后的开场演出约 19 秒。0.10.8（PR #2）门挪到 41.6，演出期间用 holdInput 锁住输入。",
         "health": {
-          "Lost Lace Boss": 2100
+          "Lost Lace Boss": 1800
         },
         "door": [
           41.6,
@@ -4730,7 +4734,7 @@
       "arena": {
         "$comment": "【草稿，未实测】Boss 战是 Battle Scene（BattleScene，自己没有触发碰撞体，只能靠 FSM 调 StartBattle）的 4 波：Wave 1（钳爪劫掠者：Cannon / Hook Fly / Hookshot Kelp）、Wave 2（Crab / Hook Fly Kelp）、Wave 2a（Cannon Kelp）都是 Boss 前的小怪，跳过；Wave Final 只有 Boss（startDelay 2.75）。重打分支：encounteredKelpPirateCrew 为真时，Boss 身上的 Inspect Region::Control 走 Init → Encountered（关掉“调查”交互，Trigger2dEvent 停留型盯着 Refight Range：x 171.4–190.3，y 50.0–67.5），人在里面就 REFIGHT → Restart Battle：调 BattleScene.StartBattle、淡出磁石闪光。StartBattle 关左边的 Battle Gate Kelp（x 148.3）、锁镜头，battleStartPause 1 秒后开第一波；跳过以后第一波就是 Wave Final，BattleWave.WaveStarted 给它的子物体发 BATTLE START（反编译 BattleWave.cs），Boss 从 Kelp Rest（碰撞体、接触伤害都关着）→ Wake Antic → Wake → Wake Roar（标题卡 BAY_PIRATE_KELP，发 DREADCLAW WAKE 换顶部碰撞体）→ 开打，落地到动手约 7 秒。门：地面 y 51.0–51.1（terrain collider (36) 和 TileMap Chunk 1 5，x 150–187 连成一片，离线射线核对），门放在 Refight Range 左缘内 (172.5, 53.0)，在 Boss (177.8, 54.7) 左边 5.3 格，朝右。判胜：Boss 不是特殊死亡（HealthManager 没有 hasSpecialDeath），OnDeath 够用，不写 end；全局 ZERO HP → Death Cleanup 只是收拾盐弹。",
         "health": {
-          "Bay Pirate Hulk Kelp Variant": 1250
+          "Bay Pirate Hulk Kelp Variant": 1100
         },
         "door": [
           172.5,
@@ -4809,6 +4813,9 @@
       },
       "arena": {
         "$comment": "正式的击杀战在大石柱群顶上的鸟巢（Boss Scene/Bay Gull Huge，hp 1000，不是特殊死亡，靠 bosses 的 OnDeath 判胜，不写 end）。酒馆那场是驱赶战（血量掉到 700 以下或第一次被打晕就飞走，hasSpecialDeath），不在这一条里。开战：默认动画是 Rest，Control 的 Init 走 REST 进 Rest，每帧看 Wake Range（x 101.9–116.4，y 174.1–186.2），人进来或挨打就 Wake Antic → Wake → Roar Antic → Constrain Hero? → Roar（标题卡 BAY_GULL_BOSS，人被夹在 x 99–117.5 两秒）→ Battle Start（RipAndShred）。没有重打分支（每次都是同一段 3 秒左右的醒来吼叫）。门：鸟巢平台的地形 Boss Scene/nest/terrain collider 是 x 98.8–118.1、顶面 y 174.0（离线射线核对），门放在平台左侧 (103.0, 175.5)、在 Wake Range 里、离鸟 (109.8, 175.1) 约 6.8 格，朝右。平台两侧外面一直掉到海面（x 97 / 119 往下没有地形，海面 y≈5.4，咸水），人低于 y 143 时鸟会飞回巢等人，等于要从海里重新爬 170 格。0.20.0 按 Boss 自检通过（第三十二轮）。来历：到 0.20.0 用 playerBounds [98.8, 160, 118.1, 200] 在平台两边加墙；0.21.0（PR #12，TwilightLZH）去掉墙，方便追击飞出平台的鸟，改用 fallRespawnY：开战后主角低于这条线，就走一次原版尖刺伤害、回到入场落点（Arena.CheckFall）。线在 160：站在巢上 y≈175.6；巢下石柱的顶面 y≈155（站上去 y≈156.6），原版在那里放了危险复活触发区（中心 108.1, 158.4），PR 原来的 155 站在柱顶不触发、又跳不回巢（离线读场景核对）；160 在柱顶站着的高度以上，也在鸟回巢的 143 以上。",
+        "health": {
+          "Bay Gull Huge": 850
+        },
         "fallRespawnY": 160.0,
         "door": [
           103,

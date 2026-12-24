@@ -1,6 +1,8 @@
 using System.Collections;
+using System.Linq;
 using HutongGames.PlayMaker;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace Godhome;
 
@@ -10,10 +12,9 @@ namespace Godhome;
 /// 休息点有两种：有前作时是温泉 GG_Spa 的前作长椅，没有时是本作的长椅房间（PantheonCatalog.RestScene）。两种都只是歇脚：
 /// - 不登记复活点、不存档（Set Respawn 关掉；本作长椅的 Save Game 状态里的 SaveGame 动作停用）。连战中的死亡、读档都回大厅。
 /// - 坐稳（Bench Control 进 Resting）时补一次工具和甲壳碎片，清掉蛆水状态。
-/// - 丝不在到场时回满（到 0.10.7 是到场回满）：带着上一场剩下的丝进来，坐着由风灵谣一格一格回。
-///   本作长椅自己有 Eva Heal FSM；前作长椅没有，这里照它的节奏补（起效约 1.26 秒，之后每 0.26 秒一格，
+/// - 前作温泉带着上一场剩下的血、丝和工具进来。备用休息屋站在长椅旁入场，补满白血、灵丝和温泉可补的红工具。
+///   坐长椅时丝由风灵谣一格一格回：本作长椅自己有 Eva Heal FSM；前作长椅没有，这里照它的节奏补（起效约 1.26 秒，之后每 0.26 秒一格，
 ///   要有 HasBoundCrestUpgrader；光效和音效见 SylphsongEffects；Eva Heal 的导出见 reference/fsm/Peak_07.txt）。
-/// 进入前作温泉时保留连战血量和工具；备用长椅房间仍在到场时补给。
 ///
 /// 前作神居三个房间里的长椅（0.12.2，玩家反馈“只有温泉的椅子会回复灵丝和工具，神居的不会”）：前作的 Bench Control 坐下时
 /// 只在 Rest Burst 里回血（HeroController.MaxHealth），没有本作长椅的回丝（MaxRegenSilk、Eva Heal）和补工具（TryReplenishTools）。
@@ -22,6 +23,7 @@ namespace Godhome;
 /// </summary>
 internal sealed class PantheonRestBench : MonoBehaviour
 {
+    internal const string EntryGate = "door_godhomeRest";
     internal const float SylphsongDelay = 1.26f;
     internal const float SylphsongInterval = 0.26f;
 
@@ -35,6 +37,27 @@ internal sealed class PantheonRestBench : MonoBehaviour
 
     private bool seated;
     private float nextSilk;
+
+    // 仅连战借用长椅房时建门。左边留给蓝茧，右边站在长椅的交互框外，朝向长椅。
+    internal static void PrepareEntry(Scene scene, GameObject[] roots)
+    {
+        var bench = roots.FirstOrDefault(r => r.name == PantheonCatalog.RestMarker)
+            ?? roots.Select(r => r.GetComponentInChildren<RestBench>(true)).FirstOrDefault(b => b != null)?.gameObject;
+        Vector2 at;
+        if (bench != null)
+        {
+            at = (Vector2)bench.transform.position + Vector2.right * 3.5f;
+            at.y = Sanctum.MeasureFloor(at, scene) + 1.5f;
+        }
+        else
+        {
+            // 房间里的长椅被移除时，优先用右门内的安全点。最后兜底为 Weave_07 已核对的平地。
+            var right = roots.FirstOrDefault(r => r.name == "right1")?.GetComponent<TransitionPoint>();
+            at = right != null && right.respawnMarker != null ? (Vector2)right.respawnMarker.transform.position : new Vector2(34.37f, 106.5f);
+            GodhomePlugin.Log.LogWarning($"[Godhome] 休息屋未找到长椅 / no bench in {scene.name}, entering at {at}");
+        }
+        Arena.CreateEntryDoor(scene, EntryGate, at, face: -1);
+    }
 
     /// <summary>
     /// 把长椅接上这个组件（见类说明）。几处调：场景刚加载（本作长椅房间，ModeController；温泉，Hk1Spa.Prepare；
