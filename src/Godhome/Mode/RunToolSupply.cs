@@ -91,7 +91,7 @@ internal sealed class RunToolSupply
     internal const string SpringLiquid = "Flea Brew";
 
     /// <summary>
-    /// 休息点长椅的补给（备用长椅房间在到场时也补，见 ModeController.OnSceneEntered、PantheonRestBench）：
+    /// 休息点补给（备用休息屋入场时按温泉规则补一次）：
     /// 会自动补充的工具（ToolItem.IsAutoReplenished）补满到携带上限，药液类工具的补充次数用游戏自己的方法重置。
     /// 长椅补全部可补充的工具；泡温泉（spring）只补红工具，药液类只补 SpringLiquid。别的药液只在长椅上补，长椅照规矩清蓝血。
     /// 到 0.20.0 温泉一种药液都不补，跳蚤秘酿也要坐长椅才补。

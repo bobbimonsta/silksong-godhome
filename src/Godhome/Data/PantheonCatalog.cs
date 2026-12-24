@@ -62,7 +62,7 @@ internal static class PantheonCatalog
 
     internal static BindingParams Bindings { get; private set; } = new();
 
-    /// <summary>休息点的场景和醒来的位置（真实的长椅房间）。</summary>
+    /// <summary>备用休息屋的场景和用于定位入口的长椅。</summary>
     internal static string RestScene { get; private set; } = "Weave_07";
 
     internal static string RestMarker { get; private set; } = "RestBench";

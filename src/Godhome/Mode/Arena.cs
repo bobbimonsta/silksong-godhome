@@ -313,7 +313,13 @@ internal static class Arena
         {
             throw new InvalidOperationException("arena.door missing");
         }
-        var go = new GameObject(EnterGate);
+        Door = CreateEntryDoor(scene, EnterGate, at, b.Arena.Face);
+    }
+
+    // 休息屋也用站立入场门，但不登记为战场的 Door。
+    internal static TransitionPoint CreateEntryDoor(Scene scene, string name, Vector2 at, int face)
+    {
+        var go = new GameObject(name);
         go.SetActive(false);
         SceneManager.MoveGameObjectToScene(go, scene);
         go.transform.position = new Vector3(at.x, at.y, 0f);
@@ -321,21 +327,21 @@ internal static class Arena
         marker.transform.SetParent(go.transform, false);
         HazardRespawnMarker hrm = marker.AddComponent<HazardRespawnMarker>();
         Traverse.Create(hrm).Field("respawnFacingDirection").SetValue(
-            b.Arena.Face > 0 ? HazardRespawnMarker.FacingDirection.Right
-            : b.Arena.Face < 0 ? HazardRespawnMarker.FacingDirection.Left
+            face > 0 ? HazardRespawnMarker.FacingDirection.Right
+            : face < 0 ? HazardRespawnMarker.FacingDirection.Left
             : HazardRespawnMarker.FacingDirection.None);
         TransitionPoint tp = go.AddComponent<TransitionPoint>();
         tp.isADoor = true;
         tp.isInactive = true;
         tp.dontWalkOutOfDoor = true;
-        tp.alwaysEnterRight = b.Arena.Face > 0;
-        tp.alwaysEnterLeft = b.Arena.Face < 0;
+        tp.alwaysEnterRight = face > 0;
+        tp.alwaysEnterLeft = face < 0;
         tp.nonHazardGate = false;
         tp.respawnMarker = hrm;
         tp.targetScene = "";
         tp.entryPoint = "";
         go.SetActive(true);
-        Door = tp;
+        return tp;
     }
 
     /// <summary>

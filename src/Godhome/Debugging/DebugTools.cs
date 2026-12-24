@@ -2230,9 +2230,22 @@ internal sealed partial class DebugTools : MonoBehaviour
                 }
                 PlayerData rpd = PlayerData.instance;
                 Check("休息点织针等级 / needle at rest", rpd.nailUpgrades == runNeedle, $"{rpd.nailUpgrades}/{runNeedle}");
-                // 前作温泉保留连战血量；温泉用不了、退回备用长椅房间时照样到场回满（审查）。
-                int expectedHealth = GameManager.instance.GetSceneNameString() == Hk1Lobby.Spa ? carried : rpd.CurrentMaxHealth;
+                bool spa = GameManager.instance.GetSceneNameString() == Hk1Lobby.Spa;
+                int expectedHealth = spa ? carried : rpd.CurrentMaxHealth;
                 Check($"休息点 / rest stop before {b.Id}", rpd.health == expectedHealth, $"{GameManager.instance.GetSceneNameString()}，hp {rpd.health}/{rpd.CurrentMaxHealth}，束缚 / bindings {Bindings.Describe(Bindings.Active)}");
+                if (!spa)
+                {
+                    var restHero = HeroController.instance;
+                    Check("休息屋站立入场 / standing rest entry",
+                        !rpd.atBench && restHero.acceptingInput && restHero.GetEntryGateName() == PantheonRestBench.EntryGate,
+                        $"{restHero.GetEntryGateName()} at {restHero.transform.position}, bench {rpd.atBench}, input {restHero.acceptingInput}");
+                    Check("休息屋补满灵丝 / full silk on arrival", rpd.silk == rpd.CurrentSilkMax, $"{rpd.silk}/{rpd.CurrentSilkMax}");
+                    if (blueSet >= 0)
+                    {
+                        int blueAtRest = rpd.healthBlue + GameManager.instance.QueuedBlueHealth;
+                        Check("休息屋入场保留蓝血 / blue health on arrival", blueAtRest == blueSet, $"{blueAtRest}/{blueSet}");
+                    }
+                }
                 if (hk1)
                 {
                     // 前作神居：休息点照前作是温泉。
@@ -2538,7 +2551,7 @@ internal sealed partial class DebugTools : MonoBehaviour
             }
             row.Note += $"; 判定 / by {mc.LastWinHow}";
             carried = PlayerData.instance.health;
-            // 蓝血：赢了、还没离开这一场时给 2 格，看下一场还在不在（下一场前是休息点的不看：长椅照游戏的规矩清掉）。
+            // 蓝血：赢了、还没离开这一场时补到至少 2 格，在下一场或备用休息屋入场时核对。
             // 胜利转场已经把连战推到下一场的不给（那就是在下一场里给的，测不出东西）。
             // 走游戏自己的加蓝血（HUD 一格一格加），这样 HUD 上有真的蓝面具，护盾的位置才查得准（PR #18；以前直接写 healthBlue = 2）。
             if (!advanced && mc.State == LoomState.Won && i < p.Bosses.Count - 1)
@@ -2548,7 +2561,7 @@ internal sealed partial class DebugTools : MonoBehaviour
                 {
                     blueGm.AddBlueHealthQueued();
                 }
-                blueSet = 2;
+                blueSet = PlayerData.instance.healthBlue + blueGm.QueuedBlueHealth;
             }
             // 换场黑屏里缚丝（0.13.2）：记下以前先扣血、用掉一次工具，留出回血和打造的余地。
             if (!lateDone && !advanced && mc.State == LoomState.Won && i < p.Bosses.Count - 1 && !p.RestAfter(i) && mc.Run != null && !ExtraRest(mc.Run))
