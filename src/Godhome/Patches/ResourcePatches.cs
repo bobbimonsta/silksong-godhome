@@ -43,10 +43,25 @@ internal static class GodhomeResources
 
     internal static void RefillShards(PlayerData pd)
     {
-        if (ReferenceEquals(pd, Current()))
+        if (!ReferenceEquals(pd, Current()))
         {
-            pd.ShellShards = FullShards;
-            CurrencyCounter.ToValue(FullShards, CurrencyType.Shard);
+            return;
+        }
+        // 开背包会中止滚动，计数器可能还停在上次补给前。先同步空闲的计数器，按实际余额算差额。
+        CurrencyCounter.RefreshStartCount(CurrencyType.Shard);
+        int delta = FullShards - pd.ShellShards;
+        if (delta == 0)
+        {
+            return;
+        }
+        pd.ShellShards = FullShards;
+        if (delta > 0)
+        {
+            CurrencyCounter.Add(delta, CurrencyType.Shard);
+        }
+        else
+        {
+            CurrencyCounter.Take(-delta, CurrencyType.Shard);
         }
     }
 
