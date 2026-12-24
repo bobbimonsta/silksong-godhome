@@ -284,7 +284,6 @@ internal sealed class ModeController : MonoBehaviour
             {
                 Hk1Battle.Cover(scene);
                 var roots = scene.GetRootGameObjects();
-                PantheonRestBench.PrepareEntry(scene, roots);
                 foreach (var root in roots)
                 {
                     foreach (var pm in root.GetComponentsInChildren<PlayMakerFSM>(true))
@@ -292,6 +291,8 @@ internal sealed class ModeController : MonoBehaviour
                         PantheonRestBench.Configure(pm);
                     }
                 }
+                // 建门放在长椅改好以后：万一建门出错，长椅也已经不登记复活点、不存档。
+                PantheonRestBench.PrepareEntry(scene, roots);
                 return;
             }
             if (scene.name != Lobby.SanctumScene)
@@ -1549,7 +1550,7 @@ internal sealed class ModeController : MonoBehaviour
 
     /// <summary>
     /// 离开休息点去下一场。redirect 不为空是玩家从出口走出去（FilterTransition 把那次转场改道）；为空是自己发起转场（自检）。
-    /// 走之前记下现在的血、丝、蓝血带到下一场（0.10.8，PR #2：丝不再到场回满，在长椅上回了多少就带多少）。
+    /// 走之前记下现在的血、丝、蓝血带到下一场（0.10.8，PR #2：温泉不在到场时回满丝，在水里、长椅上回了多少就带多少）。
     /// </summary>
     private void LeaveRest(GameManager.SceneLoadInfo? redirect)
     {

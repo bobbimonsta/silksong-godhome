@@ -38,9 +38,15 @@ internal sealed class PantheonLifeblood : MonoBehaviour, IHitResponder
         return marks;
     }
 
-    internal static int SeedCount(GodhomeSaveData records) => SeedsFor(CompletedBindings(records));
+    /// <summary>
+    /// 休息点按几个束缚算。自检的存档没有束缚记录：第一个休息点按自检给的数算，才有蓝茧可打（DebugTools.CocoonTest）。
+    /// 温泉左端把茧封住的墙（Wall_L）读 blueRoomActivated，也走 SeedCount（Hk1PlayerData），两处要用同一个数。
+    /// </summary>
+    private static int RestMarks(GodhomeSaveData records) => DebugTools.Instance != null && DebugTools.Instance.CocoonMarks is int test ? test : CompletedBindings(records);
 
-    private static int SeedsFor(int marks) => marks >= 16 ? 5 : marks >= 12 ? 4 : marks >= 8 ? 3 : 0;
+    internal static int SeedCount(GodhomeSaveData records) => SeedsFor(RestMarks(records));
+
+    internal static int SeedsFor(int marks) => marks >= 16 ? 5 : marks >= 12 ? 4 : marks >= 8 ? 3 : 0;
 
     internal static void RefreshHub(Scene scene)
     {
@@ -132,7 +138,7 @@ internal sealed class PantheonLifeblood : MonoBehaviour, IHitResponder
         {
             return;
         }
-        int marks = CompletedBindings(GodhomePlugin.Instance.Records);
+        int marks = RestMarks(GodhomePlugin.Instance.Records);
         int seeds = SeedsFor(marks);
         GodhomePlugin.Log.LogInfo($"[Godhome] 休息房蓝血 / rest lifeblood: {scene.name}, slot {GameManager.instance.profileID}, bindings {marks}, seeds {seeds}");
         GameObject? vines = scene.name == Hk1Lobby.Spa ? roots.FirstOrDefault(r => r.name == "blue stuff") : null;

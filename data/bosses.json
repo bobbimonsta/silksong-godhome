@@ -3015,6 +3015,10 @@
           "state": "Idle"
         }
       },
+      "debug": {
+        "$comment": "它一直瞬移，自检每次出手约一成能打中，默认时限有时凑不够三下（第五十轮）。",
+        "timeout": 150
+      },
       "bossObjects": [
         "Cloverstag White Boss"
       ],

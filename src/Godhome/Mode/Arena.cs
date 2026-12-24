@@ -291,6 +291,7 @@ internal static class Arena
                 string name = CleanName(hm.gameObject.name);
                 if (targets.TryGetValue(name, out int hp))
                 {
+                    GodhomePlugin.Log.LogInfo($"[Godhome]   Boss 血量 / boss HP {b.Id}: {name} {hm.hp} → {hp}");
                     InitialHp(hm) = hp;
                     hm.hp = hp;
                     found.Add(name);

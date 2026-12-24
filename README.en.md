@@ -65,7 +65,7 @@ The installer finds the game in your Steam libraries, installs BepInEx and the d
 
 You need (the installer sets these up):
 
-- *Hollow Knight: Silksong* 1.1.33339 (the Sea of Sorrow update) or later (tested on 1.1.33404). For the old game version 1.0.30000, use 0.14.0.
+- *Hollow Knight: Silksong* 1.1.33339 (the Sea of Sorrow update) or later (tested on 1.1.33502). For the old game version 1.0.30000, use 0.14.0.
 - BepInEx 5 (`silksong_modding-BepInExPack_Silksong` 1.0.3)
 - Dependency plugins (on Thunderstore): `silksong_modding-DataManager` 1.2.2, `silksong_modding-I18N` 1.1.1 and `jakobhellermann-UnitySceneRepacker` 0.3.0
 - To use the original Godhome, install *Hollow Knight* on the same computer. Steam installs are found automatically; otherwise set `Experimental.Hk1GameDir` in `BepInEx\config\local.silksong.godhome.cfg` to the *Hollow Knight* game folder.

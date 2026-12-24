@@ -1076,7 +1076,7 @@ internal sealed partial class DebugTools : MonoBehaviour
     /// 前作神居的房间里是前作长椅（PantheonRestBench 在大厅状态下补），没有前作时是织忆圣所里本作的长椅（原版 Eva Heal、碎片补工具）。
     /// 先把丝清空、一件装备着的自动补充工具用光，走到这个房间的长椅前，照玩家按上坐下，等丝和那件工具回满，截图，起身。
     /// </summary>
-    private IEnumerator LobbyBenchTest(string shot, List<string> shots)
+    private IEnumerator LobbyBenchTest(string shot, List<string> shots, string where = "大厅", string whereEn = "lobby")
     {
         HeroController hc = HeroController.instance;
         PlayerData pd = PlayerData.instance;
@@ -1085,7 +1085,7 @@ internal sealed partial class DebugTools : MonoBehaviour
             .Where(f => f.FsmName == "Bench Control" && f.gameObject.scene.name == room)
             .OrderBy(f => Mathf.Abs(f.transform.position.x - hc.transform.position.x))
             .FirstOrDefault();
-        Check("大厅的长椅 / lobby bench", bench != null, bench != null
+        Check($"{where}的长椅 / {whereEn} bench", bench != null, bench != null
             ? $"{room}/{FsmDump.PathOf(bench.transform)}，{bench.ActiveStateName}，补给组件 / refill component {(bench.GetComponent<PantheonRestBench>() != null ? "有 / yes" : "无 / no")}"
             : $"{room} 没找到 Bench Control / not found");
         if (bench == null || hc == null)
@@ -1122,23 +1122,23 @@ internal sealed partial class DebugTools : MonoBehaviour
         string atStart = bench.ActiveStateName;
         bench.SendEvent("UP PRESSED");
         yield return WaitFor(() => bench.ActiveStateName == "Resting" && pd.atBench, 10f);
-        Check("坐上大厅长椅 / sat on the lobby bench", pd.atBench && !hc.acceptingInput,
+        Check($"坐上{where}长椅 / sat on the {whereEn} bench", pd.atBench && !hc.acceptingInput,
             $"{atStart} → {bench.ActiveStateName}，atBench {pd.atBench}，能动 / input {hc.acceptingInput}，人在 / hero at {hc.transform.position}，长椅 / bench {bp}");
         float sitAt = Time.unscaledTime;
         // 风灵谣起效约 1.26 秒，之后每 0.26 秒一格（18 格约 6 秒）；原版长椅还要放打造工具的动画。
         yield return WaitFor(() => pd.silk >= pd.CurrentSilkMax && Left() >= cap, 15f);
         float took = Time.unscaledTime - sitAt;
         yield return Shots.Capture(shot + "-sit.jpg", shots);
-        Check("大厅长椅回满丝 / the lobby bench refills silk", pd.silk >= pd.CurrentSilkMax,
+        Check($"{where}长椅回满丝 / the {whereEn} bench refills silk", pd.silk >= pd.CurrentSilkMax,
             $"丝 / silk {pd.silk}/{pd.CurrentSilkMax}，用时 / after {took:0.0} 秒 / s，{bench.ActiveStateName}");
-        Check("大厅长椅补满甲壳碎片 / lobby bench refills shards", pd.ShellShards == GodhomeResources.FullShards, pd.ShellShards.ToString());
-        Check("大厅长椅补满工具 / the lobby bench refills tools", tool != null && Left() >= cap,
+        Check($"{where}长椅补满甲壳碎片 / {whereEn} bench refills shards", pd.ShellShards == GodhomeResources.FullShards, pd.ShellShards.ToString());
+        Check($"{where}长椅补满工具 / the {whereEn} bench refills tools", tool != null && Left() >= cap,
             $"{tool?.name ?? "-"} {Left()}/{cap}，用时 / after {took:0.0} 秒 / s");
 
         bench.SendEvent("GET UP");
         yield return WaitFor(() => hc.acceptingInput && !pd.atBench, 8f);
         yield return Wait(0.6f);
-        Check("从大厅长椅起来 / got up from the lobby bench", hc.acceptingInput && !pd.atBench && !pd.disablePause,
+        Check($"从{where}长椅起来 / got up from the {whereEn} bench", hc.acceptingInput && !pd.atBench && !pd.disablePause,
             $"{bench.ActiveStateName}，atBench {pd.atBench}，disablePause {pd.disablePause}，能动 / input {hc.acceptingInput}");
     }
 
@@ -2004,6 +2004,7 @@ internal sealed partial class DebugTools : MonoBehaviour
         // 临时加一个休息点：不改共用的万神殿表（Codex 审查 0.8.0：自检被停掉时撤不掉，之后正式的连战也会多一个休息点），
         // 只在自检跑着、打的是这个殿时由 ExtraRest 回答。
         int restAfter = GodhomeConfig.SelfTestPantheonRestAfter.Value;
+        cocoonTested = false;
         extraRest = restAfter > 0 && restAfter < p.Bosses.Count && !p.Rests.Contains(restAfter) ? (p.Id, restAfter) : null;
         if (extraRest != null)
         {
@@ -2260,7 +2261,22 @@ internal sealed partial class DebugTools : MonoBehaviour
                 {
                     // 浮水检查前后十几秒，里面不报心跳：包一层 Beating（第三十三轮 p2 自检在这里被心跳看门狗停掉过）。
                     yield return Beating(SpringFloatCheck.Run("温泉休息点 / spa rest stop", "spa", Check, n => Shots.Capture(shot + "-0-" + n + ".jpg", row.Shots)));
+                    if (!cocoonTested)
+                    {
+                        yield return CocoonTest(shot, row.Shots);
+                    }
                     yield return SpaBenchTest(shot, row.Shots);
+                }
+                else if (!spa && !cocoonTested)
+                {
+                    // 休息屋（没有前作，或温泉用不了）：打一次蓝果，再坐一次长椅——坐下照旧清蓝血、补满，不改复活点。
+                    yield return CocoonTest(shot, row.Shots);
+                    string respawnWas = $"{rpd.respawnScene}@{rpd.respawnMarkerName}";
+                    int blueWas = rpd.healthBlue;
+                    yield return Beating(LobbyBenchTest(shot + "-0-bench", row.Shots, "休息屋", "rest room"));
+                    Check("休息屋长椅回满血、清蓝血、不改复活点 / rest room bench heals, clears blue, keeps the respawn",
+                        rpd.health == rpd.CurrentMaxHealth && blueWas > 0 && rpd.healthBlue + GameManager.instance.QueuedBlueHealth == 0 && $"{rpd.respawnScene}@{rpd.respawnMarkerName}" == respawnWas,
+                        $"血 / hp {rpd.health}/{rpd.CurrentMaxHealth}，蓝血 / blue {blueWas}→{rpd.healthBlue}，复活点 / respawn {respawnWas} → {rpd.respawnScene}@{rpd.respawnMarkerName}");
                 }
                 // 像玩家在长椅上那样换个纹章（第一次休息点换一次），看之后每一场都还是它。
                 if (expectCrest == null)

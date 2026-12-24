@@ -13,7 +13,7 @@ namespace Godhome;
 /// - 不登记复活点、不存档（Set Respawn 关掉；本作长椅的 Save Game 状态里的 SaveGame 动作停用）。连战中的死亡、读档都回大厅。
 /// - 坐稳（Bench Control 进 Resting）时补一次工具和甲壳碎片，清掉蛆水状态。
 /// - 前作温泉带着上一场剩下的血、丝和工具进来。备用休息屋站在长椅旁入场，补满白血、灵丝和温泉可补的红工具。
-///   本作长椅自己有 Eva Heal FSM；前作长椅没有，这里照它的节奏补（起效约 1.26 秒，之后每 0.26 秒一格，
+///   坐长椅时丝由风灵谣一格一格回：本作长椅自己有 Eva Heal FSM；前作长椅没有，这里照它的节奏补（起效约 1.26 秒，之后每 0.26 秒一格，
 ///   要有 HasBoundCrestUpgrader；光效和音效见 SylphsongEffects；Eva Heal 的导出见 reference/fsm/Peak_07.txt）。
 ///
 /// 前作神居三个房间里的长椅（0.12.2，玩家反馈“只有温泉的椅子会回复灵丝和工具，神居的不会”）：前作的 Bench Control 坐下时

@@ -69,6 +69,7 @@ internal sealed partial class DebugTools
         ResCheck("只补念珠 / only rosaries topped up", Balance(2), Have());
         GodhomeResources.RefillShards(pd);
         ResCheck("长椅补满碎片 / bench shard refill", Balance(benchShards), Have());
+        yield return ShardCounterTest(pd);
 
         // 2. 游戏自己的花钱入口：主角的 TakeCurrency（念珠炮、受伤掉钱走这条）、商店式 TakeCurrency、CurrencyManager.TakeGeo/TakeShards、PlayerData 直接扣。
         hero.TakeCurrency(150, CurrencyType.Money);

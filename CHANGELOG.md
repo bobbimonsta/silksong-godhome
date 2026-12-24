@@ -2,6 +2,22 @@
 
 Newest first. Release archives and full notes: https://github.com/passionsugar/silksong-godhome/releases
 
+## 0.25.2 (2026-12-24)
+
+Hot spring and rest room fixes, and lower health for nine late bosses. Mostly a community contribution (PR #26 by TwilightLZH). Saves need no changes.
+
+- **Lifeblood cocoon in Hollow Knight's hot spring.** Swings at the cocoon and at the lifeseeds could miss or do nothing. One hit breaks the cocoon now, and the lifeseeds' hit area follows their animation.
+- **Rest room without Hollow Knight.** You now walk in standing next to the bench instead of waking up on it, and keep your lifeblood and what your crest has built up. Health and silk are filled on arrival, and red tools as in the hot spring. Everything else, such as the Fractured Mask, is refilled when you sit down, which still clears lifeblood.
+- **Shell shard counter.** Opening the inventory while the counter was rolling made it roll again at the next bench, even with a full 800. It now shows only what you really gained.
+- **Lower health for nine bosses**, in single fights and pantheons. Back to the base game's value: Nyleth 1500 → 1250, Crust King Khann 1800 → 1650, Skarrsinger Karmelita 1700 → 1500, Watcher at the Edge 1000 → 900, Lost Lace 2100 → 1800, Dreadclaw 1250 → 1100. Still above it: Grand Mother Silk 2000 → 1800 over six phases, Clover Dancers 750 → 650 per phase. Below it: Abersham 1000 → 850. Phase changes move along.
+
+修好温泉和休息屋的几处问题，下调九场后期 Boss 的血量。主要来自社区贡献（PR #26，TwilightLZH）。存档不用动。
+
+- **前作温泉里的蓝茧。** 以前打蓝茧和蓝虫有时打不中、没反应。现在一下就能打破蓝茧，蓝虫的受击范围跟着动画走。
+- **没装前作时的休息屋。** 进来时站在长椅旁边，不再从长椅上醒来；蓝血和纹章攒的状态都留着。到场补满血和丝，红工具照温泉的规则补。裂痕面具这类别的工具要坐长椅才补，坐下照旧会清掉蓝血。
+- **甲壳碎片的计数。** 数字滚到一半打开背包，下次坐长椅时会再滚一遍，哪怕已经是满的 800。现在只显示真正补了多少。
+- **九场 Boss 血量下调**，单场和万神殿都生效。回到原版的：尼莱斯 1500 → 1250，壳王卡汗 1800 → 1650，卡梅莉塔 1700 → 1500，边陲守望者 1000 → 900，失心蕾丝 2100 → 1800，恐怖之爪 1250 → 1100。仍比原版高的：崇高圣母灵丝六阶段共 2000 → 1800，三叶草舞者每阶段 750 → 650。比原版低的：阿伯沙姆 1000 → 850。换阶段的血线按比例跟着变。
+
 ## 0.25.1 (2026-12-22)
 
 Pantheon changes, mostly a community contribution (PR #25 by TwilightLZH). Saves need no changes.
