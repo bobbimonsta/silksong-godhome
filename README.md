@@ -99,4 +99,4 @@ BepInEx 5 插件。非官方粉丝作品，与 Team Cherry 无关。
 
 ## 许可
 
-MIT，见 [`LICENSE`](LICENSE)。《空洞骑士》《空洞骑士：丝之歌》和它们的素材归 Team Cherry 所有，不在 MIT 许可范围内。模组附带一小段《空洞骑士》的素材：连战转场的特效和音效（`src/Godhome/Hk1/gg_battle_transitions.bundle.gz`，编译后在 `Godhome.dll` 里），用织忆圣所或者读不到前作那一份时用，只支持 Windows 版游戏。除此之外，仓库和安装包不含游戏文件。截图仅用于展示模组效果。
+MIT，见 [`LICENSE`](LICENSE)。《空洞骑士》《空洞骑士：丝之歌》和它们的素材归 Team Cherry 所有，不在 MIT 许可范围内。模组附带一小段《空洞骑士》的素材：连战转场的特效和音效（`src/Godhome/Hk1/gg_battle_transitions.bundle.gz`，编译后在 `Godhome.dll` 里），用织忆圣所或者读不到前作那一份时用，只支持 Windows 版游戏。手办屋和长廊里的石像图（`src/Godhome/statues/`）是照《空洞骑士：丝之歌》的 Boss 原画、按前作雕像的画法用 AI 重画的。除此之外，仓库和安装包不含游戏文件。截图仅用于展示模组效果。

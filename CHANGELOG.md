@@ -2,6 +2,14 @@
 
 Newest first. Release archives and full notes: https://github.com/passionsugar/silksong-godhome/releases
 
+## 0.26.1 (2026-12-25)
+
+- **The statues are painted now.** In 0.26.0 they were drawn by the game from the lines of each boss's picture, and bosses with many fine lines turned into a tangle. All 55 statues have been repainted one by one (with AI, from Silksong's boss art) in the style of Hollow Knight's statues: black stone, a few soft light strokes, and faces you can recognise. Poses, sizes and places are the same as before.
+- **Nothing is carved any more.** The pictures come with the mod, so there is no wait on your first visit to the Hall of Gods. The download is larger, about 9 MB instead of 7. Statues carved by older versions are removed from the cache after a few days.
+
+- **石像改成画好的。** 0.26.0 的石像是游戏按 Boss 原画的线条现画的，线条多的 Boss 会糊成一团。现在 55 尊全部照丝之歌的原画、按一代雕像的画法用 AI 逐张重画：黑色的石头，几道柔和的亮边，脸也认得出来。姿势、大小和位置都没变。
+- **不用再雕石像。** 图随模组一起装好，第一次进手办屋不用等。安装包大了一些，从约 7 MB 变成约 9 MB。以前版本雕好、存在缓存里的石像，过几天会自动清掉。
+
 ## 0.26.0 (2026-12-25)
 
 - **The statues look like Hollow Knight's.** They are drawn the way the statues in Hollow Knight's Hall of Gods are painted: solid black bodies, a dark outline, and broad pale brush strokes along the lit edges. The flat grey, embossed look is gone. The Loom's own statue gallery uses the same style. The statues are also sharper.

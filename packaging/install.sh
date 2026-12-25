@@ -522,9 +522,9 @@ installed_godhome() {
     return 0
 }
 
-# 织忆圣所自己的文件（相对插件文件夹）：Godhome.dll 等、data/*.json、languages/*.json、music/*.mp3。
+# 织忆圣所自己的文件（相对插件文件夹）：Godhome.dll 等、data/*.json、languages/*.json、music/*.mp3、statues/*.png。
 is_godhome_file() {
-    printf '%s\n' "$1" | grep -E '^(Godhome\.(dll|pdb|xml|files\.sha256)|manifest\.json|icon\.png|README\.(md|txt)|CHANGELOG\.md|data/[^/]+\.json|languages/[^/]+\.json|music/[^/]+\.mp3)$' >/dev/null
+    printf '%s\n' "$1" | grep -E '^(Godhome\.(dll|pdb|xml|files\.sha256)|manifest\.json|icon\.png|README\.(md|txt)|CHANGELOG\.md|data/[^/]+\.json|languages/[^/]+\.json|music/[^/]+\.mp3|statues/[^/]+\.png)$' >/dev/null
 }
 
 

@@ -27,4 +27,4 @@ Install with a Thunderstore-compatible mod manager (r2modman / Gale / Thundersto
 ## Links
 
 - Source, release archives with a one-click installer, issues: https://github.com/passionsugar/silksong-godhome
-- License: MIT. *Hollow Knight* and *Hollow Knight: Silksong* and their assets belong to Team Cherry and are not covered by it. This package includes one small piece of *Hollow Knight* material (the effects and sounds of the transitions between fights, inside `Godhome.dll`); apart from that it contains no game files.
+- License: MIT. *Hollow Knight* and *Hollow Knight: Silksong* and their assets belong to Team Cherry and are not covered by it. This package includes one small piece of *Hollow Knight* material (the effects and sounds of the transitions between fights, inside `Godhome.dll`); the statue pictures (`statues/`) were repainted with AI from Silksong's boss art. Apart from that it contains no game files.

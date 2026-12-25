@@ -1154,7 +1154,7 @@ internal static class Sanctum
     }
 
     /// <summary>
-    /// 雕全部雕像（每个版本）。织忆圣所搭建时、前作神居的手办屋（Hk1Hall）到场后都走这里。
+    /// 准备全部石像（每个版本）。织忆圣所搭建时、前作神居的手办屋（Hk1Hall）到场后都走这里。先用画好的图（StatuePictures，0.26.1），没有图的才雕。
     /// 0.10.8（PR #2）：先从磁盘缓存读回（StatueCarver.Restore），读不回来的才借动作帧包现雕、雕完还包。
     /// carved：每个版本的石像一有（读回或雕成）就调一次，手办屋用它一尊一尊换上，不用黑幕等全部做完；
     /// 圣所搭建时本来就挡着黑幕，不传。传了 carved 时每帧花的时间压得更低（人这时已经能走动）。
@@ -1162,8 +1162,28 @@ internal static class Sanctum
     internal static IEnumerator CarveAllRoutine(Func<bool> alive, Action<BossDef>? carved = null)
     {
         StatueCarver.BeginSession();
-        var owners = new Dictionary<string, List<BossDef>>(StringComparer.Ordinal);
+        // 画好的图：每个版本用候选里第一张有图的。全都有图时，下面的读缓存、借动作帧、现雕都没有事做。
+        var pictures = new Dictionary<string, List<BossDef>>(StringComparer.Ordinal);
         foreach (BossDef v in StatueCatalog.All.SelectMany(d => d.Variants))
+        {
+            string? key = CarvedStatue(v) == null ? ArtCandidates(v, null).Select(c => c.Key).FirstOrDefault(StatuePictures.Has) : null;
+            if (key == null)
+            {
+                continue;
+            }
+            if (!pictures.TryGetValue(key, out var bosses))
+            {
+                pictures.Add(key, bosses = new List<BossDef>());
+            }
+            bosses.Add(v);
+        }
+        yield return StatueCarver.LoadPictures(pictures.Keys.ToArray(), alive, carved == null ? null : key => pictures[key].ForEach(carved));
+        if (!alive())
+        {
+            yield break;
+        }
+        var owners = new Dictionary<string, List<BossDef>>(StringComparer.Ordinal);
+        foreach (BossDef v in StatueCatalog.All.SelectMany(d => d.Variants).Where(v => CarvedStatue(v) == null))
         {
             foreach ((string key, _) in ArtCandidates(v, null))
             {

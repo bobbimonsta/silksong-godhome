@@ -69,6 +69,7 @@ try {
     foreach ($j in 'bosses', 'kit', 'pantheons', 'hk1') { Check ($released.ContainsKey("plugins/data/$j.json")) "release archive has data/$j.json" }
     Check (@($released.Keys | Where-Object { $_ -like 'plugins/languages/*.json' }).Count -gt 0) 'release archive has languages/*.json'
     Check ($released.ContainsKey('plugins/music/godhome.mp3')) 'release archive has music/godhome.mp3'
+    Check ($released.ContainsKey('plugins/data/statues.json') -and @($released.Keys | Where-Object { $_ -like 'plugins/statues/*.png' }).Count -gt 0) 'release archive has data/statues.json and statues/*.png'
     if ($fail.Count -gt 0) { throw "release archive is incomplete: $($fail -join '; ')" }
     $dll = Join-Path $plugins 'Godhome.dll'
     $pv = [Diagnostics.FileVersionInfo]::GetVersionInfo($dll).ProductVersion

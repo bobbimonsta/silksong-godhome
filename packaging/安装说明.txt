@@ -43,7 +43,7 @@ Windows 版游戏里，圣所也放前作的连战转场，这一小段素材随
 先装好 BepInEx 5 和上面三个前置插件，再把压缩包里的 BepInEx 文件夹合并到游戏目录（Windows 和 Hollow Knight Silksong.exe 同层，macOS 和 Hollow Knight Silksong.app 同层，Linux 和 Hollow Knight Silksong 同层）。
 自己装前置插件时，每个包在 BepInEx\plugins 里建一个文件夹，把包里最外层的 dll、manifest.json（macOS 上 UnitySceneRepacker 还需 libunityscenerepacker.dylib，Linux 上还需 libunityscenerepacker.so）和 plugins 文件夹里的东西都放进去
 （例如 DataManager：Silksong.DataManager.dll、manifest.json 和 languages 文件夹放在一起）。
-装好以后是：BepInEx\plugins\Godhome\Godhome.dll（旁边有 data、languages、music 三个文件夹）。
+装好以后是：BepInEx\plugins\Godhome\Godhome.dll（旁边有 data、languages、music、statues 四个文件夹）。
 用 r2modman / Gale 等管理器的：先在管理器里装好前置，再把 BepInEx\plugins\Godhome 整个文件夹放进那个配置的 BepInEx\plugins（切勿与游戏目录里另一份 Godhome.dll 并存）。
 
 【开始玩】
@@ -60,7 +60,7 @@ Windows 版游戏里，圣所也放前作的连战转场，这一小段素材随
 前置插件和 BepInEx 留着（别的模组可能也在用）。神居存档还在原来的存档槽里，不要了可以在游戏里删掉。
 
 【说明】
-- 压缩包里附带一小段《空洞骑士》的素材（连战转场的特效和音效，在 Godhome.dll 里），归 Team Cherry 所有；除此之外不含游戏文件。一键安装只从 thunderstore.io 下载上面列出的前置，并核对 SHA-256 校验和、包名与版本。
+- 压缩包里附带一小段《空洞骑士》的素材（连战转场的特效和音效，在 Godhome.dll 里），归 Team Cherry 所有；石像图（statues 文件夹）是照丝之歌的 Boss 原画用 AI 重画的；除此之外不含游戏文件。一键安装只从 thunderstore.io 下载上面列出的前置，并核对 SHA-256 校验和、包名与版本。
 - 调试功能默认关闭，不用管配置文件里 [Debug] 那一段。
 - 还没手动实测的：几位 Boss 的入场点离 Boss 很近（进场时可能马上被撞到）；寡妇要按特殊挑战才开打。
 - 模式选择里没有「织忆圣所」：多半是 BepInEx 没启动。装了 MelonLoader 的，它在的时候游戏只启动 MelonLoader（0.7 起它还会盖掉
@@ -120,7 +120,7 @@ the game folder (next to Hollow Knight Silksong.exe on Windows, Hollow Knight Si
 own folder in BepInEx\plugins and put the DLLs, manifest.json (plus libunityscenerepacker.dylib on macOS or libunityscenerepacker.so on Linux for UnitySceneRepacker) from the top of its package together with the contents of its
 plugins folder there (for DataManager: Silksong.DataManager.dll, manifest.json and the languages folder).
 You should end up with
-BepInEx\plugins\Godhome\Godhome.dll (plus the data, languages and music folders).
+BepInEx\plugins\Godhome\Godhome.dll (plus the data, languages, music and statues folders).
 With r2modman / Gale or another manager: install the dependencies there, then copy the whole BepInEx\plugins\Godhome folder into that profile's BepInEx\plugins (make sure only one copy of Godhome.dll exists).
 
 Play
@@ -143,7 +143,8 @@ game if you no longer want it.
 
 Notes
 - The archive includes one small piece of Hollow Knight material (the effects and sounds of the transitions
-  between fights, inside Godhome.dll), which belongs to Team Cherry. Apart from that it contains no game
+  between fights, inside Godhome.dll), which belongs to Team Cherry. The statue pictures (statues folder)
+  were repainted with AI from Silksong's boss art. Apart from that it contains no game
   files. The installer downloads only the dependencies listed above, from
   thunderstore.io, and verifies each package's SHA-256 checksum, name and version.
 - Debug features are off by default; ignore the [Debug] section of the config file.

@@ -137,6 +137,7 @@ public partial class GodhomePlugin : BaseUnityPlugin, ISaveDataMod<GodhomeSaveDa
         GodhomeSave.LoadKit(Path.Combine(PluginDir, "data", "kit.json"));
         // 前作神居：雕像怎么合并、特殊雕像、五扇门接哪个万神殿（要在雕像表、万神殿表之后读）。
         Hk1Hall.Load(Path.Combine(PluginDir, "data", "hk1.json"));
+        StatuePictures.Load(PluginDir);
         PatchAll();
         // 神居战斗音乐（music/godhome.mp3）：设置开着就先读进来。
         GodhomeMusic.Install(this);

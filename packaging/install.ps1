@@ -158,10 +158,10 @@ function Invoke-Retry([scriptblock]$action, [int]$tries = 6) {
     }
 }
 
-# 看着像织忆圣所自己的文件（相对插件文件夹）：Godhome.dll 等、data\*.json、languages\*.json、music\*.mp3。
+# 看着像织忆圣所自己的文件（相对插件文件夹）：Godhome.dll 等、data\*.json、languages\*.json、music\*.mp3、statues\*.png。
 # 只用在“压缩包直接解压在游戏里、清单外多出来的文件”上：像的挪到备份（不删），不像的留着。
 function Test-GodhomeFileName([string]$rel) {
-    return $rel -match '^(Godhome\.(dll|pdb|xml|files\.sha256)|manifest\.json|icon\.png|README\.(md|txt)|CHANGELOG\.md|data\\[^\\]+\.json|languages\\[^\\]+\.json|music\\[^\\]+\.mp3)$'
+    return $rel -match '^(Godhome\.(dll|pdb|xml|files\.sha256)|manifest\.json|icon\.png|README\.(md|txt)|CHANGELOG\.md|data\\[^\\]+\.json|languages\\[^\\]+\.json|music\\[^\\]+\.mp3|statues\\[^\\]+\.png)$'
 }
 
 # ───────────────────────────── 这个安装包 ─────────────────────────────

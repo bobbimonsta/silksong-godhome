@@ -189,14 +189,28 @@ internal static class StatueDiskCache
     private static void CheckOldBuilds(string dirPath)
     {
         string current = Directory.GetParent(dirPath)!.FullName;
-        if (Interlocked.Exchange(ref lastCleanedBuild, current) == current)
+        if (Interlocked.Exchange(ref lastCleanedBuild, current) != current)
         {
-            return;
+            Clean(new DirectoryInfo(current).Parent!, current);
         }
+    }
+
+    /// <summary>石像都有画好的图、不用缓存了：现在这种雕法的目录也一样清（同样要超过 StaleDays 天没动过）。</summary>
+    internal static void CleanUnused(string dirPath)
+    {
+        DirectoryInfo root = Directory.GetParent(dirPath)!.Parent!;
+        if (root.Exists && Interlocked.Exchange(ref lastCleanedBuild, "") != "")
+        {
+            Clean(root, null);
+        }
+    }
+
+    private static void Clean(DirectoryInfo root, string? current)
+    {
         try
         {
             DateTime cutoff = DateTime.UtcNow.AddDays(-StaleDays);
-            foreach (var build in new DirectoryInfo(current).Parent!.EnumerateDirectories())
+            foreach (var build in root.EnumerateDirectories())
             {
                 if (build.FullName == current || build.LastWriteTimeUtc >= cutoff || !IsOurs(build.Name)
                     || (build.Attributes & FileAttributes.ReparsePoint) != 0)

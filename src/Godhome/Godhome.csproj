@@ -70,6 +70,8 @@
       <Binaries Include="../../data/*.json" LocalDir="data" PackDir="plugins/data" />
       <!-- [Godhome] 神居战斗音乐（GodhomeMusic 读 music/godhome.mp3） -->
       <Binaries Include="music/*.mp3" LocalDir="music" PackDir="plugins/music" />
+      <!-- [Godhome] 画好的石像（StatuePictures 读，表在 data/statues.json） -->
+      <Binaries Include="statues/*.png" LocalDir="statues" PackDir="plugins/statues" />
     </ItemGroup>
     <PropertyGroup>
       <ThunderstoreDir>$(ProjectDir)/thunderstore</ThunderstoreDir>

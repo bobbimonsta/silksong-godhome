@@ -12,6 +12,8 @@ New-Item -ItemType Directory -Force $buildOut | Out-Null
 try {
     "---- 雕法编号检查 / carve revision check"
     & (Join-Path $PSScriptRoot 'check-carve-revision.ps1')
+    "---- 石像的图 / statue pictures"
+    & (Join-Path $PSScriptRoot 'check-statues.ps1')
     "---- Release 构建 / release build"
     $csproj = Join-Path $Godhome.Root 'src/Godhome/Godhome.csproj'
     $log = dotnet build $csproj -c Release "-p:SilksongPluginsFolder=$buildOut" -v:minimal 2>&1
@@ -31,15 +33,17 @@ try {
     $name = "Godhome-LoomOfRecollection-$ver"
     $root = Join-Path $stage $name
     $plug = Join-Path $root 'BepInEx/plugins/Godhome'
-    New-Item -ItemType Directory -Force (Join-Path $plug 'data'), (Join-Path $plug 'languages'), (Join-Path $plug 'music') | Out-Null
+    New-Item -ItemType Directory -Force (Join-Path $plug 'data'), (Join-Path $plug 'languages'), (Join-Path $plug 'music'), (Join-Path $plug 'statues') | Out-Null
     Copy-Item $dll $plug
     Copy-Item (Join-Path $built 'data/*.json') (Join-Path $plug 'data')
     Copy-Item (Join-Path $built 'languages/*.json') (Join-Path $plug 'languages')
     # 神居战斗音乐（GodhomeMusic 读 music/godhome.mp3）。
     Copy-Item (Join-Path $built 'music/*.mp3') (Join-Path $plug 'music')
+    # 画好的石像（StatuePictures，表在 data/statues.json）。
+    Copy-Item (Join-Path $built 'statues/*.png') (Join-Path $plug 'statues')
     # 数据表、语言表、音乐和源码里的应该一模一样（构建时复制的就是它们）：两边的文件列表一样、每个文件的 hash 一样
     # （Codex 审计 0.10.3：以前只核对三个表，漏了 hk1.json，也不管多出来的、少了的）。
-    foreach ($pair in @(@('data', 'data', '*.json'), @('languages', 'src/Godhome/languages', '*.json'), @('music', 'src/Godhome/music', '*.mp3'))) {
+    foreach ($pair in @(@('data', 'data', '*.json'), @('languages', 'src/Godhome/languages', '*.json'), @('music', 'src/Godhome/music', '*.mp3'), @('statues', 'src/Godhome/statues', '*.png'))) {
         $d, $srcDir, $filter = $pair[0], (Join-Path $Godhome.Root $pair[1]), $pair[2]
         $src = @(Get-ChildItem $srcDir -Filter $filter -File | ForEach-Object Name | Sort-Object)
         $got = @(Get-ChildItem (Join-Path $plug $d) -Filter $filter -File | ForEach-Object Name | Sort-Object)

@@ -10,7 +10,7 @@ using Object = UnityEngine.Object;
 namespace Godhome;
 
 /// <summary>
-/// [Godhome] 把 Boss 的图鉴立绘“雕”成石像。
+/// [Godhome] 大厅里的石像。有画好的图（StatuePictures）就直接用；没有的才把 Boss 的图鉴立绘“雕”成石像。
 ///
 /// 前作的神居雕像是每个 Boss 专门画的石雕精灵，丝之歌没有这套美术。所以用丝之歌自己的图鉴立绘在运行时雕：
 /// - 读像素（主线程）：图集贴图不可读，先用 GPU 把整页拷进临时 RenderTexture，再只读回这张精灵占的那一块。
@@ -76,7 +76,7 @@ internal static class StatueCarver
     /// <summary>这次搭建雕了几尊、失败几尊、几轮、用时（日志、巡视用）。</summary>
     internal static string Note { get; private set; } = "";
 
-    private static int sessOk, sessFailed, sessRounds, sessLoaded;
+    private static int sessOk, sessFailed, sessRounds, sessLoaded, sessPictures;
     private static float sessStart;
 
     /// <summary>这次搭建用的磁盘缓存目录（StatueDiskCache；定不下来是 null，这次不读不写磁盘，照样现雕）。</summary>
@@ -94,7 +94,7 @@ internal static class StatueCarver
     /// <summary>一次搭建开始雕（可能分几轮调 CarveAll）。</summary>
     internal static void BeginSession()
     {
-        sessOk = sessFailed = sessRounds = sessLoaded = 0;
+        sessOk = sessFailed = sessRounds = sessLoaded = sessPictures = 0;
         sessStart = Time.realtimeSinceStartup;
         if (cacheDark != Dark)
         {
@@ -115,8 +115,13 @@ internal static class StatueCarver
 
     internal static void EndSession()
     {
-        Note = $"石像 / statues carved: {sessOk}，磁盘读取 / disk hits {sessLoaded}，失败 / failed {sessFailed}，{sessRounds} 轮 / round(s)，{Time.realtimeSinceStartup - sessStart:0.00}s，缓存共 / cached {cache.Count}";
+        Note = $"石像 / statues: 画好的图 / pictures {sessPictures}，现雕 / carved {sessOk}，磁盘读取 / disk hits {sessLoaded}，失败 / failed {sessFailed}，{sessRounds} 轮 / round(s)，{Time.realtimeSinceStartup - sessStart:0.00}s，缓存共 / cached {cache.Count}";
         GodhomePlugin.Log.LogInfo($"[Godhome] {Note}");
+        if (sessOk + sessLoaded == 0 && diskDirectory is string dir)
+        {
+            // 全都有画好的图：以前雕好、存在磁盘上的用不着了。
+            Task.Run(() => StatueDiskCache.CleanUnused(dir));
+        }
     }
 
     internal static int Count => made.Count;
@@ -126,6 +131,49 @@ internal static class StatueCarver
 
     /// <summary>已经雕好的石像（没雕过或没雕成返回 null，不在这里同步雕）。石头换了（前作神居用不了、退回圣所）不算雕好。</summary>
     internal static Sprite? Get(string? key) => key != null && cacheDark == Dark && cache.TryGetValue(key, out Sprite? s) ? s : null;
+
+    /// <summary>
+    /// 用画好的图（StatuePictures）。读文件在后台线程，解码、建贴图在主线程：人能走动时（loaded 不是 null）一帧一张，黑幕下一帧最多 30 毫秒。
+    /// 每有一张调一次 loaded。读不到、解不开的不算错，调用方接着现雕。
+    /// </summary>
+    internal static IEnumerator LoadPictures(string[] keys, Func<bool> alive, Action<string>? loaded)
+    {
+        if (keys.Length == 0)
+        {
+            yield break;
+        }
+        var read = Task.Run(() => StatuePictures.Read(keys));
+        while (!read.IsCompleted)
+        {
+            yield return null;
+        }
+        float frameStart = Time.realtimeSinceStartup;
+        foreach ((string key, byte[] png) in read.Result)
+        {
+            if (!alive())
+            {
+                yield break;
+            }
+            try
+            {
+                if (Get(key) == null)
+                {
+                    cache[key] = CreateSprite(key, StatuePictures.Decode(key, png, cacheDark));
+                    sessPictures++;
+                }
+                loaded?.Invoke(key);
+            }
+            catch (Exception e)
+            {
+                GodhomePlugin.Log.LogWarning($"[Godhome] 石像的图用不了 / statue picture failed: {key}: {e.Message}");
+            }
+            if (loaded != null || Time.realtimeSinceStartup - frameStart >= 0.03f)
+            {
+                yield return null;
+                frameStart = Time.realtimeSinceStartup;
+            }
+        }
+    }
 
     /// <summary>
     /// 从磁盘缓存读回这些键的石像（0.10.8，PR #2：雕一次要几秒，重启游戏以后不用重雕）。读文件、校验在后台线程
