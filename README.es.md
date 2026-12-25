@@ -88,7 +88,7 @@ El instalador busca el juego en tus bibliotecas de Steam, instala BepInEx y los 
 
 Necesitas (el instalador se encarga):
 
-- *Hollow Knight: Silksong* 1.1.33339 (la actualización de Sea of Sorrow) o posterior (probado en la 1.1.33404). Para la versión antigua 1.0.30000, usa la 0.14.0 del mod original.
+- *Hollow Knight: Silksong* 1.1.33339 (la actualización de Sea of Sorrow) o posterior (probado en la 1.1.33502). Para la versión antigua 1.0.30000, usa la 0.14.0 del mod original.
 - BepInEx 5 (`silksong_modding-BepInExPack_Silksong` 1.0.3)
 - Plugins necesarios (en Thunderstore): `silksong_modding-DataManager` 1.2.2, `silksong_modding-I18N` 1.1.1 y `jakobhellermann-UnitySceneRepacker` 0.3.0
 - Para usar el Hogar de Dioses original, instala *Hollow Knight* en el mismo PC. Las instalaciones de Steam se detectan solas; si no, pon la carpeta de *Hollow Knight* en `Experimental.Hk1GameDir`, dentro de `BepInEx\config\local.silksong.godhome.cfg`.
@@ -100,6 +100,7 @@ Necesitas (el instalador se encarga):
 - **No quiero el Hogar de Dioses de Hollow Knight.** Pon `Experimental.Hk1Godhome` en `false` en la configuración para usar el santuario del Telar hecho con recursos de Silksong.
 - **¿Afecta a mis partidas normales?** No. El modo solo funciona en su propia partida; en las demás el mod no cambia nada.
 - **Veo nombres en inglés aunque el juego está en español.** Comprueba que el idioma del juego es español y que existe `languages/es.json` junto a `Godhome.dll`. Si acabas de cambiar el idioma y algo sigue en inglés, reinicia el juego.
+- **¿El mod se conecta a internet?** Una vez cada vez que inicias el juego pregunta a GitHub si hay una versión más nueva de este fork y, si la hay, lo indica en dos líneas pequeñas bajo el número de versión, abajo a la izquierda del menú principal. Solo lee la página pública de versiones y no envía partidas ni datos personales. Pon `General.CheckForUpdates` en `false` en la configuración y no se conectará nunca.
 - **¿Cómo informo de un problema?** Si es de la traducción, abre una [incidencia en este fork](../../issues). Si es del funcionamiento del mod, comprueba primero si también pasa en inglés y, en ese caso, avisa en el [repositorio original](https://github.com/passionsugar/silksong-godhome/issues) con el archivo `BepInEx\LogOutput.log`.
 
 ## Compilar desde el código
@@ -159,4 +160,4 @@ La compilación nunca se lanza con *pull requests*: solo con código que ya est�
 
 ## Licencia
 
-MIT, ver [`LICENSE`](LICENSE). © 2026 passionsugar (mod original); traducción al español y cambios de este fork bajo la misma licencia. *Hollow Knight*, *Hollow Knight: Silksong* y sus recursos pertenecen a Team Cherry y no están cubiertos por la licencia MIT. El mod incluye un pequeño fragmento de material de *Hollow Knight*: los efectos y sonidos de las transiciones entre combates (`src/Godhome/Hk1/gg_battle_transitions.bundle.gz`, integrado en `Godhome.dll`), que se usan en el santuario del Telar o, si no se puede leer la copia de tu propio *Hollow Knight*, solo en la versión de Windows del juego. Aparte de eso, este repositorio y los archivos de las versiones no contienen archivos de los juegos. Las capturas solo están para mostrar qué hace el mod.
+MIT, ver [`LICENSE`](LICENSE). © 2026 passionsugar (mod original); traducción al español y cambios de este fork bajo la misma licencia. *Hollow Knight*, *Hollow Knight: Silksong* y sus recursos pertenecen a Team Cherry y no están cubiertos por la licencia MIT. El mod incluye un pequeño fragmento de material de *Hollow Knight*: los efectos y sonidos de las transiciones entre combates (`src/Godhome/Hk1/gg_battle_transitions.bundle.gz`, integrado en `Godhome.dll`), que se usan en el santuario del Telar o, si no se puede leer la copia de tu propio *Hollow Knight*, solo en la versión de Windows del juego. Las imágenes de las estatuas (`src/Godhome/statues/`) se han repintado con IA a partir de las ilustraciones de los jefes de *Hollow Knight: Silksong*, al estilo de las estatuas de *Hollow Knight*. Aparte de eso, este repositorio y los archivos de las versiones no contienen archivos de los juegos. Las capturas solo están para mostrar qué hace el mod.

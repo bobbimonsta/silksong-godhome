@@ -73,6 +73,7 @@
     "BINDING_OPTION_TOOLS":  "Herramientas",
     "BINDING_OPTION_CREST":  "Blasón",
     "BINDING_OPTION_DESC":  "Herramientas: no se pueden usar herramientas. Blasón: se sellan casi todas las ranuras. Se aplica a partir del siguiente desafío.",
+    "UPDATE_NOTICE":  "Telar de Memorias {0}\nNueva versión {1} en GitHub",
     "BIND_NONE":  "Ninguno",
     "HK1_DLG_KNIGHT_STATUE_1":  "Ni bicho, ni bestia, ni dios.",
     "HK1_DLG_KNIGHT_STATUE_2":  "El vacío hecho forma.",
