@@ -110,11 +110,12 @@
 
 | Boss | 原版 Boss 前 | 神居版 |
 |---|---|---|
-| 卢戈利 | 敲锣、锣升上去，第 1 波两只小蟑螂厨子，再等 3 秒 | `skipWaves` 第 1 波；锣收掉（`deactivate`），`Gong Hit Reaction` 的 `Hit Wait` 只留锁门，直接到 `Start Battle`；`battleDelay` 0.1；`Entry Antic` 用 `wait` 改成 0.6 秒（0.25.4） |
-| 格洛 | 前 5 波泥沼怪、蚊子、摆锤陷阱 | `skipWaves` 第 1–5 波，停用格洛 `Fake Battle End` 中的 `FreezeMoment` 和播放时缓音效的 `PlayAudioEvent`，保留跃出水面的音效和等待 |
+| 卢戈利 | 敲锣、锣升上去，第 1 波两只小蟑螂厨子，再等 3 秒 | `skipWaves` 第 1 波；锣收掉（`deactivate`），`Gong Hit Reaction` 的 `Hit Wait` 只留锁门，直接到 `Start Battle`。开战和波次各等 0.15 秒，保留原版 2 秒管道抖动，给玩家时间躲开虫团 |
+| 格洛 | 前 5 波泥沼怪、蚊子、摆锤陷阱 | `skipWaves` 第 1–5 波，停用格洛 `Fake Battle End` 中的 `FreezeMoment` 和播放时缓音效的 `PlayAudioEvent`。开战等 0.1 秒，`Fake Battle End` 的等待缩至 0.7 秒并立即播放破水提示音，`Entry Antic` 保留 1.6 秒水面预兆 |
 | 鸦虫教父 | 开灯、弹“鸦人法庭”、全场吼叫，前 5 波鸦人陪审员，再等 2 秒 | `skipWaves` 第 1–5 波；`Battle Start` 用 `goto` 走 `Enter` → `Lights Up`（0.4 秒）→ `Crowd Idle` → 开战；`battleDelay` 0.1；教父 `BG Idle` 的 BATTLE START → `Emerge Antic`（0.25.4） |
+| 恐怖之爪 | 前 3 波劫掠者，开战等 1 秒，最终波再等 2.75 秒 | 跳过前三波，玩家可操作时给调查区发 `REFIGHT`。开战和最终波各等 0.75 秒，约 1.5 秒时开始抖动，原版苏醒和战吼照常播放 |
 | 育母 | 前 3 波石板蝇 | `skipWaves` 第 1–3 波 |
-| 失缚怨魂 | `Boss Scene::Control` 先空等、弹名字、打尸壳（First Slasher → P2），再晃地面、吸走头饰 | `goto`：`Idle` 的 ENTER → `P3 Shake` → `Boss Phase 1`，`P3 Shake` 只留调亮和静音；收掉 `Conductor Headpiece`；名字用 `title` 改在 Boss 的 `Tele In` 弹（0.25.3） |
+| 失缚怨魂 | `Boss Scene::Control` 先空等、弹名字、打尸壳（First Slasher → P2），再晃地面、吸走头饰 | `goto`：`Idle` 的 ENTER → `P3 Shake` → `Boss Phase 1`，`P3 Shake` 调亮和静音后给玩家 1.5 秒准备工具，之后才开始钻地。收掉 `Conductor Headpiece`，名字在 `Tele In` 弹出 |
 | 卡梅莉塔 | `Battle Dance` 里开 4 波猎手，自己在背景跳舞 | `goto`：`Battle Roar End` 的 FINISHED → `Launch In Antic` |
 
 查过、不用改的：壳王卡汗（入场门本来就在 Boss 房，前面 4 个房间的杂兵战不经过）；失心加蒙德（进场步骤已经关掉 `Pre Garmond`）；监工兄弟（`Intro Minions` 在开战时收到 `LEAVE` 离场，战斗中的小怪是 Boss 叫的）；其余 Boss 场景里波次以外的敌人都是 Boss 的召唤、陷阱或房间里本来就有的敌人。清单用 `tools/wave_scan.py` 从场景导出离线列出来（见第 3 节）。
@@ -125,6 +126,10 @@
 
 - 加蒙德 & 扎扎：每回 `Idle`（`Check Spar Unalert`）、急停转身（`Check Spar Unalert 2`）看人还在不在 `Garmond Scene/Spar Unalert Range` 里，不在就 `UNALERT` → `Citadel Unalart Idle`（回满血、无敌、2 秒后走回原位）→ `Cit WalkTo` → `Cit NPC`，邀请切磋的对话 NPC 重新打开，玩家要重新对话、从满血再打（0.13.1 玩家报：连战里掉下平台吃了一次刺，上来就变成交谈）。神居版两处 `UNALERT` 都用 `goto` 改成在范围里的去向（`Sing Capture?`、`Chase Target`）。万神殿自检在这一场开打以后、打赢之前，站到范围外、再掉进刺坑各测一次（`Debugging/DebugTools.Spar.cs`）。
 - 沙克拉：`Unalert Control` 要人连续 3 秒在场地外的 `Unalert Range` 里才结束切磋（Greymoor_08_mapper 的场景导出），没有玩家报过，没改。
+
+### 1.10 髓骨洞窟的颅骨暴君
+
+一门、五门和髓骨洞窟雕像共用 `skull_tyrant`，保留 750 血。入场门放在 (92.5, 15.6)，在头骨左侧的平地上。进场前清除唤醒和入侵标记，玩家就位 0.5 秒后向 `Behaviour` 的 `State Check` 发 `WAKE`。玩家已唤醒时跳过。以该事件确认开战，保留原版起跳和战吼。`Protect From Below` 仍由游戏控制织针攻击范围。骸底镇入侵版保留为单独的雕像挑战。
 
 ## 2. 表的格式（`data/bosses.json` 每个 Boss 的 `arena` 段）
 
@@ -160,11 +165,12 @@
 }
 ```
 
+- `enter[].waitForInput` 为 `true` 时，玩家就位且能操作后才开始该步的 `delay`。边陲守望者和恐怖之爪同时停用原版的近身触发，避免在转场中提前开战。守望者在玩家可操作 0.4 秒后收到 `WAKE`，接着经过原版的 `Refight Pause`（1 秒）和 `Away`（0.1 秒），约 1.5 秒时开始震沙，再过 0.9 秒钻出。
 - `enter[].skipWhen` 列出表明原生流程已推进的状态名（可用 `|` 分隔）。等待 `when` 时一旦观察到其中之一，就继续下一步。加蒙德的原生冲锋和神居补发的冲锋事件共用这个判断。
 - `actionDisable` 按 `name` 停用指定 `state` 内唯一匹配的动作，保留其余动作和跳转。找不到或匹配多个时不改。补丁加 `"pantheonOnly": true` 时只在万神殿生效。例如黑寡妇的 `Final Bind Burst` 在连战中跳过 `AddSilk` 的 100 丝奖励，雕像单挑照旧。
 - `title`（0.25.3）：第一次进 `state` 时弹出 Boss 名字（游戏自己的 `DisplayBossTitle`，靠右），`name` 写名字的文本键（例如 `WARD_BOSS`）。插在状态的最后面，Boss 的画面在同一帧里已经打开；这个状态以后再走到不会重复弹。原来弹名字的状态要用 `goto` 跳过，不然会弹两次。
-- `wait`（0.25.4）：把 `state` 里唯一一个启用的 `Wait` 改成 `float` 秒（要大于 0）。完全不等用 `actionDisable` 停用它：`Wait` 写 0 会当场跳走，排在它后面的动作都不执行。
-- `battleDelay`（0.25.4）：`path` 上的 `BattleScene` 开战前的等待（`battleStartPause`）和每一波的出场延迟（`startDelay`）最多 `float` 秒，原来更短的不动。写了 `title` 或 `battleDelay` 的 Boss，自检会核对名字在进场 3 秒内弹出、弹的时候 Boss 已现身；调试开着时每场的名字都记一行 `Boss 名字 / boss title`，写明进场后多少秒。
+- `wait`（0.25.4）：把 `state` 里唯一一个启用的 `Wait` 改成 `float` 秒（要大于 0）。可选 `audioDelay` 指定同一状态里唯一启用的 `AudioPlayerOneShotSingle` 的播放延迟，须大于等于 0 且小于等待时间。配置了它就要两个动作都匹配才修改。完全不等用 `actionDisable` 停用它：`Wait` 写 0 会当场跳走，排在它后面的动作都不执行。
+- `battleDelay`（0.25.4）：`path` 上的 `BattleScene` 开战前的等待（`battleStartPause`）和每一波的出场延迟（`startDelay`）最多 `float` 秒，原来更短的不动。写了 `title` 或 `battleDelay` 的 Boss，自检默认检查 3 秒内弹名。可以用 `debug.titleWindow` 逐场指定最早和最晚时间。两种检查都要求弹名时 Boss 已现身。
 - `actionFirst` 和 `actionLast` 在一个状态内移动指定的已启用动作，保留其余动作的相对顺序。`holdInput` 在列出的演出状态内向角色申请独立输入锁，状态退出或本场清理时释放。
 - `arena.health` 按 `bossObjects` 中的名字给当前场景实例指定开场 HP。场景加载时会同步设置原生回满值，百分比阶段线由游戏在 FSM 启动时计算。顶层 `hp` 记录原作数值。
 - `hpCheck` 修改指定状态内 `CompareHP` 的比较值 `threshold`，沿用原来的比较符和跳转事件。如果原比较值来自 FSM 变量，`name` 填该变量名，覆盖仅作用于这一次比较。写入 `heal` 时，同一状态下的 `HealthManager.AddHP` 会使用该回复量和 `threshold` 上限。
