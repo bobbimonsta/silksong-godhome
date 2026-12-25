@@ -1196,10 +1196,10 @@ internal static class Sanctum
         Tk2dArt.Lease? lease = Tk2dArt.Begin();
         try
         {
-            HashSet<string> groups = Tk2dGroupsNeeded();
-            if (groups.Count > 0)
+            HashSet<string> collections = Tk2dNeeded();
+            if (collections.Count > 0)
             {
-                yield return Tk2dArt.Load(lease, groups, alive);
+                yield return Tk2dArt.Load(lease, collections, alive);
             }
             if (!alive())
             {
@@ -1213,10 +1213,10 @@ internal static class Sanctum
         }
     }
 
-    /// <summary>要借哪些组的动作帧包：每个版本排在“已经雕成的那个”前面的 tk2d 候选（优先的还没雕成就再试）。</summary>
-    private static HashSet<string> Tk2dGroupsNeeded()
+    /// <summary>要借哪些动作帧（“组/集合名”）：每个版本排在“已经雕成的那个”前面的 tk2d 候选（优先的还没雕成就再试）。</summary>
+    private static HashSet<string> Tk2dNeeded()
     {
-        var groups = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var needed = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (StatueDef d in StatueCatalog.All)
         {
             foreach (BossDef v in d.Variants)
@@ -1229,12 +1229,12 @@ internal static class Sanctum
                     }
                     if (key.StartsWith(Tk2dPrefix, StringComparison.Ordinal))
                     {
-                        groups.Add(key.Substring(Tk2dPrefix.Length).Split('/')[0]);
+                        needed.Add(key.Substring(Tk2dPrefix.Length, key.LastIndexOf('/') - Tk2dPrefix.Length));
                     }
                 }
             }
         }
-        return groups;
+        return needed;
     }
 
     /// <summary>

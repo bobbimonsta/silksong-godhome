@@ -140,6 +140,7 @@ public partial class GodhomePlugin : BaseUnityPlugin, ISaveDataMod<GodhomeSaveDa
         PatchAll();
         // 神居战斗音乐（music/godhome.mp3）：设置开着就先读进来。
         GodhomeMusic.Install(this);
+        UpdateNotice.Install(this);
         gameObject.AddComponent<ModeController>();
         gameObject.AddComponent<LoomUI>();
         GodhomeConfig.DebugMode.SettingChanged += (_, _) => EnsureDebugRuntime();

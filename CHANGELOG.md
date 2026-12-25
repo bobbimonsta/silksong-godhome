@@ -2,6 +2,16 @@
 
 Newest first. Release archives and full notes: https://github.com/passionsugar/silksong-godhome/releases
 
+## 0.26.0 (2026-12-25)
+
+- **The statues look like Hollow Knight's.** They are drawn the way the statues in Hollow Knight's Hall of Gods are painted: solid black bodies, a dark outline, and broad pale brush strokes along the lit edges. The flat grey, embossed look is gone. The Loom's own statue gallery uses the same style. The statues are also sharper.
+- **New version notice.** When a newer version is out on GitHub, two small lines under the version number at the bottom left of the main menu say so, in the game's own lettering. The mod asks GitHub once each time the game starts, and only reads the public release page. If you are offline, nothing shows. To turn it off, set `General.CheckForUpdates` to `false` in `BepInEx\config\local.silksong.godhome.cfg`.
+- **Carving no longer freezes the picture.** Because the look changed, all statues are carved again once, on your first visit after this update. That now happens in the background while you walk around.
+
+- **雕像换成一代的质感。** 照着《空洞骑士》手办屋的雕像重新画：身体纯黑，外面一圈黑描边，迎光的边上是宽宽的灰白笔触。以前那种灰扑扑、像压花的样子没有了。织忆圣所的长廊也是同一种画法。石像也更清晰了。
+- **有新版本时会提示。** GitHub 上有更新的版本时，主菜单左下角的版本号下面会多两行小字，和游戏自己的字一样。模组每次开游戏问一次 GitHub，只读公开的发布页；没联网就什么都不显示。不想要的话，在 `BepInEx\config\local.silksong.godhome.cfg` 里把 `General.CheckForUpdates` 改成 `false`。
+- **雕石像不再卡画面。** 样子变了，所以更新后第一次进手办屋会把石像全部重雕一次。现在是在后台雕，你可以照常走动。
+
 ## 0.25.4 (2026-12-25)
 
 - **Disgraced Chef Lugoli comes down right away.** The gong used to ring by itself, and the boss took about ten seconds to arrive. The gong is gone now: the pipe shakes briefly, and the boss is down with its name in under two seconds. You start a little to the left instead of right under it.

@@ -73,6 +73,7 @@
     "BINDING_OPTION_TOOLS":  "Tools",
     "BINDING_OPTION_CREST":  "Crest",
     "BINDING_OPTION_DESC":  "Tools: tools fall silent. Crest: most slots are sealed. Applies from the next challenge.",
+    "UPDATE_NOTICE":  "Loom of Recollection {0}\nNew version {1} on GitHub",
     "BIND_NONE":  "None",
     "HK1_DLG_KNIGHT_STATUE_1":  "Not bug, nor beast, nor god.",
     "HK1_DLG_KNIGHT_STATUE_2":  "Void given form.",

@@ -79,6 +79,7 @@ internal static class GodhomeConfig
     internal static ConfigEntry<string> DebugProbe = null!;
     internal static ConfigEntry<BossMusicMode> BossMusic = null!;
     internal static ConfigEntry<ThirdBindingMode> ThirdBinding = null!;
+    internal static ConfigEntry<bool> CheckForUpdates = null!;
     internal static ConfigEntry<bool> DebugAudioMenuCheck = null!;
 
     internal static void Bind(ConfigFile cfg)
@@ -111,6 +112,10 @@ internal static class GodhomeConfig
             ThirdBinding.Value = ThirdBindingMode.Tools;
         }
         ThirdBinding.SettingChanged += (_, _) => PantheonMenu.ThirdBindingChanged();
+        CheckForUpdates = cfg.Bind("General", "CheckForUpdates", true,
+            "每次开游戏在后台问一次 GitHub 有没有新版本，有就在主菜单左下角的版本号下面写一行。只读公开的发布页，不发送存档或个人信息；关掉就完全不联网。改了下次开游戏生效。\n" +
+            "Ask GitHub once per game start whether a newer version is out and, if so, say so under the version number at the bottom left of the main menu. " +
+            "Only reads the public release page and sends no save or personal data; turn it off and the mod never goes online. Takes effect the next time the game starts.");
         Hk1Enabled = cfg.Bind("Experimental", "Hk1Godhome", true,
             "本机装了前作（空洞骑士）和 UnitySceneRepacker 插件时，大厅用前作的神居（前厅、手办屋、前厅屋顶），Boss 和万神殿都是本作的。" +
             "没装、找不到或打包失败时自动退回织忆圣所。改了要重启游戏。\n" +

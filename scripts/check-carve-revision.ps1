@@ -1,6 +1,6 @@
 ﻿# [Godhome] 打包前的检查：石像的雕法改了，StatueCarver.CarveRevision 有没有跟着加 1（0.25.4）。
 # 玩家的石像缓存只按这个编号分，不再按模组版本分。改了雕法却没加，玩家看到的还是旧石像。
-# 记录在 scripts\carve-revision.txt：编号 + 雕刻代码的摘要（StatueCarver.cs、Tk2dArt.cs，不算注释、空行、缩进）。
+# 记录在 scripts\carve-revision.txt：编号 + 雕刻代码的摘要（StatueCarver.cs、StatueStone.cs、Tk2dArt.cs，不算注释、空行、缩进）。
 # 用法：powershell -File scripts\check-carve-revision.ps1 [-Update]
 #   对不上时：雕出来的样子会变，就先把 CarveRevision 加 1；然后加 -Update 重新记。
 param([switch]$Update)
@@ -8,7 +8,7 @@ $ErrorActionPreference = 'Stop'
 $mode = Join-Path (Split-Path $PSScriptRoot -Parent) 'src/Godhome/Mode'
 $record = Join-Path $PSScriptRoot 'carve-revision.txt'
 
-$code = foreach ($f in 'StatueCarver.cs', 'Tk2dArt.cs') {
+$code = foreach ($f in 'StatueCarver.cs', 'StatueStone.cs', 'Tk2dArt.cs') {
     [IO.File]::ReadAllLines((Join-Path $mode $f), [Text.Encoding]::UTF8) | ForEach-Object { $_.Trim() } |
         Where-Object { $_ -and -not $_.StartsWith('//') -and $_ -notmatch 'const int CarveRevision' }
 }

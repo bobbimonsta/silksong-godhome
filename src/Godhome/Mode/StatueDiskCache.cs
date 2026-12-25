@@ -38,7 +38,7 @@ internal static class StatueDiskCache
 {
     /// <summary>
     /// 一份缓存的目录。同一种雕法（StatueCarver.CarveRevision）、同一个色彩空间雕出来的像素才一样；dark 是哪种石头。
-    /// 文件格式变了改 v1。0.25.3 及以前按插件 DLL 和游戏版本分，目录名是 32 位十六进制的摘要（见 AdoptOldBuild）。
+    /// 文件格式变了改 v1。0.25.3 及以前按插件 DLL 和游戏版本分，目录名是 32 位十六进制的摘要。
     /// </summary>
     internal static string DirectoryFor(string root, int carveRevision, string colorSpace, bool dark) =>
         Path.Combine(root, "Godhome", "statues", "v1", $"{CarvePrefix}{carveRevision}-{colorSpace}", dark ? "dark" : "light");
@@ -52,7 +52,7 @@ internal static class StatueDiskCache
     private const int MaxSide = 4096;
 
     /// <summary>
-    /// 别的目录（0.25.3 及以前每个版本一份、别的雕法编号）多久没动过就清掉（天）。每份约 30 MB，
+    /// 别的目录（0.25.3 及以前每个版本一份、别的雕法编号）多久没动过就清掉（天）。每份约 40 MB，
     /// 留几天只为来回切版本时不用重雕。
     /// </summary>
     private const int StaleDays = 3;
@@ -68,38 +68,6 @@ internal static class StatueDiskCache
     }
 
     private static string FileFor(string dir, string key) => Path.Combine(dir, DigestName(key) + ".rgba");
-
-    /// <summary>
-    /// 0.25.3 及以前每个版本一个目录。还没有自己的目录时，把最近用过的那一份改名接着用，返回它原来的名字；没有旧的、改不了名返回 null（照样现雕）。
-    /// 只在主线程、开始读写这个目录之前调。逐张的校验和照样核对，缺的、坏的只重雕那一张。
-    /// </summary>
-    internal static string? AdoptOldBuild(string dirPath)
-    {
-        try
-        {
-            DirectoryInfo current = Directory.GetParent(dirPath)!;
-            if (current.Exists || !current.Parent!.Exists)
-            {
-                return null;
-            }
-            DirectoryInfo? newest = current.Parent.EnumerateDirectories()
-                .Where(d => IsDigest(d.Name) && (d.Attributes & FileAttributes.ReparsePoint) == 0)
-                .OrderByDescending(d => d.EnumerateDirectories().Select(s => s.LastWriteTimeUtc).DefaultIfEmpty(DateTime.MinValue).Max())
-                .FirstOrDefault();
-            if (newest == null)
-            {
-                return null;
-            }
-            string name = newest.Name;
-            newest.MoveTo(current.FullName);
-            return name;
-        }
-        catch (Exception e)
-        {
-            Warn(e);
-            return null;
-        }
-    }
 
     /// <summary>读回这些键的石像（键 → 像素）。逐张校验：缺的、坏的不在结果里，调用方只重雕那一张。</summary>
     internal static Dictionary<string, StatuePixels> Read(string dir, IEnumerable<string> keys)

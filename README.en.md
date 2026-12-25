@@ -76,6 +76,7 @@ You need (the installer sets these up):
 - **I have *Hollow Knight*, but I still get the Loom sanctum.** Check that UnitySceneRepacker 0.3.0 is installed. If *Hollow Knight* is not in Steam's default location, set `Experimental.Hk1GameDir` in the config. If it still does not work, open an [issue](https://github.com/passionsugar/silksong-godhome/issues) with your `BepInEx\LogOutput.log`.
 - **I don't want Hollow Knight's Godhome.** Set `Experimental.Hk1Godhome` to `false` in the config to use the Loom sanctum built from Silksong's assets.
 - **Does it affect my normal saves?** No. The mode only works inside its own save; in your normal saves the mod changes nothing.
+- **Does the mod go online?** It asks GitHub once per game start whether a newer version is out, and if so shows two small lines under the version number at the bottom left of the main menu. It only reads the public release page and sends no save or personal data. Set `General.CheckForUpdates` to `false` in the config and it never goes online.
 - **How do I report a problem?** Close the game and open an [issue](https://github.com/passionsugar/silksong-godhome/issues) with `BepInEx\LogOutput.log` attached. Say which version you use, which boss and difficulty, and what happened right before (for example, you had just died, just won, or just paused). Screenshots help.
 
 ## Build from source
