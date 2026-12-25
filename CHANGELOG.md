@@ -7,6 +7,7 @@ Newest first. Release archives and full notes: https://github.com/passionsugar/s
 - **The Unravelled appears right away.** The name used to show in the corner long before the boss did. The waiting is gone: the ground shakes as soon as you arrive, and the boss and its name come up together. Applies to single fights and pantheons. Clear times are shorter by the time you no longer wait.
 
 - **失缚怨魂一进场就出来。** 以前右下角先出名字，过很久 Boss 才现身。现在这段等待去掉了：一进场地面就开始震，Boss 钻出来的同时弹出名字。单场和万神殿都生效。通关用时会少掉这段等待。
+
 ## 0.25.2 (2026-12-24)
 
 Hot spring and rest room fixes, and lower health for nine late bosses. Mostly a community contribution (PR #26 by TwilightLZH). Saves need no changes.
