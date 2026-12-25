@@ -2206,7 +2206,7 @@
         "cue": "Creepy Boss Main"
       },
       "arena": {
-        "$comment": "原版 Boss Scene::Control 进场后先打尸壳：First Slasher（1 只）→ P2（Slasher 1 + Slammer 1），清完才进 P3、Boss Phase 1 给 Conductor Boss 发 WAKE。神居版改跳转（重打走的 Encountered Start、初见走的 Boss Title，FINISHED 都直接到 P3 Pause），跳过这段前置尸壳；P3 数尸壳用的 Husks 子物体数这时本来就是 4。Boss 出场后的尸壳阶段（Twin Slammers、Enemy Phase）是 Boss 自己的阶段，不动。判胜在 Boss Scene::Control 的 Death Explode（Boss 爆开）：原版之后进 Silk Heart，要玩家捡起丝之心才到 Battle End，0.9.0 冒烟测试判胜写在 Battle End，Boss 打死了也一直没判胜。",
+        "$comment": "原版 Boss Scene::Control 进场后先打尸壳：First Slasher（1 只）→ P2（Slasher 1 + Slammer 1），清完才进 P3、Boss Phase 1 给 Conductor Boss 发 WAKE。神居版一进场就从 Idle 跳到 P3 Shake，再直接进 Boss Phase 1：前置尸壳、地面晃动、头饰被吸走都不演（0.25.3；以前名字先出来，Boss 过十几秒才现身）。P3 Shake 只留调亮场地（SetDarknessLevel 0）和音乐静音，等待、镜头晃动、地鸣的渐强（FadeAudio）和 Floor Quaker 停用；地鸣的 AudioPlaySimpleV2 要留着：它以零音量放起来，第二阶段的 P3 Shake 2 只调音量，不再播放；地上的头饰（Conductor Headpiece）收掉。名字改在 Boss 钻出来的 Tele In 弹（title 补丁）；Boss 自己钻地的 1.5 秒（Tele Antic Intro）保留。Boss 出场后的尸壳阶段（Twin Slammers、Enemy Phase）是 Boss 自己的阶段，不动。判胜在 Boss Scene::Control 的 Death Explode（Boss 爆开）：原版之后进 Silk Heart，要玩家捡起丝之心才到 Battle End，0.9.0 冒烟测试判胜写在 Battle End，Boss 打死了也一直没判胜。",
         "clearPersistent": [
           "Pipe_Vent_Hatch"
         ],
@@ -2225,17 +2225,56 @@
             "type": "goto",
             "path": "Boss Scene",
             "fsm": "Control",
-            "from": "Encountered Start",
-            "event": "FINISHED",
-            "to": "P3 Pause"
+            "from": "Idle",
+            "event": "ENTER",
+            "to": "P3 Shake"
+          },
+          {
+            "type": "actionDisable",
+            "path": "Boss Scene",
+            "fsm": "Control",
+            "state": "P3 Shake",
+            "name": "DoCameraShake"
+          },
+          {
+            "type": "actionDisable",
+            "path": "Boss Scene",
+            "fsm": "Control",
+            "state": "P3 Shake",
+            "name": "SetCollider"
+          },
+          {
+            "type": "actionDisable",
+            "path": "Boss Scene",
+            "fsm": "Control",
+            "state": "P3 Shake",
+            "name": "Wait"
+          },
+          {
+            "type": "actionDisable",
+            "path": "Boss Scene",
+            "fsm": "Control",
+            "state": "P3 Shake",
+            "name": "FadeAudio"
           },
           {
             "type": "goto",
             "path": "Boss Scene",
             "fsm": "Control",
-            "from": "Boss Title",
+            "from": "P3 Shake",
             "event": "FINISHED",
-            "to": "P3 Pause"
+            "to": "Boss Phase 1"
+          },
+          {
+            "type": "deactivate",
+            "path": "Boss Scene/Conductor Headpiece"
+          },
+          {
+            "type": "title",
+            "path": "Boss Scene/Conductor Boss",
+            "fsm": "Control",
+            "state": "Tele In",
+            "name": "WARD_BOSS"
           }
         ],
         "end": [

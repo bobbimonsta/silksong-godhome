@@ -43,6 +43,8 @@ internal static class Arena
     private static BossDef? boss;
     private static int tier;
     private static int serial;
+
+    internal static int Serial => serial;
     private static Action<string>? onBossesDead;
     private static Action? onComplete;
 
@@ -84,6 +86,8 @@ internal static class Arena
 
     /// <summary>进场后没暂停的时间（Watch 每帧累加；暂停时 ModeController.Update 不调 Watch）。</summary>
     private static float sinceEntered;
+
+    internal static float SinceEntered => sinceEntered;
 
     /// <summary>这一场赢不了（判胜装不上）：Watch 报一次，调用方回大厅。</summary>
     private static string? fatal;
@@ -955,6 +959,23 @@ internal static class Arena
                     }
                 }
                 return "ok";
+            case "title":
+            {
+                if (!f.Initialized)
+                {
+                    f.InitData();
+                }
+                FsmState? target = f.GetState(p.State);
+                if (target == null)
+                {
+                    return Bad($"没有状态 / no state '{p.State}'");
+                }
+                if (!target.Actions.Any(a => a is ArenaBossTitle))
+                {
+                    target.Actions = target.Actions.Append(new ArenaBossTitle(p.Name)).ToArray();
+                }
+                return "ok";
+            }
             case "actionDisable":
             case "actionFirst":
             case "actionLast":

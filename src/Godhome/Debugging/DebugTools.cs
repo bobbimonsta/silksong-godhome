@@ -1473,6 +1473,10 @@ internal sealed partial class DebugTools : MonoBehaviour
                     GodhomePlugin.Log.LogWarning($"[Godhome]   {b.Id}: {row.StartHow}（场地 / arena: {row.Entry}）");
                     LogDiagnostics(mc, b, scenes);
                 }
+                if (row.Start && TitleChecked(b) && mc.State == LoomState.Fight && Allowed())
+                {
+                    yield return Beating(TitleChecks(mc, shot, row));
+                }
                 if (row.Start)
                 {
                     yield return Wait(1.5f);
