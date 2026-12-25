@@ -158,8 +158,8 @@ internal sealed class ModeController : MonoBehaviour
     private void Awake()
     {
         Instance = this;
-        SceneManager.sceneLoaded += OnUnitySceneLoaded;
-        SceneManager.sceneUnloaded += OnUnitySceneUnloaded;
+        SceneEvents.Loaded += OnUnitySceneLoaded;
+        SceneEvents.Unloaded += OnUnitySceneUnloaded;
     }
 
     private void OnDestroy()
@@ -171,8 +171,8 @@ internal sealed class ModeController : MonoBehaviour
         }
         heroRecovery.Clear();
         UnhookRestUnloading();
-        SceneManager.sceneLoaded -= OnUnitySceneLoaded;
-        SceneManager.sceneUnloaded -= OnUnitySceneUnloaded;
+        SceneEvents.Loaded -= OnUnitySceneLoaded;
+        SceneEvents.Unloaded -= OnUnitySceneUnloaded;
     }
 
     /// <summary>这一场的编号（巡视用来确认还是同一场战斗）。</summary>

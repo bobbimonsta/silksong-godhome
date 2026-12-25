@@ -19,7 +19,7 @@
 
 1. 拍快照、按表改 PlayerData（`flags.defeated` 设 false、`flags.encountered` 设 true、`prerequisites`）、清持久记录（不变）。
 2. 以 `entry.scene` + **`door_dreamEnter`** 为入口切场景（`GameManager.BeginSceneTransition`）。
-3. `SceneManager.sceneLoaded`（物体 Awake 已跑、Start 没跑，人没放进来）：对这场战斗的每个场景（入口场景、宿主场景、附加的 Boss 场景）调 `Arena.Prepare`：
+3. `SceneManager.sceneLoaded`（物体 Awake 已跑、Start 没跑，人没放进来；经 `Mode/SceneEvents.cs` 收，别的模组在里面抛异常也收得到）：对这场战斗的每个场景（入口场景、宿主场景、附加的 Boss 场景）调 `Arena.Prepare`：
    - **入口场景**：建入场门 `door_dreamEnter`（见 1.3）。
    - **每个场景**：关出口（见 1.4）、关交互物体（见 1.5）、跳过 Boss 前的小怪波次（见 1.8）、按表打补丁（见第 2 节）。
    - **Boss 所在的场景**（`scene`；附加场景 Boss 就是附加场景）：建场地控制器（见 1.2）。
