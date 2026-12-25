@@ -114,7 +114,7 @@
 | 格洛 | 前 5 波泥沼怪、蚊子、摆锤陷阱 | `skipWaves` 第 1–5 波，停用格洛 `Fake Battle End` 中的 `FreezeMoment` 和播放时缓音效的 `PlayAudioEvent`，保留跃出水面的音效和等待 |
 | 鸦虫教父 | 前 5 波鸦人陪审员 | `skipWaves` 第 1–5 波 |
 | 育母 | 前 3 波石板蝇 | `skipWaves` 第 1–3 波 |
-| 失缚怨魂 | `Boss Scene::Control` 先打尸壳（First Slasher → P2） | `goto`：`Encountered Start` / `Boss Title` 的 FINISHED → `P3 Pause` |
+| 失缚怨魂 | `Boss Scene::Control` 先空等、弹名字、打尸壳（First Slasher → P2），再晃地面、吸走头饰 | `goto`：`Idle` 的 ENTER → `P3 Shake` → `Boss Phase 1`，`P3 Shake` 只留调亮和静音；收掉 `Conductor Headpiece`；名字用 `title` 改在 Boss 的 `Tele In` 弹（0.25.3） |
 | 卡梅莉塔 | `Battle Dance` 里开 4 波猎手，自己在背景跳舞 | `goto`：`Battle Roar End` 的 FINISHED → `Launch In Antic` |
 
 查过、不用改的：壳王卡汗（入场门本来就在 Boss 房，前面 4 个房间的杂兵战不经过）；失心加蒙德（进场步骤已经关掉 `Pre Garmond`）；监工兄弟（`Intro Minions` 在开战时收到 `LEAVE` 离场，战斗中的小怪是 Boss 叫的）；其余 Boss 场景里波次以外的敌人都是 Boss 的召唤、陷阱或房间里本来就有的敌人。清单用 `tools/wave_scan.py` 从场景导出离线列出来（见第 3 节）。
@@ -162,6 +162,7 @@
 
 - `enter[].skipWhen` 列出表明原生流程已推进的状态名（可用 `|` 分隔）。等待 `when` 时一旦观察到其中之一，就继续下一步。加蒙德的原生冲锋和神居补发的冲锋事件共用这个判断。
 - `actionDisable` 按 `name` 停用指定 `state` 内唯一匹配的动作，保留其余动作和跳转。找不到或匹配多个时不改。补丁加 `"pantheonOnly": true` 时只在万神殿生效。例如黑寡妇的 `Final Bind Burst` 在连战中跳过 `AddSilk` 的 100 丝奖励，雕像单挑照旧。
+- `title`（0.25.3）：第一次进 `state` 时弹出 Boss 名字（游戏自己的 `DisplayBossTitle`，靠右），`name` 写名字的文本键（例如 `WARD_BOSS`）。插在状态的最后面，Boss 的画面在同一帧里已经打开；这个状态以后再走到不会重复弹。原来弹名字的状态要用 `goto` 跳过，不然会弹两次。
 - `actionFirst` 和 `actionLast` 在一个状态内移动指定的已启用动作，保留其余动作的相对顺序。`holdInput` 在列出的演出状态内向角色申请独立输入锁，状态退出或本场清理时释放。
 - `arena.health` 按 `bossObjects` 中的名字给当前场景实例指定开场 HP。场景加载时会同步设置原生回满值，百分比阶段线由游戏在 FSM 启动时计算。顶层 `hp` 记录原作数值。
 - `hpCheck` 修改指定状态内 `CompareHP` 的比较值 `threshold`，沿用原来的比较符和跳转事件。如果原比较值来自 FSM 变量，`name` 填该变量名，覆盖仅作用于这一次比较。写入 `heal` 时，同一状态下的 `HealthManager.AddHP` 会使用该回复量和 `threshold` 上限。
