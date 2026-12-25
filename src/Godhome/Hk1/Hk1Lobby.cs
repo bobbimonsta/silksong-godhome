@@ -1339,7 +1339,7 @@ internal sealed class Hk1Dialogue : FsmStateAction
                 {
                     player.ForceWalkingSound = false;
                     if (!player.HasAnimationControl) player.StartAnimationControl();
-                    player.PreventCastByDialogueEnd();
+                    // 1.1.33502 的 PreventCastByDialogueEnd 写入 0.3 后没有倒计时，调用会一直挡住 CanCast 和挑战。
                     GodhomePlugin.Log.LogInfo($"[Godhome] 小骑士碑文已关闭 / Knight inscription closed: {Key} input={player.acceptingInput} pauseDisabled={PlayerData.instance.disablePause}");
                 }
             }

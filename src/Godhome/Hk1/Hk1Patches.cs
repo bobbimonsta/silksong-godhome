@@ -314,6 +314,28 @@ internal static class Hk1SceneGatePatch
 
 // ───────────────────────────── 雕像 ─────────────────────────────
 
+/// <summary>三形态展位同时显示三块原生奖牌，按拉杆顺序从左到右固定。隐藏和其他展位走前作逻辑。</summary>
+[HarmonyPatch(typeof(BossStatue), nameof(BossStatue.SetPlaquesVisible))]
+internal static class StatueTriplePlaquesPatch
+{
+    private static bool Prefix(BossStatue __instance, bool isEnabled)
+    {
+        Hk1Hall.Slot? s = Hk1Hall.SlotOf(__instance);
+        if (!isEnabled || s?.TriplePlaques == null)
+        {
+            return true;
+        }
+        __instance.lockedPlaque.enabled = false;
+        for (int i = 0; i < s.TriplePlaques.Length; i++)
+        {
+            BossStatueTrophyPlaque plaque = s.TriplePlaques[i];
+            plaque.gameObject.SetActive(true);
+            __instance.SetPlaqueState(Hk1Hall.CompletionOf(s.Def.Variants[i], s.UsingAlt), plaque, s.VariantPd(i));
+        }
+        return false;
+    }
+}
+
 /// <summary>雕像的完成情况读我们的记录（主展示物体上的版本）。</summary>
 [HarmonyPatch(typeof(BossStatue), nameof(BossStatue.StatueState), MethodType.Getter)]
 internal static class StatueStateGetPatch

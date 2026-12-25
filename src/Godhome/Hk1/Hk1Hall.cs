@@ -78,9 +78,14 @@ internal static class Hk1Hall
         public SpriteRenderer? AltArt;
         public string Pd = "";
         public string AltPd = "";
+        public BossStatueTrophyPlaque[]? TriplePlaques;
+
+        // 三形态的展示物体轮换，奖牌按形态固定。胜利后重新进屋时 Main/Alt 可能已交换。
+        public string VariantPd(int index) => "godhome_variant_" + Def.Variants[index].Id;
 
         /// <summary>当前露出来的这一形态对应的落牌键（供 BossStatue.Start 在对应奖牌上播落牌动画）。</summary>
-        public string ActivePd => UsingAlt && !string.IsNullOrEmpty(AltPd) ? AltPd : Pd;
+        public string ActivePd => TriplePlaques != null ? VariantPd(ShownIndex)
+            : UsingAlt && !string.IsNullOrEmpty(AltPd) ? AltPd : Pd;
 
         /// <summary>前作梦境版的那圈红光（BossStatueDreamToggle.litPieces）：露出来的不是第一个形态时亮。</summary>
         public GameObject? Glow;
@@ -632,6 +637,21 @@ internal static class Hk1Hall
                 st.dreamBossScene = PlaceholderBossScene();
             }
             st.dreamStatueStatePD = "godhome_alt_" + slot.Def.Id;
+            if (slot.Def.Variants.Count == 3)
+            {
+                // 前作每座都有左、中、右三块牌。断丝光晕最宽 1.78，缩到 0.55 倍后能并排放进约 3.14 宽的台座。
+                // 奖章中心在牌子轴心上方 0.5，缩放时保持三个奖章中心与其他展位等高。
+                const float scale = 0.55f;
+                const float spacing = 1.02f;
+                slot.TriplePlaques = new[] { st.altPlaqueL, st.regularPlaque, st.altPlaqueR };
+                for (int i = 0; i < slot.TriplePlaques.Length; i++)
+                {
+                    Transform t = slot.TriplePlaques[i].transform;
+                    Vector3 p = t.localPosition;
+                    t.localPosition = new Vector3((i - 1) * spacing, p.y + (1f - scale) * 0.5f, p.z);
+                    t.localScale = new Vector3(scale, scale, t.localScale.z);
+                }
+            }
         }
         else
         {
@@ -702,7 +722,7 @@ internal static class Hk1Hall
                 GodhomePlugin.Log.LogWarning($"[Godhome] 前作雕像 {slot.Name} 没有拉杆，只能打第一个版本 / no lever on this statue, only the first variant ({slot.Def.Id})");
             }
         }
-        // 换版本的动画放完：奖牌按新露出来的版本重新显示（三个版本的雕像两边的奖牌会换）。
+        // 换版本的动画放完，按各形态的记录刷新奖牌。
         st.OnStatueSwapFinished += () =>
         {
             if (st != null)

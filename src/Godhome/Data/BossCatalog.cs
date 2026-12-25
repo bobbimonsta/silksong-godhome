@@ -79,6 +79,9 @@ internal sealed class BossDef
     /// <summary>自检这个 Boss 最多等多少秒（0 = 用配置 Debug.SelfTestStepTimeout）。阶段多、演出长的 Boss 要更久。</summary>
     public float DebugTimeout;
 
+    /// <summary>自检中允许的亮名时间（从进场起算），只检查配置了这一项或缩短入场的战斗。</summary>
+    public (float Min, float Max)? DebugTitleWindow;
+
     /// <summary>自检秒杀：一击真正造成伤害后，等多少秒再打下一击（让倒地 / 换阶段的演出走完）。</summary>
     public float DebugKillInterval = 5f;
 
@@ -126,6 +129,9 @@ internal sealed class FsmStep
     public string Event = "";
     public string State = "";
     public float Delay;
+
+    /// <summary>仅用于 arena.enter，在玩家拿回操作后才开始这一步的延时。</summary>
+    public bool WaitForInput;
 
     /// <summary>
     /// debug.react / holdKill：FSM 当前状态是它时才执行（多个状态用 | 分隔）。
@@ -307,6 +313,9 @@ internal sealed class ArenaPatch
     /// <summary>hpCheck：同一状态里 HealthManager.AddHP(回复量, 上限) 的新回复量（表里的 heal，可以不写）；上限改成和血线一样。</summary>
     public int? HealAmount;
 
+    /// <summary>wait 可选项，连同等待时间一起调整同一状态内的单次音效延迟。</summary>
+    public float? AudioDelay;
+
     /// <summary>只在万神殿连战中应用，单场雕像保留原样。</summary>
     public bool PantheonOnly;
 
@@ -485,6 +494,18 @@ internal static class BossCatalog
             b.DebugKill = Steps(debug["kill"], id, "debug.kill");
             // 数值一律过 Num（不认 NaN / 无穷大）再限定范围（Codex 复审）：写成负数或极大值不会让流程卡住或立刻超时。
             b.DebugTimeout = Clamp(Num(debug["timeout"]), 0f, 900f, 0f);
+            if (debug["titleWindow"] is JToken window)
+            {
+                if (window is JArray pair && pair.Count == 2 && Num(pair[0]) is float min && Num(pair[1]) is float max
+                    && min >= 0f && min < max && max <= 20f)
+                {
+                    b.DebugTitleWindow = (min, max);
+                }
+                else
+                {
+                    GodhomePlugin.Log.LogWarning($"[Godhome] {id}: debug.titleWindow 要写 [最早, 最晚] 秒 / expected [min, max] within 0–20 s");
+                }
+            }
             b.DebugKillInterval = Clamp(Num(debug["killInterval"]), 0.5f, 60f, 5f);
             b.DebugAddRoots = Strings(debug["killAdds"]);
             b.DebugKillAdds = Bool(debug, "killAdds") || b.DebugAddRoots.Length > 0;
@@ -503,7 +524,7 @@ internal static class BossCatalog
     private static readonly HashSet<string> EntryKeys = new() { "scene" };
     private static readonly HashSet<string> MusicKeys = new() { "$comment", "replace", "own", "cue", "afterWaves" };
     private static readonly HashSet<string> ArenaKeys = new() { "$comment", "door", "face", "wake", "encountered", "patch", "skipWaves", "end", "enter", "keep", "challenge", "noAdditive", "hudGrace", "playerBounds", "sealAllExits", "fallRespawnY", "health", "clearPersistent" };
-    private static readonly HashSet<string> DebugKeys = new() { "$comment", "kill", "timeout", "killInterval", "killAdds", "react", "holdKill" };
+    private static readonly HashSet<string> DebugKeys = new() { "$comment", "kill", "timeout", "titleWindow", "killInterval", "killAdds", "react", "holdKill" };
 
     private static void Unknown(JObject? o, HashSet<string> known, string id, string prefix)
     {
@@ -554,6 +575,7 @@ internal static class BossCatalog
                 Event = Str(s, "event") ?? "",
                 State = Str(s, "state") ?? "",
                 Delay = Clamp(Num(s["delay"]), 0f, 60f, 0f),
+                WaitForInput = section == "arena.enter" && Bool(s, "waitForInput"),
                 When = Str(s, "when") ?? "",
                 SkipWhen = Str(s, "skipWhen") ?? "",
                 After = Clamp(Num(s["after"]), 0f, 60f, 0f),
@@ -721,6 +743,7 @@ internal static class BossCatalog
                 Name = Str(s, "name") ?? "",
                 HpThreshold = PositiveInt(s["threshold"]) ?? 0,
                 HealAmount = PositiveInt(s["heal"]),
+                AudioDelay = Num(s["audioDelay"]),
                 PantheonOnly = Bool(s, "pantheonOnly"),
                 Required = Bool(s, "required"),
             };
@@ -767,6 +790,8 @@ internal static class BossCatalog
                 "title" when p.State.Length == 0 || p.Name.Length == 0 => "title 要写 state 和 name（名字的文本键）",
                 "wait" or "battleDelay" when valueBad != null => $"{p.Type} 的 float 写错了",
                 "wait" when p.State.Length == 0 || p.ValueType != "float" || p.Value!.ToObject<float>() <= 0f => "wait 要写 state 和大于 0 的 float（秒）；完全不等用 actionDisable",
+                _ when s["audioDelay"] != null && (type != "wait" || p.AudioDelay is not float delay
+                    || delay < 0f || delay >= p.Value!.ToObject<float>()) => "audioDelay 只用于 wait，须非负且小于等待时间",
                 "battleDelay" when p.ValueType != "float" || p.Value!.ToObject<float>() < 0f => "battleDelay 要写不小于 0 的 float（秒）",
                 "holdInput" or "holdInvincible" when p.State.Length == 0 => $"{p.Type} 要写 state",
                 "hpCheck" when p.State.Length == 0 || p.HpThreshold == 0 || (s["heal"] != null && p.HealAmount == null)

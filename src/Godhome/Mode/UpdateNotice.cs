@@ -74,7 +74,7 @@ internal static class UpdateNotice
         }
         Newer = latest;
         // 从存档退回标题画面，主菜单是新建的，要重新加上。
-        SceneManager.sceneLoaded += (scene, _) =>
+        SceneEvents.Loaded += (scene, _) =>
         {
             if (scene.name == "Menu_Title")
             {

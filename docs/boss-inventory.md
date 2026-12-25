@@ -39,6 +39,7 @@
 | `music.own` | `true` = 这个 Boss 有自己专属的战斗曲（0.14.0 第 31 轮普查标的 15 个，例如蕾丝的 `LaceBattle`）。`Audio.BossMusic` 是全部时，没标的 Boss 开打前、打的时候放的有声音的曲子都换成神居战斗曲，标了的照放原版。借用别的 Boss 曲子的（监工兄弟、原初罪者、噬钟者）和放区域曲的不算 |
 | `debug.kill` | **只在调试自检里用**：对没有血量组件的 Boss 的“击杀”步骤 |
 | `debug.timeout / killInterval` | 自检这个 Boss 最多等几秒（默认用配置 `Debug.SelfTestStepTimeout`）；一击打空后隔几秒再打下一击（默认 5，让倒地 / 换阶段演出走完） |
+| `debug.titleWindow` | 自检时检查 Boss 现身并弹名的时间，填进场后的 `[最早秒数, 最晚秒数]`，范围 0 至 20 秒。 |
 | `debug.killAdds` | `true` 时自检顺便打掉战斗场景里不是 Boss 的敌人；写成路径数组时只打这些路径下的（场景要先清小怪才推进阶段的 Boss，例如失缚怨魂） |
 | `debug.react` | 条件反应：FSM 步骤加一个 `when`（多个状态用 `\|` 分隔），那个 FSM 正停在 `when` 状态、且停了 `after` 秒（默认 0）时才执行；每帧检查，同一步 1 秒内一次。例如幽影最后一段停在 `Parry Ready` 时替玩家发 `PARRY` |
 | `debug.holdKill` | 暂停秒杀的条件：`{path, fsm, when}`，那个 FSM 停在 `when` 状态时不打 Boss（自检的伤害不需要碰撞体，Boss 休眠、等场景时玩家本来打不到它） |
@@ -67,7 +68,7 @@
 | `fourth_chorus` | 第四圣咏团 | Fourth Chorus | Boss | 远野 | `Bone_East_08_boss_golem<br>← Bone_East_08` | `Bone_East_08 @ (78.0, 8.1)` | 500 | `defeatedSongGolem` |
 | `savage_beastfly` | 残暴的兽蝇（野兽教堂） | Savage Beastfly (Chapel of the Beast) | Boss | 猎者小径 | `Ant_19` | `Ant_19 @ (49.6, 35.6)` | 550 | `defeatedBoneFlyerGiant` |
 | `sister_splinter` | 碎裂者长姊 | Sister Splinter | Boss | 壳木林 | `Shellwood_18` | `Shellwood_18 @ (51.4, 9.6)` | 310 | `defeatedSplinterQueen` |
-| `skull_tyrant` | 颅骨暴君（髓骨洞窟） | Skull Tyrant (The Marrow) | Boss | 髓骨洞窟 | `Bone_15` | `Bone_15 @ (99.6, 15.6)` | 450 | `skullKingDefeated` |
+| `skull_tyrant` | 颅骨暴君（髓骨洞窟） | Skull Tyrant (The Marrow) | Boss | 髓骨洞窟 | `Bone_15` | `Bone_15 @ (92.5, 15.6)` | 450 | `skullKingDefeated` |
 | `widow` | 黑寡妇 | Widow | Boss | 钟心镇 | `Belltown_Shrine` | `Belltown_Shrine @ (54.4, 9.6)` | 360 | `spinnerDefeated` |
 | `great_conchflies` | 巨型螺蝇 | Great Conchflies | Boss | 风蚀长阶 | `Coral_11` | `Coral_11 @ (61.8, 15.6)` | 400 | `defeatedCoralDrillers` |
 | `moorwing` | 荒沼翼主 | Moorwing | Boss | 灰沼 | `Greymoor_08_boss<br>← Greymoor_08` | `Greymoor_08 @ (37.4, 7.0)` | 600 | `defeatedVampireGnatBoss` |

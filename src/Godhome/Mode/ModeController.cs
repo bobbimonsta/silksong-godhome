@@ -158,8 +158,8 @@ internal sealed class ModeController : MonoBehaviour
     private void Awake()
     {
         Instance = this;
-        SceneManager.sceneLoaded += OnUnitySceneLoaded;
-        SceneManager.sceneUnloaded += OnUnitySceneUnloaded;
+        SceneEvents.Loaded += OnUnitySceneLoaded;
+        SceneEvents.Unloaded += OnUnitySceneUnloaded;
     }
 
     private void OnDestroy()
@@ -171,8 +171,8 @@ internal sealed class ModeController : MonoBehaviour
         }
         heroRecovery.Clear();
         UnhookRestUnloading();
-        SceneManager.sceneLoaded -= OnUnitySceneLoaded;
-        SceneManager.sceneUnloaded -= OnUnitySceneUnloaded;
+        SceneEvents.Loaded -= OnUnitySceneLoaded;
+        SceneEvents.Unloaded -= OnUnitySceneUnloaded;
     }
 
     /// <summary>这一场的编号（巡视用来确认还是同一场战斗）。</summary>
@@ -2715,6 +2715,7 @@ internal sealed class ModeController : MonoBehaviour
             case LoomState.ToLobby:
                 if (Lobby.Is(scene))
                 {
+                    HeroRecovery.OnRoomEntered();
                     OnLobbyArrive(scene);
                 }
                 else if (++lobbyAttempts <= 3)
@@ -2764,6 +2765,7 @@ internal sealed class ModeController : MonoBehaviour
                         StartCoroutine(NextFrame(() => ReturnToLobby("unexpected scene / 进错场景", arenaFault: true)));
                         break;
                     }
+                    HeroRecovery.OnRoomEntered();
                     fightStart = Time.unscaledTime;
                     SetState(LoomState.Fight);
                     if (Run != null)
@@ -2825,6 +2827,7 @@ internal sealed class ModeController : MonoBehaviour
                     }));
                     break;
                 }
+                HeroRecovery.OnRoomEntered();
                 SaveGuard.SuppressLevelState = false;
                 SetState(LoomState.Rest);
                 SetDeathRespawnToLobby();
