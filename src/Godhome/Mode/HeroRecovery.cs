@@ -34,6 +34,45 @@ internal sealed class HeroRecovery
         return true;
     }
 
+    /// <summary>神居自动开战。只在换房到达时清理常驻主角身上遗留的挑战区和离场动作。</summary>
+    internal static void OnRoomEntered()
+    {
+        HeroController hero = HeroController.SilentInstance;
+        if (hero == null || !hero.isActiveAndEnabled || hero.cState.dead)
+        {
+            return;
+        }
+        try
+        {
+            foreach (PlayMakerFSM fsm in hero.GetComponents<PlayMakerFSM>())
+            {
+                if (fsm == null || !fsm.isActiveAndEnabled || fsm.FsmName != "Silk Specials")
+                {
+                    continue;
+                }
+                // 挑战区直接停用时不一定走 Exit。残留的标记会把下一次喊话发给已经不存在的剧情接收者。
+                var region = fsm.FsmVariables.FindFsmBool("In Challenge Region");
+                if (region != null && region.Value)
+                {
+                    region.Value = false;
+                    GodhomePlugin.Log.LogInfo("[Godhome] 清除上一房间的挑战区标记 / cleared stale challenge region");
+                }
+                // 这个状态只由 LEAVING SCENE 进入。换场打断 Silk Charge Recover 后收不到动画结束事件，
+                // 就回不到监听挑战的 Idle。只通知这个 FSM 走自己的取消流程，不广播、不接管主角。
+                if (fsm.ActiveStateName == "Silk Dash Cancel?")
+                {
+                    fsm.SendEvent("FSM CANCEL");
+                    GodhomePlugin.Log.LogInfo("[Godhome] 结束上一房间的丝冲退场 / cancelled stale silk dash exit");
+                }
+                return;
+            }
+        }
+        catch (Exception e)
+        {
+            GodhomePlugin.Log.LogWarning($"[Godhome] 恢复挑战动作失败 / taunt recovery failed: {e.Message}");
+        }
+    }
+
     internal void BeginFight(GameManager gm, int serial)
     {
         Clear();

@@ -1015,6 +1015,18 @@ internal static class Arena
                 {
                     return Bad($"状态里应有一个启用的 / expected one enabled 'Wait' (found {waits.Length})");
                 }
+                // 格洛的跃出提示音与等待同时开始计时。缩短等待却保留原延迟，离开状态时音效还没播放。
+                // 两个动作都匹配才一起改，游戏更新后找不到音效时保留原来的节奏。
+                if (p.AudioDelay is float delay)
+                {
+                    var sounds = target.Actions.OfType<HutongGames.PlayMaker.Actions.AudioPlayerOneShotSingle>()
+                        .Where(a => a.Enabled).ToArray();
+                    if (sounds.Length != 1)
+                    {
+                        return Bad($"状态里应有一个启用的 / expected one enabled 'AudioPlayerOneShotSingle' (found {sounds.Length})");
+                    }
+                    sounds[0].delay = delay;
+                }
                 string was = waits[0].time?.Value.ToString("0.##") ?? "-";
                 waits[0].time = p.Value!.ToObject<float>();
                 return $"ok（原来 / was {was} s）";
@@ -1440,8 +1452,7 @@ internal static class Arena
             float dt = ModeController.SteadyDelta;
             entryTime += dt;
             // 只有真能操作的帧才算接过输入（Codex 审查 0.10.9）：输入锁、交出控制、演出移动时不算。跳在空中也算。
-            if (hero.isHeroInPosition && hero.acceptingInput && !c.transitioning && !gm.IsInSceneTransition
-                && !hero.controlReqlinquished && !hero.IsInputBlocked() && !c.isInCutsceneMovement)
+            if (HasEntryInput(gm, hero))
             {
                 acceptedTime += dt;
                 inputOffTime = 0f;
@@ -1468,6 +1479,10 @@ internal static class Arena
             }
         }
     }
+
+    private static bool HasEntryInput(GameManager gm, HeroController hero) =>
+        hero.isHeroInPosition && hero.acceptingInput && !hero.cState.transitioning && !gm.IsInSceneTransition
+        && !hero.controlReqlinquished && !hero.IsInputBlocked() && !hero.cState.isInCutsceneMovement;
 
     private static readonly MethodInfo? BattleSceneEnter = AccessTools.Method(typeof(BattleScene), "OnTriggerEnter2D");
     private static readonly MethodInfo? TriggerEventEnter = AccessTools.Method(typeof(HutongGames.PlayMaker.Actions.Trigger2dEvent), "TriggerEnter2D");
@@ -1823,6 +1838,23 @@ internal static class Arena
         List<string> scenes = ModeController.ScenesOf(b);
         foreach (FsmStep s in b.Arena.Enter)
         {
+            // 人已经放到门口时，转场可能还收着操作。只等到首次可控，之后出招不重置倒计时。
+            if (s.WaitForInput)
+            {
+                while (same())
+                {
+                    HeroController hero = HeroController.SilentInstance;
+                    if (!Paused() && !hero.cState.isPaused && HasEntryInput(GameManager.UnsafeInstance, hero))
+                    {
+                        break;
+                    }
+                    yield return null;
+                }
+                if (!same())
+                {
+                    yield break;
+                }
+            }
             if (s.Delay > 0)
             {
                 yield return new WaitForSeconds(s.Delay);

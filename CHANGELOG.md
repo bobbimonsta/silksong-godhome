@@ -2,6 +2,14 @@
 
 Newest first. Release archives and full notes: https://github.com/passionsugar/silksong-godhome/releases
 
+## 0.26.2 (2026-12-26)
+
+- **Godhome works even when another mod fails as a room loads.** If another mod threw an error at that moment, Unity stopped telling everything after it that the room had loaded, including this mod and the game's own scripts. The pantheon doors kept shaking and would not open, empty spots offered "Talk" and led to a black screen, and the Hall of Gods was black or showed Hollow Knight's own bosses. (Issue #27) After dying in one of the memory arenas (Skarrsinger Karmelita, Crust King Khann, Nyleth, Clover Dancers, Palestag) the screen could stay black. Mods that keep a list of the game's sprite collections by name run into this in Hollow Knight's Godhome, because the two games share some names.
+- In a Godhome save, a mod that fails is now skipped and everything else still gets the message. `LogOutput.log` names the mod that failed. Your normal saves are left as they were.
+
+- **别的模组出错时，神居也能正常用。** 进房间的那一刻，如果别的模组出了错，Unity 就不再往后通知“房间加载好了”，我们和游戏自己的脚本都收不到。结果是：万神殿的门一直震动打不开，空白处能“交谈”、交互后黑屏，手办屋全黑或者还是一代的 Boss（issue #27）；在回忆类的场地（卡梅莉塔、壳王卡汗、尼莱斯、苜蓿舞者、苍白雄鹿）死了以后，画面可能一直是黑的。按名字登记游戏图集的模组，一进前作神居就容易这样，因为两代游戏有几个图集重名。
+- 现在在神居存档里，谁出错就只跳过谁，其余照常收到通知。`LogOutput.log` 里会写明是哪个模组出的错。普通存档不改动。
+
 ## 0.26.1 (2026-12-25)
 
 - **The statues are painted now.** In 0.26.0 they were drawn by the game from the lines of each boss's picture, and bosses with many fine lines turned into a tangle. All 55 statues have been repainted one by one (with AI, from Silksong's boss art) in the style of Hollow Knight's statues: black stone, a few soft light strokes, and faces you can recognise. Poses, sizes and places are the same as before.

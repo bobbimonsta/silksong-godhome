@@ -21,9 +21,10 @@ internal static class UpdateNotice
     private const string ObjectName = "Godhome Update Notice";
     private const int TimeoutSeconds = 10;
 
+    // [es] El fork en español mira sus propias versiones: instalar la del original quitaría la traducción.
     // 不写成 const：测试时换成连不上的地址，看离线时是不是安静。
-    private static string apiUrl = "https://api.github.com/repos/passionsugar/silksong-godhome/releases/latest";
-    private static string pageUrl = "https://github.com/passionsugar/silksong-godhome/releases/latest";
+    private static string apiUrl = "https://api.github.com/repos/bobbimonsta/silksong-godhome/releases/latest";
+    private static string pageUrl = "https://github.com/bobbimonsta/silksong-godhome/releases/latest";
 
     /// <summary>GitHub 上比装着的新的那个版本（没有、没查到 = null）。</summary>
     internal static Version? Newer { get; private set; }
@@ -74,7 +75,7 @@ internal static class UpdateNotice
         }
         Newer = latest;
         // 从存档退回标题画面，主菜单是新建的，要重新加上。
-        SceneManager.sceneLoaded += (scene, _) =>
+        SceneEvents.Loaded += (scene, _) =>
         {
             if (scene.name == "Menu_Title")
             {

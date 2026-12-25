@@ -139,6 +139,8 @@ public partial class GodhomePlugin : BaseUnityPlugin, ISaveDataMod<GodhomeSaveDa
         Hk1Hall.Load(Path.Combine(PluginDir, "data", "hk1.json"));
         StatuePictures.Load(PluginDir);
         PatchAll();
+        // 场景加载、卸载的通知：别的模组在里面出错也不能让我们收不到（issue #27）。
+        SceneEvents.Install(harmony!);
         // 神居战斗音乐（music/godhome.mp3）：设置开着就先读进来。
         GodhomeMusic.Install(this);
         UpdateNotice.Install(this);

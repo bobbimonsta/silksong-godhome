@@ -5,6 +5,43 @@ Original (inglés y chino): [CHANGELOG.md](CHANGELOG.md) · versiones de passion
 
 Cada sección empieza por `## x.y.z`: la Release en español de esa versión copia su texto tal cual.
 
+## 0.26.2 (2026-12-26)
+
+- **El Hogar de Dioses funciona aunque otro mod falle al cargar una sala.** Si otro mod daba un error en ese momento, Unity dejaba de avisar de que la sala había cargado a todo lo que venía después, incluidos este mod y los propios scripts del juego. Las puertas de los panteones temblaban sin abrirse, algunos huecos vacíos ofrecían «Hablar» y llevaban a una pantalla negra, y la Sala de los Dioses se veía en negro o mostraba los jefes de *Hollow Knight* (incidencia #27). Después de morir en una de las arenas de recuerdo (Karmelita, la Cantante Skarr; Rey de la Corteza Khann; Nyleth; Bailarines Trifolios; Palicierva), la pantalla podía quedarse en negro. A los mods que registran por nombre las colecciones de imágenes del juego les pasa en el Hogar de Dioses de *Hollow Knight*, porque los dos juegos comparten algunos nombres.
+- Ahora, en una partida del Hogar de Dioses, el mod que falla se omite y todo lo demás sigue recibiendo el aviso. `LogOutput.log` indica qué mod ha fallado. Tus partidas normales no se tocan.
+
+## 0.26.1 (2026-12-25)
+
+- **Las estatuas ahora están pintadas.** En la 0.26.0 el juego las dibujaba a partir de las líneas de la ilustración de cada jefe, y los jefes con muchas líneas finas acababan hechos un borrón. Las 55 estatuas se han repintado una a una (con IA, a partir de las ilustraciones de Silksong) al estilo de las estatuas de *Hollow Knight*: piedra negra, unos pocos trazos claros y suaves y rostros reconocibles. Posturas, tamaños y ubicaciones no cambian.
+- **Ya no se esculpe nada.** Las imágenes vienen con el mod, así que no hay que esperar en la primera visita a la Sala de los Dioses. La descarga es algo mayor, unos 9 MB en lugar de 7. Las estatuas esculpidas por versiones anteriores se borran de la caché a los pocos días.
+
+## 0.26.0 (2026-12-25)
+
+- **Las estatuas se parecen a las de *Hollow Knight*.** Se dibujan como las de su Sala de los Dioses: cuerpos de negro macizo, un contorno oscuro y anchas pinceladas claras en los bordes iluminados. Desaparece el aspecto gris, plano y como en relieve. La galería de estatuas del Telar usa el mismo estilo. Además, las estatuas se ven más nítidas.
+- **Aviso de versión nueva.** Cuando hay una versión más nueva en GitHub, lo dicen dos líneas pequeñas bajo el número de versión, abajo a la izquierda del menú principal, con la letra del propio juego. El mod pregunta a GitHub una vez cada vez que inicias el juego y solo lee la página pública de versiones. Sin conexión no aparece nada. Para desactivarlo, pon `General.CheckForUpdates` en `false` en `BepInEx\config\local.silksong.godhome.cfg`. En esta edición en español, el aviso mira las versiones de este fork.
+- **Esculpir ya no congela la imagen.** Como cambió el aspecto, todas las estatuas se vuelven a esculpir una vez, en tu primera visita tras actualizar. Ahora se hace en segundo plano mientras te mueves. (La 0.26.1 elimina este paso.)
+
+## 0.25.4 (2026-12-25)
+
+- **Lugoli, chef caída en desgracia, baja enseguida.** Antes el gong sonaba solo y la jefa tardaba unos diez segundos en llegar. Ya no hay gong: la tubería tiembla un momento y la jefa cae, con su nombre, en menos de dos segundos. Empiezas un poco más a la izquierda en vez de justo debajo.
+- **Padre Cuervón baja enseguida.** Se saltan el nombre del tribunal, el rugido del público antes del combate y la pausa posterior. El jefe aterriza y aparece su nombre unos dos segundos después de que llegues, en lugar de unos diez. Empiezas más lejos del punto donde cae.
+- **La Sala de los Dioses ya no se atasca tras una actualización.** Antes, cada versión nueva del mod o del juego volvía a esculpir todas las estatuas en tu primera visita. Ahora se conservan las que ya tienes, también las esculpidas por la 0.25.3 y anteriores, así que esta actualización tampoco las rehace.
+
+Los tiempos de ambos combates son más cortos porque desaparece la espera. Se aplica a combates sueltos y panteones.
+
+## 0.25.3 (2026-12-25)
+
+- **Los Desentrañados aparecen enseguida.** El nombre salía en la esquina mucho antes que el jefe. Se ha quitado la espera: el suelo tiembla en cuanto llegas y el jefe surge a la vez que su nombre. Se aplica a combates sueltos y panteones. Los tiempos son más cortos porque desaparece la espera.
+
+## 0.25.2 (2026-12-24)
+
+Arreglos en las aguas termales y la sala de descanso, y menos vida para nueve jefes del final. Es sobre todo una contribución de la comunidad (PR #26 de TwilightLZH). Las partidas no necesitan cambios.
+
+- **Capullo de sangre vital en las aguas termales de *Hollow Knight*.** Los golpes al capullo y a las semillas de vida podían fallar o no hacer nada. Ahora un golpe rompe el capullo y la zona de impacto de las semillas sigue su animación.
+- **Sala de descanso sin *Hollow Knight*.** Ahora entras de pie junto al banco en vez de despertar sentado en él, y conservas la sangre vital y lo que tu blasón haya acumulado. La vida y la seda se rellenan al llegar, y las herramientas rojas como en las aguas termales. Lo demás, como la Máscara fracturada, se repone al sentarte, lo que sigue eliminando la sangre vital.
+- **Contador de fragmentos de caparazón.** Si abrías el inventario mientras el contador subía, volvía a subir en el siguiente banco, incluso con 800. Ahora solo muestra lo que has ganado de verdad.
+- **Menos vida para nueve jefes**, en combates sueltos y panteones. Vuelven al valor del juego base: Nyleth 1500 → 1250, Rey de la Corteza Khann 1800 → 1650, Karmelita 1700 → 1500, Vigilante de la frontera 1000 → 900, Lace perdida 2100 → 1800, Garra Pavorosa 1250 → 1100. Siguen por encima: Gran Madre Seda 2000 → 1800 entre sus seis fases y Bailarines Trifolios 750 → 650 por fase. Queda por debajo: Abersham 1000 → 850. Los cambios de fase se ajustan en proporción.
+
 ## 0.25.1 (2026-12-22)
 
 Cambios en los panteones, casi todos de una contribución de la comunidad (PR #25 de TwilightLZH). Las partidas no necesitan cambios.
