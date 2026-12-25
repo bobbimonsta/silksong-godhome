@@ -81,9 +81,9 @@
 
 | id | 名称 | 英文名 | 类型 | 地区 | 场景 | 入场门 door_dreamEnter | 血量 | 击败标记 |
 |---|---|---|---|---|---|---|---|---|
-| `lugoli` | 失格大厨卢戈利 | Disgraced Chef Lugoli | Boss | 罪途 | `Dust_Chef` | `Dust_Chef @ (41.9, 36.6)` | 600 | `defeatedRoachkeeperChef` |
+| `lugoli` | 失格大厨卢戈利 | Disgraced Chef Lugoli | Boss | 罪途 | `Dust_Chef` | `Dust_Chef @ (35.2, 36.6)` | 600 | `defeatedRoachkeeperChef` |
 | `groal` | 伟大的格洛 | Groal The Great | Boss | 腐汁泽 | `Shadow_18` | `Shadow_18 @ (56.5, 12.5)` | 650 | `DefeatedSwampShaman` |
-| `crawfather` | 鸦虫教父 | Crawfather | Boss | 灰沼 | `Room_CrowCourt_02` | `Room_CrowCourt_02 @ (35.2, 22.6)` | 1300 | `defeatedCrowCourt` |
+| `crawfather` | 鸦虫教父 | Crawfather | Boss | 灰沼 | `Room_CrowCourt_02` | `Room_CrowCourt_02 @ (40.2, 22.6)` | 1300 | `defeatedCrowCourt` |
 | `father_of_the_flame` | 炽焰之父 | Father of the Flame | Boss | 火灵竹丛 | `Belltown_08` | `Belltown_08 @ (59.0, 10.0)` | ? | `defeatedWispPyreEffigy` |
 | `voltvyrm` | 伏特维姆 | Voltvyrm | Boss | 卡拉卡沙川 | `Coral_29` | `Coral_29 @ (170.0, 25.6)` | 550 | `defeatedZapCoreEnemy` |
 | `raging_conchfly` | 狂暴的螺蝇 | Raging Conchfly | Boss | 卡拉卡沙川 | `Coral_27` | `Coral_27 @ (22.3, 34.6)` | 820 | `defeatedCoralDrillerSolo` |

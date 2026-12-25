@@ -10,6 +10,8 @@ $stage = Join-Path ([IO.Path]::GetTempPath()) ('godhome_pkg_' + [guid]::NewGuid(
 $buildOut = Join-Path $stage 'build'
 New-Item -ItemType Directory -Force $buildOut | Out-Null
 try {
+    "---- 雕法编号检查 / carve revision check"
+    & (Join-Path $PSScriptRoot 'check-carve-revision.ps1')
     "---- Release 构建 / release build"
     $csproj = Join-Path $Godhome.Root 'src/Godhome/Godhome.csproj'
     $log = dotnet build $csproj -c Release "-p:SilksongPluginsFolder=$buildOut" -v:minimal 2>&1

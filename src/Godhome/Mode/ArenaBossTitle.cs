@@ -15,8 +15,6 @@ internal sealed class ArenaBossTitle : DisplayBossTitle
     private readonly int fight = Arena.Serial;
     private bool shown;
 
-    /// <summary>最近一次弹名字：哪一场、进场后多少秒、弹的时候 Boss 的画面开没开（自检用，见 DebugTools.Title.cs）。</summary>
-    internal static (int Fight, float After, bool Visible) Last { get; private set; } = (-1, 0f, false);
 
     internal ArenaBossTitle(string key)
     {
@@ -35,8 +33,6 @@ internal sealed class ArenaBossTitle : DisplayBossTitle
         }
         shown = true;
         base.OnEnter();
-        bool visible = Fsm?.GameObject is GameObject go && go.GetComponent<Renderer>() is Renderer r && r.enabled && go.activeInHierarchy;
-        Last = (fight, Arena.SinceEntered, visible);
-        GodhomePlugin.Log.LogInfo($"[Godhome] Boss 名字 / boss title {bossTitle.Value}：进场后 / {Arena.SinceEntered:0.00} s after entering，Boss {(visible ? "已现身 / visible" : "还没现身 / not visible yet")}");
+
     }
 }

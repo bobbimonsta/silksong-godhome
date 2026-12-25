@@ -105,14 +105,14 @@
 
 要求：原版 Boss 出场前要先打几波小怪的，神居版一律去掉，进去就打 Boss（2026-11-24 定）。Boss 出场后它自己叫来的小怪（召唤、阶段里的杂兵）是 Boss 的招式，不动。两种做法，都写在表里，运行时不猜：
 
-- **`BattleScene` 的波次**（`arena.skipWaves`，写要跳过的 `BattleWave` 物体路径）：加载时从所属 `BattleScene` 的 `waves` 表里拿掉。`BattleScene` 开战从 `waves[0]` 开始、清完一波按表开下一波，数剩下的敌人也只数表里的波（BattleScene.cs：`DoStartBattle` → `StartWave(0)`、`WaveEnd`、`DoCheckEnemiesNew`），所以拿掉以后开战第一波就是 Boss 那一波（原版的出场延迟 `startDelay` 照旧）。波次物体本身不删、也不靠关它（别的组件还引用它，例如卢戈利的 `ActivateIfPlayerdataFalse` 会在 `Start` 里重新激活它），只把它下面的敌人关掉；含 Boss 物体的波、拿掉后一波不剩的，不跳并报错。日志写 `跳过波次 / skip wave`。
+- **`BattleScene` 的波次**（`arena.skipWaves`，写要跳过的 `BattleWave` 物体路径）：加载时从所属 `BattleScene` 的 `waves` 表里拿掉。`BattleScene` 开战从 `waves[0]` 开始、清完一波按表开下一波，数剩下的敌人也只数表里的波（BattleScene.cs：`DoStartBattle` → `StartWave(0)`、`WaveEnd`、`DoCheckEnemiesNew`），所以拿掉以后开战第一波就是 Boss 那一波（原版的出场延迟 `startDelay` 照旧，要缩短用 `battleDelay` 补丁）。波次物体本身不删、也不靠关它（别的组件还引用它，例如卢戈利的 `ActivateIfPlayerdataFalse` 会在 `Start` 里重新激活它），只把它下面的敌人关掉；含 Boss 物体的波、拿掉后一波不剩的，不跳并报错。日志写 `跳过波次 / skip wave`。
 - **FSM 自己管的前置小怪**：用 `goto` 补丁改跳转，从小怪段之前直接跳到 Boss 出场那一步。
 
 | Boss | 原版 Boss 前 | 神居版 |
 |---|---|---|
-| 卢戈利 | 第 1 波两只小蟑螂厨子 | `skipWaves` 第 1 波 |
+| 卢戈利 | 敲锣、锣升上去，第 1 波两只小蟑螂厨子，再等 3 秒 | `skipWaves` 第 1 波；锣收掉（`deactivate`），`Gong Hit Reaction` 的 `Hit Wait` 只留锁门，直接到 `Start Battle`；`battleDelay` 0.1；`Entry Antic` 用 `wait` 改成 0.6 秒（0.25.4） |
 | 格洛 | 前 5 波泥沼怪、蚊子、摆锤陷阱 | `skipWaves` 第 1–5 波，停用格洛 `Fake Battle End` 中的 `FreezeMoment` 和播放时缓音效的 `PlayAudioEvent`，保留跃出水面的音效和等待 |
-| 鸦虫教父 | 前 5 波鸦人陪审员 | `skipWaves` 第 1–5 波 |
+| 鸦虫教父 | 开灯、弹“鸦人法庭”、全场吼叫，前 5 波鸦人陪审员，再等 2 秒 | `skipWaves` 第 1–5 波；`Battle Start` 用 `goto` 走 `Enter` → `Lights Up`（0.4 秒）→ `Crowd Idle` → 开战；`battleDelay` 0.1；教父 `BG Idle` 的 BATTLE START → `Emerge Antic`（0.25.4） |
 | 育母 | 前 3 波石板蝇 | `skipWaves` 第 1–3 波 |
 | 失缚怨魂 | `Boss Scene::Control` 先空等、弹名字、打尸壳（First Slasher → P2），再晃地面、吸走头饰 | `goto`：`Idle` 的 ENTER → `P3 Shake` → `Boss Phase 1`，`P3 Shake` 只留调亮和静音；收掉 `Conductor Headpiece`；名字用 `title` 改在 Boss 的 `Tele In` 弹（0.25.3） |
 | 卡梅莉塔 | `Battle Dance` 里开 4 波猎手，自己在背景跳舞 | `goto`：`Battle Roar End` 的 FINISHED → `Launch In Antic` |
@@ -163,6 +163,8 @@
 - `enter[].skipWhen` 列出表明原生流程已推进的状态名（可用 `|` 分隔）。等待 `when` 时一旦观察到其中之一，就继续下一步。加蒙德的原生冲锋和神居补发的冲锋事件共用这个判断。
 - `actionDisable` 按 `name` 停用指定 `state` 内唯一匹配的动作，保留其余动作和跳转。找不到或匹配多个时不改。补丁加 `"pantheonOnly": true` 时只在万神殿生效。例如黑寡妇的 `Final Bind Burst` 在连战中跳过 `AddSilk` 的 100 丝奖励，雕像单挑照旧。
 - `title`（0.25.3）：第一次进 `state` 时弹出 Boss 名字（游戏自己的 `DisplayBossTitle`，靠右），`name` 写名字的文本键（例如 `WARD_BOSS`）。插在状态的最后面，Boss 的画面在同一帧里已经打开；这个状态以后再走到不会重复弹。原来弹名字的状态要用 `goto` 跳过，不然会弹两次。
+- `wait`（0.25.4）：把 `state` 里唯一一个启用的 `Wait` 改成 `float` 秒（要大于 0）。完全不等用 `actionDisable` 停用它：`Wait` 写 0 会当场跳走，排在它后面的动作都不执行。
+- `battleDelay`（0.25.4）：`path` 上的 `BattleScene` 开战前的等待（`battleStartPause`）和每一波的出场延迟（`startDelay`）最多 `float` 秒，原来更短的不动。写了 `title` 或 `battleDelay` 的 Boss，自检会核对名字在进场 3 秒内弹出、弹的时候 Boss 已现身；调试开着时每场的名字都记一行 `Boss 名字 / boss title`，写明进场后多少秒。
 - `actionFirst` 和 `actionLast` 在一个状态内移动指定的已启用动作，保留其余动作的相对顺序。`holdInput` 在列出的演出状态内向角色申请独立输入锁，状态退出或本场清理时释放。
 - `arena.health` 按 `bossObjects` 中的名字给当前场景实例指定开场 HP。场景加载时会同步设置原生回满值，百分比阶段线由游戏在 FSM 启动时计算。顶层 `hp` 记录原作数值。
 - `hpCheck` 修改指定状态内 `CompareHP` 的比较值 `threshold`，沿用原来的比较符和跳转事件。如果原比较值来自 FSM 变量，`name` 填该变量名，覆盖仅作用于这一次比较。写入 `heal` 时，同一状态下的 `HealthManager.AddHP` 会使用该回复量和 `threshold` 上限。

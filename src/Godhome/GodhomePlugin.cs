@@ -210,7 +210,7 @@ public partial class GodhomePlugin : BaseUnityPlugin, ISaveDataMod<GodhomeSaveDa
     private static readonly HashSet<string> DebugOnlyPatches = new(StringComparer.Ordinal)
     {
         nameof(PuppetPatch), nameof(PromoAspectPatch), nameof(FadeSceneInTrace), nameof(ArrivalDamagePatch), nameof(TopGateTrace),
-        nameof(ScreenFaderTrace), nameof(ScreenFaderActionTrace),
+        nameof(ScreenFaderTrace), nameof(ScreenFaderActionTrace), nameof(BossTitleTrace),
         nameof(HazardRespawnTrace), nameof(TakeDamageTrace), nameof(SceneTransitionTrace),
     };
 

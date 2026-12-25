@@ -90,11 +90,12 @@ internal static class StatueCarver
     private static Task? diskWrite;
 
     /// <summary>
-    /// 这份插件 DLL 的标识（模块的 MVID：每次编译出来都不一样，同一个 DLL 永远一样）。磁盘缓存按它分目录。
-    /// PR #2 原来按版本号（GodhomePlugin.Version）分：同一个版本号下改了雕刻代码，读到的还是旧石像，要手动删缓存
-    /// （审查 PR #2 时指出）。按 DLL 分就不会：玩家装的每个版本各一份，开发时每次编译一份（旧的由 StatueDiskCache 清）。
+    /// 雕法的编号，磁盘缓存按它分目录。**改了雕出来的样子（这个文件、Tk2dArt 取画的办法）就加 1**，不然玩家看到的还是旧石像；
+    /// scripts\check-carve-revision.ps1 记着这两个文件的摘要，打包时对不上会停下来提醒。
+    /// 0.25.3 及以前按插件 DLL 和游戏版本分：每次更新模组或游戏，第一次进手办屋都要把全部石像重雕一遍、卡十几秒（玩家反馈，0.25.4 改）。
+    /// 游戏更新也不重雕：键是 Boss 的画的名字，更新很少改旧 Boss 的画；真改了，这里加 1。
     /// </summary>
-    private static readonly string BuildStamp = typeof(StatueCarver).Module.ModuleVersionId.ToString("N");
+    private const int CarveRevision = 1;
 
     /// <summary>一次搭建开始雕（可能分几轮调 CarveAll）。</summary>
     internal static void BeginSession()
@@ -108,9 +109,13 @@ internal static class StatueCarver
         cacheDark = Dark;
         try
         {
-            // 雕出来的像素取决于：我们的雕刻代码（BuildStamp）、游戏的资源（buildGUID、版本）、色彩空间、哪种石头（cacheDark）。
-            diskDirectory = StatueDiskCache.DirectoryFor(BepInEx.Paths.CachePath,
-                GodhomePlugin.Version + "+" + BuildStamp + "/" + Application.buildGUID + "/" + Application.version + "/" + QualitySettings.activeColorSpace, cacheDark);
+            // 雕出来的像素取决于：雕法（CarveRevision）、色彩空间、哪种石头（cacheDark）。
+            diskDirectory = StatueDiskCache.DirectoryFor(BepInEx.Paths.CachePath, CarveRevision, QualitySettings.activeColorSpace.ToString(), cacheDark);
+            // 第 1 版雕法和 0.25.3 及以前一样：接着用旧版本雕好的那一份，这次更新也不用重雕。
+            if (CarveRevision == 1 && StatueDiskCache.AdoptOldBuild(diskDirectory) is string from)
+            {
+                GodhomePlugin.Log.LogInfo($"[Godhome] 石像缓存：接着用旧版本雕好的 / statue cache: kept the statues carved by an older version ({from})");
+            }
         }
         catch (Exception e)
         {

@@ -1328,26 +1328,80 @@
         "cue": "Enemy Battle Grind"
       },
       "arena": {
-        "$comment": "战斗由 Battle Scene 驱动。开战要玩家敲厨房的锣：Kitchen Pipe Gong::Gong Hit Reaction 收到全局 GONG HIT、确认人站在 Hero Detector 里，才锁门并调 Battle Scene 的 StartBattle。入场门放在 Hero Detector 里，进场后广播 GONG HIT。原版第 1 波是两只小蟑螂厨子（Roachkeeper Chef Tiny），神居版跳过（skipWaves），开战直接是第 2 波卢戈利（原版延迟 3 秒出场）。背景里干活的那只（Roachkeeper Chef Tiny (2)）原版由第 1 波叫起来，跳过后一直在背景里，不参战。",
+        "$comment": "战斗由 Battle Scene 驱动。开战要玩家敲厨房的锣：Kitchen Pipe Gong::Gong Hit Reaction 收到全局 GONG HIT、确认人站在 Hero Detector 里，才锁门并调 Battle Scene 的 StartBattle。入场门放在 Hero Detector 里，进场后广播 GONG HIT。原版第 1 波是两只小蟑螂厨子（Roachkeeper Chef Tiny），神居版跳过（skipWaves），开战直接是第 2 波卢戈利。背景里干活的那只（Roachkeeper Chef Tiny (2)）原版由第 1 波叫起来，跳过后一直在背景里，不参战。0.25.4（玩家反馈钟自己响、过很久 Boss 才下来）：锣收掉，不响、不升上去，锁好门就开战；波次的等待（原版 0.75 + 3 秒）压到 0.1 秒；Entry Antic 的管道抖动从 2 秒改成 0.6 秒，留作砸下来的预兆。卢戈利从 x = 41.8 正上方砸下来，入场门从正下方挪到左边 6 格半。",
         "health": {
           "Roachkeeper Chef (1)": 750
         },
         "door": [
-          41.9,
+          35.2,
           36.6
         ],
-        "face": "left",
+        "face": "right",
         "wake": {
           "battle": "Battle Parent/Battle Scene"
         },
+        "patch": [
+          {
+            "type": "deactivate",
+            "path": "Battle Parent/Kitchen Pipe Gong/kitchen_string_offset"
+          },
+          {
+            "type": "goto",
+            "path": "Battle Parent/Kitchen Pipe Gong",
+            "fsm": "Gong Hit Reaction",
+            "from": "Hero Inside?",
+            "event": "FALSE",
+            "to": "Hit Wait"
+          },
+          {
+            "type": "actionDisable",
+            "path": "Battle Parent/Kitchen Pipe Gong",
+            "fsm": "Gong Hit Reaction",
+            "state": "Hit Wait",
+            "name": "PlayAudioEvent"
+          },
+          {
+            "type": "actionDisable",
+            "path": "Battle Parent/Kitchen Pipe Gong",
+            "fsm": "Gong Hit Reaction",
+            "state": "Hit Wait",
+            "name": "StartRoarEmitter"
+          },
+          {
+            "type": "actionDisable",
+            "path": "Battle Parent/Kitchen Pipe Gong",
+            "fsm": "Gong Hit Reaction",
+            "state": "Hit Wait",
+            "name": "Wait"
+          },
+          {
+            "type": "goto",
+            "path": "Battle Parent/Kitchen Pipe Gong",
+            "fsm": "Gong Hit Reaction",
+            "from": "Hit Wait",
+            "event": "FINISHED",
+            "to": "Start Battle"
+          },
+          {
+            "type": "battleDelay",
+            "path": "Battle Parent/Battle Scene",
+            "float": 0.1
+          },
+          {
+            "type": "wait",
+            "path": "Battle Parent/Battle Scene/Wave 2/Roachkeeper Chef (1)",
+            "fsm": "Control",
+            "state": "Entry Antic",
+            "float": 0.6
+          }
+        ],
         "skipWaves": [
           "Battle Parent/Battle Scene/Wave 1"
         ],
         "enter": [
           {
             "type": "register",
-            "event": "GONG HIT",
-            "delay": 0.5
+            "event": "GONG HIT"
           }
         ]
       },
@@ -1481,12 +1535,12 @@
         "cue": "Enemy Battle Grind"
       },
       "arena": {
-        "$comment": "原版 Battle Scene 前 5 波是鸦人陪审员，第 6 波才是鸦虫教父：神居版跳过前 5 波（skipWaves），开战直接打鸦虫教父（原版延迟 2 秒出场）。第 1、3、5 波的 Wave Starter 只管人群吼叫和叫本波的小怪开打。战斗中鸦虫教父叫来的陪审员（Crow Summons）是 Boss 自己的招式，不动。",
+        "$comment": "原版 Battle Scene 前 5 波是鸦人陪审员，第 6 波才是鸦虫教父：神居版跳过前 5 波（skipWaves），开战直接打鸦虫教父。0.25.4（玩家反馈等很久）：开灯以后不再弹“鸦人法庭”的名字、全场吼叫，直接开战；波次的等待（原版 2 秒）压到 0.1 秒；教父在背景里先吼的 1.5 秒（Emerge Announce）跳过，马上跳下来，落地吼叫时弹自己的名字。Enter 的 0.5 秒留着：触发区在黑幕里就碰到了，这半秒正好等画面亮起来。入场门从教父落点旁边挪到右边 8 格。第 1、3、5 波的 Wave Starter 只管人群吼叫和叫本波的小怪开打。战斗中鸦虫教父叫来的陪审员（Crow Summons）是 Boss 自己的招式，不动。",
         "health": {
           "Crawfather": 1100
         },
         "door": [
-          35.2,
+          40.2,
           22.6
         ],
         "face": "left",
@@ -1495,6 +1549,51 @@
           "fsm": "Battle Start",
           "state": "Idle"
         },
+        "patch": [
+          {
+            "type": "goto",
+            "path": "Battle Scene/Battle Start",
+            "fsm": "Battle Start",
+            "from": "Enter",
+            "event": "FINISHED",
+            "to": "Lights Up"
+          },
+          {
+            "type": "wait",
+            "path": "Battle Scene/Battle Start",
+            "fsm": "Battle Start",
+            "state": "Lights Up",
+            "float": 0.4
+          },
+          {
+            "type": "goto",
+            "path": "Battle Scene/Battle Start",
+            "fsm": "Battle Start",
+            "from": "Lights Up",
+            "event": "FINISHED",
+            "to": "Crowd Idle"
+          },
+          {
+            "type": "actionDisable",
+            "path": "Battle Scene/Battle Start",
+            "fsm": "Battle Start",
+            "state": "Crowd Idle",
+            "name": "Wait"
+          },
+          {
+            "type": "battleDelay",
+            "path": "Battle Scene",
+            "float": 0.1
+          },
+          {
+            "type": "goto",
+            "path": "Battle Scene/Wave 6/Crawfather",
+            "fsm": "Control",
+            "from": "BG Idle",
+            "event": "BATTLE START",
+            "to": "Emerge Antic"
+          }
+        ],
         "skipWaves": [
           "Battle Scene/Wave 1",
           "Battle Scene/Wave 2",

@@ -278,6 +278,7 @@ internal sealed class FsmRef
 /// "activate" / "deactivate"（开关 path 物体）、"actionLast" / "actionFirst"（把 state 里类型名是 name 的动作挪到最后 / 最前）、
 /// "actionDisable"（停用 state 里唯一一个类型名是 name 的动作，保留其他动作和跳转）、
 /// "title"（第一次进 state 时弹出 Boss 名字，name 是名字的文本键，见 ArenaBossTitle）、
+/// "wait"（把 state 里唯一一个 Wait 改成 float 秒）、"battleDelay"（path 上的 BattleScene 开战和每一波的等待最多 float 秒）、
 /// "holdInput"（state 里的开场状态期间锁住玩家输入，多个状态用 | 分隔，见 ArenaIntroInput）、
 /// "hpCheck"（改 state 里 CompareHP 的血线 threshold，配合 arena.health 用；写了 heal 就一起改同一状态里 AddHP 的回复量）。
 /// 字段的写法见 docs/arena.md。
@@ -321,6 +322,8 @@ internal sealed class ArenaPatch
         "holdInput" => $"{Path}::{Fsm} [{State}] 锁输入 / hold input",
         "holdInvincible" => $"{Path}::{Fsm} [{State}] 开场无敌 / hold invincible",
         "title" => $"{Path}::{Fsm} [{State}] 弹名字 / show title {Name}",
+        "wait" => $"{Path}::{Fsm} [{State}] Wait → {Value} s",
+        "battleDelay" => $"{Path} 波次等待 / wave delays ≤ {Value} s",
         "hpCheck" => $"{Path}::{Fsm} [{State}] 血线 / HP threshold {HpThreshold}{(HealAmount is int heal ? $"，回复 / heal {heal}" : "")}",
         _ => $"{Type} {Path}",
     };
@@ -689,7 +692,7 @@ internal static class BossCatalog
     private static int? PositiveInt(JToken? t) =>
         t is JValue { Type: JTokenType.Integer, Value: long n } && n is > 0 and <= int.MaxValue ? (int)n : null;
 
-    private static readonly HashSet<string> PatchTypes = new() { "start", "goto", "var", "activate", "deactivate", "actionLast", "actionFirst", "actionDisable", "holdInput", "holdInvincible", "hpCheck", "title" };
+    private static readonly HashSet<string> PatchTypes = new() { "start", "goto", "var", "activate", "deactivate", "actionLast", "actionFirst", "actionDisable", "holdInput", "holdInvincible", "hpCheck", "title", "wait", "battleDelay" };
 
     private static List<ArenaPatch> Patches(JToken? t, string id)
     {
@@ -757,6 +760,9 @@ internal static class BossCatalog
                 "var" when p.Name.Length == 0 || p.ValueType.Length == 0 => "var 要写 name 和 bool / int / float / string 之一",
                 "actionLast" or "actionFirst" or "actionDisable" when p.State.Length == 0 || p.Name.Length == 0 => $"{p.Type} 要写 state 和 name（动作的类型名）",
                 "title" when p.State.Length == 0 || p.Name.Length == 0 => "title 要写 state 和 name（名字的文本键）",
+                "wait" or "battleDelay" when valueBad != null => $"{p.Type} 的 float 写错了",
+                "wait" when p.State.Length == 0 || p.ValueType != "float" || p.Value!.ToObject<float>() <= 0f => "wait 要写 state 和大于 0 的 float（秒）；完全不等用 actionDisable",
+                "battleDelay" when p.ValueType != "float" || p.Value!.ToObject<float>() < 0f => "battleDelay 要写不小于 0 的 float（秒）",
                 "holdInput" or "holdInvincible" when p.State.Length == 0 => $"{p.Type} 要写 state",
                 "hpCheck" when p.State.Length == 0 || p.HpThreshold == 0 || (s["heal"] != null && p.HealAmount == null)
                     => "hpCheck 要写 state 和正整数的 threshold；heal 可以不写，写了也要是正整数",

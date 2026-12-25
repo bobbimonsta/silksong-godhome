@@ -2,6 +2,20 @@
 
 Newest first. Release archives and full notes: https://github.com/passionsugar/silksong-godhome/releases
 
+## 0.25.4 (2026-12-25)
+
+- **Disgraced Chef Lugoli comes down right away.** The gong used to ring by itself, and the boss took about ten seconds to arrive. The gong is gone now: the pipe shakes briefly, and the boss is down with its name in under two seconds. You start a little to the left instead of right under it.
+- **Crawfather comes down right away.** The court's own name and the crowd's roar before the fight are skipped, and so is the pause after them. The boss lands and its name shows about two seconds after you arrive, down from about ten. You start further from where it lands.
+- **The Hall of Gods no longer stutters after an update.** Every new version of the mod or the game used to carve all the statues again on your first visit. The statues you already have are now kept, including the ones carved by 0.25.3 and earlier, so this update does not carve them again either.
+
+Clear times for both fights are shorter by the time you no longer wait. This applies to single fights and pantheons.
+
+- **失格大厨卢戈利马上下来。** 以前钟自己响一声，要等十秒左右 Boss 才下来。现在钟收掉了：管道抖一小会，不到两秒 Boss 就砸下来，同时出名字。入场的位置也从它正下方往左挪了一些。
+- **鸦虫教父马上下来。** 开打前“鸦人法庭”的名字、全场吼叫和后面的停顿都跳过。以前要等十秒左右，现在进场约两秒它就落地，同时出名字。入场的位置离它的落点远了一些。
+- **更新以后进手办屋不再卡。** 以前每次更新模组或游戏，第一次进手办屋都要把全部石像重新雕一遍。现在雕好的石像一直留着用，0.25.3 及以前雕好的也接着用，所以这次更新也不用重雕。
+
+两场的通关用时会少掉这段等待，单场和万神殿都生效。
+
 ## 0.25.3 (2026-12-25)
 
 - **The Unravelled appears right away.** The name used to show in the corner long before the boss did. The waiting is gone: the ground shakes as soon as you arrive, and the boss and its name come up together. Applies to single fights and pantheons. Clear times are shorter by the time you no longer wait.
