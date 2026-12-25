@@ -808,6 +808,9 @@ internal static class Hk1Tour
                         yield return Until(Released, 6f);
                         Check(Released(), $"{label} 关框后能移动、暂停 / input and pause restored ({npc.ActiveStateName})");
                         if (!Released()) break;
+                        // 能移动时仍可能被对话结束的施放限制挡住，挑战（Taunt）也要通过 CanCast。
+                        yield return Until(() => Released() && Hero().CanCast(), 1f);
+                        Check(Released() && Hero().CanCast(), $"{label} 关框后恢复施放 / CanCast restored");
                         // 读的时候人走到 2 格外，刚好出了交互范围；和玩家一样走回去，才该再出提示。
                         yield return Go(pos.x, pos.y);
                         yield return Until(() => npc.ActiveStateName == "In Range", 4f);
