@@ -70,8 +70,11 @@ internal static class Tk2dArt
         return l;
     }
 
-    /// <summary>借这些组的动作帧包（这次借用里已经有的跳过）。alive 返回 false 或这次借用已经还了，就把取到的句柄全部还掉。</summary>
-    internal static IEnumerator Load(Lease lease, IEnumerable<string> groups, Func<bool> alive)
+    /// <summary>
+    /// 借动作帧包，把要用的精灵集合先异步读好。wanted 是“组/集合名”；这次借用里已经有的组跳过。
+    /// alive 返回 false 或这次借用已经还了，就把取到的句柄全部还掉。
+    /// </summary>
+    internal static IEnumerator Load(Lease lease, IReadOnlyCollection<string> wanted, Func<bool> alive)
     {
         if (lease.Released)
         {
@@ -81,7 +84,7 @@ internal static class Tk2dArt
         IndexLocations();
         var pending = new List<(string Name, AsyncOperationHandle<IAssetBundleResource> H)>();
         var missing = new List<string>();
-        foreach (string g in groups.Distinct(StringComparer.OrdinalIgnoreCase))
+        foreach (string g in wanted.Select(w => w.Split('/')[0]).Distinct(StringComparer.OrdinalIgnoreCase))
         {
             if (lease.Groups.ContainsKey(g))
             {
@@ -148,6 +151,28 @@ internal static class Tk2dArt
             lease.Groups[name] = new Group { Bundle = bundle, Names = names };
             ok++;
         }
+        // 在 Get 里才读的话是同步的，大的集合一个就卡住画面近一秒（实测）。这里没读到的，Get 照样会去读、记日志。
+        foreach (string w in wanted)
+        {
+            string[] p = w.Split('/');
+            if (!lease.Groups.TryGetValue(p[0], out Group? g) || g.Collections.ContainsKey(p[1]) || PrefabPath(g, p[1]) is not string path)
+            {
+                continue;
+            }
+            AssetBundleRequest load = g.Bundle.LoadAssetAsync<GameObject>(path);
+            while (!load.isDone)
+            {
+                yield return null;
+            }
+            if (lease.Released)
+            {
+                yield break;
+            }
+            if (load.asset is GameObject go && go != null && go.GetComponent<tk2dSpriteCollectionData>() is { } coll && coll != null)
+            {
+                g.Collections[p[1]] = coll;
+            }
+        }
         Note = $"动作帧 / tk2d: 借到 / loaded {ok}，{(Time.realtimeSinceStartup - t0):0.00}s" + (missing.Count > 0 ? $"；找不到 / missing: {string.Join(", ", missing)}" : "");
         GodhomePlugin.Log.LogInfo($"[Godhome] {Note}");
     }
@@ -165,8 +190,7 @@ internal static class Tk2dArt
         if (!g.Collections.TryGetValue(collection, out tk2dSpriteCollectionData? coll))
         {
             coll = null;
-            string suffix = "/" + collection.ToLowerInvariant() + ".prefab";
-            string? path = g.Names.FirstOrDefault(n => n.EndsWith(suffix, StringComparison.OrdinalIgnoreCase));
+            string? path = PrefabPath(g, collection);
             try
             {
                 GameObject? go = path != null ? g.Bundle.LoadAsset<GameObject>(path) : null;
@@ -222,6 +246,12 @@ internal static class Tk2dArt
         }
         var b = new Bounds((min + max) / 2f, max - min);
         return new StatueCarver.Source(key, sprite, tex, verts, def.uvs, def.indices, b, coll.premultipliedAlpha);
+    }
+
+    private static string? PrefabPath(Group g, string collection)
+    {
+        string suffix = "/" + collection + ".prefab";
+        return g.Names.FirstOrDefault(n => n.EndsWith(suffix, StringComparison.OrdinalIgnoreCase));
     }
 
     private static void Warn(string key, string what)

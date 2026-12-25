@@ -10,26 +10,22 @@ using Object = UnityEngine.Object;
 namespace Godhome;
 
 /// <summary>
-/// [Godhome] 把 Boss 的图鉴立绘“雕”成石像。
+/// [Godhome] 大厅里的石像。有画好的图（StatuePictures）就直接用；没有的才把 Boss 的图鉴立绘“雕”成石像。
 ///
-/// 前作的神居雕像（反编译里还留着 BossStatue / BossStatueTrophyPlaque / BossStatueLever 这些类）是每个 Boss 专门画的
-/// 石雕精灵；丝之歌没有这套美术，前作的素材又不能用。所以用丝之歌自己的图鉴立绘在运行时雕：
-/// - 读像素：图集贴图不可读，先用 GPU 把整页拷进临时 RenderTexture，再只读回这张精灵占的那一块；
-///   按精灵自己的网格三角形把像素画出来（不管图集怎么打包、旋转都对）。
-/// - 雕刻：颜色压成一种石料；原画的细黑线当刻痕，大块黑色当深色石料；透明度模糊出体积，按左上方的光打出浮雕明暗；
-///   边缘压暗、迎光的外缘一道亮边；石头颗粒。
+/// 前作的神居雕像是每个 Boss 专门画的石雕精灵，丝之歌没有这套美术。所以用丝之歌自己的图鉴立绘在运行时雕：
+/// - 读像素（主线程）：图集贴图不可读，先用 GPU 把整页拷进临时 RenderTexture，再只读回这张精灵占的那一块。
+/// - 雕刻（后台线程）：按精灵自己的网格三角形把原画铺开（不管图集怎么打包、旋转都对），再画成前作那种石像（StatueStone）。
 /// - 生成的像素和摆放参数写入本地缓存，回标题时只释放 Unity 贴图、精灵。
 /// </summary>
 internal static class StatueCarver
 {
-    private const int MaxPixels = 400;
-    private const int MinPixels = 300;
+    /// <summary>石像实心部分的长边多少像素。高光带是按轮廓算出来的，原画小也不糊；1440p 下最大的石像大约也就这么大。</summary>
+    private const int StonePixels = 440;
     private const int Pad = 10;
 
     /// <summary>
-    /// 前作神居用的石像：前作手办屋的雕像是深色石料（实测前作雕像贴图的亮度中位数≈0、亮的 5% 在 0.27~0.32），
-    /// 用会受光的材质（Sprites-Diffuse），靠头顶的光柱和两盏点光把迎光的边缘照亮。我们的石像在那里也照这个做，
-    /// 不然浅色石料在同样的灯下一片白、没有体积。织忆圣所（不受光的材质）还是浅色石料。
+    /// 前作神居（手办屋）用的石像：材质会受光（Sprites-Diffuse），像前作原图一样画得很暗，靠头顶的光柱和两盏点光照亮。
+    /// 织忆圣所的材质不受光，画法一样，直接画成被灯照着的亮度。
     /// 一次进存档里不会变（回标题时缓存清掉）。
     /// </summary>
     private static bool Dark => Hk1Lobby.Active;
@@ -80,26 +76,25 @@ internal static class StatueCarver
     /// <summary>这次搭建雕了几尊、失败几尊、几轮、用时（日志、巡视用）。</summary>
     internal static string Note { get; private set; } = "";
 
-    private static int sessOk, sessFailed, sessRounds, sessLoaded;
+    private static int sessOk, sessFailed, sessRounds, sessLoaded, sessPictures;
     private static float sessStart;
 
     /// <summary>这次搭建用的磁盘缓存目录（StatueDiskCache；定不下来是 null，这次不读不写磁盘，照样现雕）。</summary>
     private static string? diskDirectory;
 
-    /// <summary>正在后台写磁盘的那一张（最多一张：下一张要雕之前等它写完，后台不积压像素）。</summary>
-    private static Task? diskWrite;
-
     /// <summary>
-    /// 这份插件 DLL 的标识（模块的 MVID：每次编译出来都不一样，同一个 DLL 永远一样）。磁盘缓存按它分目录。
-    /// PR #2 原来按版本号（GodhomePlugin.Version）分：同一个版本号下改了雕刻代码，读到的还是旧石像，要手动删缓存
-    /// （审查 PR #2 时指出）。按 DLL 分就不会：玩家装的每个版本各一份，开发时每次编译一份（旧的由 StatueDiskCache 清）。
+    /// 雕法的编号，磁盘缓存按它分目录。**改了雕出来的样子（这个文件、StatueStone 的画法、Tk2dArt 取画的办法）就加 1**，不然玩家看到的还是旧石像；
+    /// scripts\check-carve-revision.ps1 记着这几个文件的摘要，打包时对不上会停下来提醒。
+    /// 0.25.3 及以前按插件 DLL 和游戏版本分：每次更新模组或游戏，第一次进手办屋都要把全部石像重雕一遍、卡十几秒（玩家反馈，0.25.4 改）。
+    /// 2：照前作原图重新做的画法（纯黑的身体、宽笔触的高光带），以前是浮雕。
+    /// 游戏更新也不重雕：键是 Boss 的画的名字，更新很少改旧 Boss 的画；真改了，这里加 1。
     /// </summary>
-    private static readonly string BuildStamp = typeof(StatueCarver).Module.ModuleVersionId.ToString("N");
+    private const int CarveRevision = 2;
 
     /// <summary>一次搭建开始雕（可能分几轮调 CarveAll）。</summary>
     internal static void BeginSession()
     {
-        sessOk = sessFailed = sessRounds = sessLoaded = 0;
+        sessOk = sessFailed = sessRounds = sessLoaded = sessPictures = 0;
         sessStart = Time.realtimeSinceStartup;
         if (cacheDark != Dark)
         {
@@ -108,9 +103,8 @@ internal static class StatueCarver
         cacheDark = Dark;
         try
         {
-            // 雕出来的像素取决于：我们的雕刻代码（BuildStamp）、游戏的资源（buildGUID、版本）、色彩空间、哪种石头（cacheDark）。
-            diskDirectory = StatueDiskCache.DirectoryFor(BepInEx.Paths.CachePath,
-                GodhomePlugin.Version + "+" + BuildStamp + "/" + Application.buildGUID + "/" + Application.version + "/" + QualitySettings.activeColorSpace, cacheDark);
+            // 雕出来的像素取决于：雕法（CarveRevision）、色彩空间、哪种石头（cacheDark）。
+            diskDirectory = StatueDiskCache.DirectoryFor(BepInEx.Paths.CachePath, CarveRevision, QualitySettings.activeColorSpace.ToString(), cacheDark);
         }
         catch (Exception e)
         {
@@ -121,8 +115,13 @@ internal static class StatueCarver
 
     internal static void EndSession()
     {
-        Note = $"石像 / statues carved: {sessOk}，磁盘读取 / disk hits {sessLoaded}，失败 / failed {sessFailed}，{sessRounds} 轮 / round(s)，{Time.realtimeSinceStartup - sessStart:0.00}s，缓存共 / cached {cache.Count}";
+        Note = $"石像 / statues: 画好的图 / pictures {sessPictures}，现雕 / carved {sessOk}，磁盘读取 / disk hits {sessLoaded}，失败 / failed {sessFailed}，{sessRounds} 轮 / round(s)，{Time.realtimeSinceStartup - sessStart:0.00}s，缓存共 / cached {cache.Count}";
         GodhomePlugin.Log.LogInfo($"[Godhome] {Note}");
+        if (sessOk + sessLoaded == 0 && diskDirectory is string dir)
+        {
+            // 全都有画好的图：以前雕好、存在磁盘上的用不着了。
+            Task.Run(() => StatueDiskCache.CleanUnused(dir));
+        }
     }
 
     internal static int Count => made.Count;
@@ -132,6 +131,49 @@ internal static class StatueCarver
 
     /// <summary>已经雕好的石像（没雕过或没雕成返回 null，不在这里同步雕）。石头换了（前作神居用不了、退回圣所）不算雕好。</summary>
     internal static Sprite? Get(string? key) => key != null && cacheDark == Dark && cache.TryGetValue(key, out Sprite? s) ? s : null;
+
+    /// <summary>
+    /// 用画好的图（StatuePictures）。读文件在后台线程，解码、建贴图在主线程：人能走动时（loaded 不是 null）一帧一张，黑幕下一帧最多 30 毫秒。
+    /// 每有一张调一次 loaded。读不到、解不开的不算错，调用方接着现雕。
+    /// </summary>
+    internal static IEnumerator LoadPictures(string[] keys, Func<bool> alive, Action<string>? loaded)
+    {
+        if (keys.Length == 0)
+        {
+            yield break;
+        }
+        var read = Task.Run(() => StatuePictures.Read(keys));
+        while (!read.IsCompleted)
+        {
+            yield return null;
+        }
+        float frameStart = Time.realtimeSinceStartup;
+        foreach ((string key, byte[] png) in read.Result)
+        {
+            if (!alive())
+            {
+                yield break;
+            }
+            try
+            {
+                if (Get(key) == null)
+                {
+                    cache[key] = CreateSprite(key, StatuePictures.Decode(key, png, cacheDark));
+                    sessPictures++;
+                }
+                loaded?.Invoke(key);
+            }
+            catch (Exception e)
+            {
+                GodhomePlugin.Log.LogWarning($"[Godhome] 石像的图用不了 / statue picture failed: {key}: {e.Message}");
+            }
+            if (loaded != null || Time.realtimeSinceStartup - frameStart >= 0.03f)
+            {
+                yield return null;
+                frameStart = Time.realtimeSinceStartup;
+            }
+        }
+    }
 
     /// <summary>
     /// 从磁盘缓存读回这些键的石像（0.10.8，PR #2：雕一次要几秒，重启游戏以后不用重雕）。读文件、校验在后台线程
@@ -197,7 +239,8 @@ internal static class StatueCarver
     }
 
     /// <summary>
-    /// 把这些画都雕好（已经雕好的跳过）。同一页贴图只拷一次；每雕几尊让一帧。alive 返回 false 就停。
+    /// 把这些画都雕好（已经雕好的跳过）。同一页贴图只拷一次。主线程每帧最多读一张的像素、建一张贴图，雕刻和写磁盘在后台线程，
+    /// 几张一起雕；0.25.4 及以前整张在主线程雕，一张卡一下。alive 返回 false 就停，还在雕的那几张雕完不要。
     /// 只缓存雕成的：没雕成的这次由调用方换下一个候选，下次搭建还会再试（Codex 审查 v0.6.3 #3/#4）。
     /// </summary>
     internal static IEnumerator CarveAll(IEnumerable<Source> sources, Func<bool> alive, Action<string>? onCarved)
@@ -217,68 +260,49 @@ internal static class StatueCarver
         }
         // 同一页贴图的放在一起，一页只拷一次。
         todo.Sort((a, b) => a.Texture.GetInstanceID().CompareTo(b.Texture.GetInstanceID()));
-        int ok = 0, failed = 0;
+        int ok = 0, failed = 0, next = 0;
+        // 人已经能走动时给游戏留够处理器；圣所在黑幕下雕（onCarved 是 null），多用几个，早点开幕。
+        int cores = SystemInfo.processorCount;
+        int lanes = Mathf.Clamp(onCarved != null ? cores / 3 : cores - 1, 1, 4);
+        var busy = new List<(Source Src, Task<StatuePixels?> Work)>();
+        bool dark = Dark;
+        string? dir = diskDirectory;
         RenderTexture? rt = null;
         Texture? page = null;
         try
         {
-            float frameStart = Time.realtimeSinceStartup;
-            float frameBudget = onCarved != null ? 0.004f : 0.012f;
-            foreach (Source src in todo)
+            while ((next < todo.Count || busy.Count > 0) && alive())
             {
-                // 慢盘上让协程等上一张写完；主线程继续跑，后台最多持有一张待写的像素。
-                while (diskWrite is { IsCompleted: false } && alive())
+                int done = busy.FindIndex(b => b.Work.IsCompleted);
+                if (done >= 0)
                 {
-                    yield return null;
-                }
-                if (!alive())
-                {
-                    break;
-                }
-                Sprite? carved = null;
-                RenderTexture? prev = RenderTexture.active;
-                try
-                {
-                    Texture tex = src.Texture;
-                    if (page != tex || rt == null)
+                    (Source src, Task<StatuePixels?> work) = busy[done];
+                    busy.RemoveAt(done);
+                    if (Finish(src, work))
                     {
-                        // 换页：先还旧的并清空引用，新的分配、拷好以后才算数（Codex 审查 v0.6.3 低 #1）。
-                        if (rt != null)
-                        {
-                            RenderTexture.ReleaseTemporary(rt);
-                            rt = null;
-                            page = null;
-                        }
-                        RenderTexture next = RenderTexture.GetTemporary(tex.width, tex.height, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
-                        rt = next;
-                        Graphics.Blit(tex, next);
-                        page = tex;
+                        ok++;
+                        onCarved?.Invoke(src.Key);
                     }
-                    carved = Carve(src, rt);
+                    else
+                    {
+                        failed++;
+                    }
                 }
-                catch (Exception e)
+                if (next < todo.Count && busy.Count < lanes)
                 {
-                    GodhomePlugin.Log.LogWarning($"[Godhome] 雕石像失败 / statue carving failed for {src.Key}: {e.Message}");
+                    Source src = todo[next++];
+                    try
+                    {
+                        Raw raw = ReadPixels(src, ref rt, ref page);
+                        busy.Add((src, Task.Run(() => Carve(raw, dark, dir))));
+                    }
+                    catch (Exception e)
+                    {
+                        Failed(src, e);
+                        failed++;
+                    }
                 }
-                finally
-                {
-                    RenderTexture.active = prev;
-                }
-                if (carved != null)
-                {
-                    cache[src.Key] = carved;
-                    onCarved?.Invoke(src.Key);
-                    ok++;
-                }
-                else
-                {
-                    failed++;
-                }
-                if (Time.realtimeSinceStartup - frameStart >= frameBudget)
-                {
-                    yield return null;
-                    frameStart = Time.realtimeSinceStartup;
-                }
+                yield return null;
             }
         }
         finally
@@ -291,8 +315,31 @@ internal static class StatueCarver
         sessOk += ok;
         sessFailed += failed;
         sessRounds++;
-        GodhomePlugin.Log.LogInfo($"[Godhome] 雕石像一轮 / carving round: {ok}，失败 / failed {failed}，{Time.realtimeSinceStartup - t0:0.00}s");
+        GodhomePlugin.Log.LogInfo($"[Godhome] 雕石像一轮 / carving round: {ok}，失败 / failed {failed}，{Time.realtimeSinceStartup - t0:0.00}s（{lanes} 线程 / threads）");
     }
+
+    /// <summary>后台雕完的一张：建贴图、放进缓存。没雕成返回 false。</summary>
+    private static bool Finish(Source src, Task<StatuePixels?> work)
+    {
+        try
+        {
+            StatuePixels? image = work.GetAwaiter().GetResult();
+            if (image == null)
+            {
+                return false;
+            }
+            cache[src.Key] = CreateSprite(src.Key, image);
+            return true;
+        }
+        catch (Exception e)
+        {
+            Failed(src, e);
+            return false;
+        }
+    }
+
+    private static void Failed(Source src, Exception e)
+        => GodhomePlugin.Log.LogWarning($"[Godhome] 雕石像失败 / statue carving failed for {src.Key}: {e.Message}");
 
     /// <summary>回标题时销毁雕好的贴图（雕像只在大厅里，那时大厅已经卸载）。回大厅之间留着缓存，不用每次重雕。</summary>
     internal static void ReleaseAll()
@@ -322,86 +369,114 @@ internal static class StatueCarver
 
     // ───────────────────────────── 读像素 ─────────────────────────────
 
-    private static Sprite? Carve(Source src, RenderTexture rt, float zoom = 1f)
+    /// <summary>一张原画在贴图上占的那一块像素，和它的网格。后台线程只看这个，不碰 Unity 的物体。</summary>
+    private sealed class Raw
     {
-        Vector2[] verts = src.Verts;
+        internal Source Src = null!;
+        internal Color32[] Pixels = null!;
+        internal int TexW, TexH, X, Y, W, H;
+    }
+
+    /// <summary>主线程：把这张画所在的整页贴图拷进 rt（page 记着是哪一页，同一页不再拷），只读回画占的那一块。</summary>
+    private static Raw ReadPixels(Source src, ref RenderTexture? rt, ref Texture? page)
+    {
         Vector2[] uvs = src.Uvs;
-        int[] tris = src.Tris;
-        if (verts.Length == 0 || tris.Length < 3 || uvs.Length < verts.Length)
+        if (src.Verts.Length == 0 || src.Tris.Length < 3 || uvs.Length < src.Verts.Length)
         {
-            return null;
+            throw new InvalidOperationException("empty mesh");
         }
-        int texW = rt.width, texH = rt.height;
-        // 精灵在贴图上占的那一块（像素）
-        float u0 = 1f, v0 = 1f, u1 = 0f, v1 = 0f;
-        foreach (Vector2 uv in uvs)
-        {
-            u0 = Mathf.Min(u0, uv.x);
-            v0 = Mathf.Min(v0, uv.y);
-            u1 = Mathf.Max(u1, uv.x);
-            v1 = Mathf.Max(v1, uv.y);
-        }
-        int rx = Mathf.Clamp(Mathf.FloorToInt(u0 * texW) - 1, 0, texW - 1);
-        int ry = Mathf.Clamp(Mathf.FloorToInt(v0 * texH) - 1, 0, texH - 1);
-        int rw = Mathf.Clamp(Mathf.CeilToInt(u1 * texW) + 1, rx + 1, texW) - rx;
-        int rh = Mathf.Clamp(Mathf.CeilToInt(v1 * texH) + 1, ry + 1, texH) - ry;
-        RenderTexture.active = rt;
-        var region = new Texture2D(rw, rh, TextureFormat.RGBA32, false, false);
-        Color32[] px;
+        RenderTexture? prev = RenderTexture.active;
         try
         {
-            region.ReadPixels(new Rect(rx, ry, rw, rh), 0, 0, false);
-            px = region.GetPixels32();
+            Texture tex = src.Texture;
+            if (page != tex || rt == null)
+            {
+                // 换页：先还旧的并清空引用，新的分配、拷好以后才算数（Codex 审查 v0.6.3 低 #1）。
+                if (rt != null)
+                {
+                    RenderTexture.ReleaseTemporary(rt);
+                    rt = null;
+                    page = null;
+                }
+                rt = RenderTexture.GetTemporary(tex.width, tex.height, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
+                Graphics.Blit(tex, rt);
+                page = tex;
+            }
+            int texW = rt.width, texH = rt.height;
+            // 精灵在贴图上占的那一块（像素）
+            float u0 = 1f, v0 = 1f, u1 = 0f, v1 = 0f;
+            foreach (Vector2 uv in uvs)
+            {
+                u0 = Mathf.Min(u0, uv.x);
+                v0 = Mathf.Min(v0, uv.y);
+                u1 = Mathf.Max(u1, uv.x);
+                v1 = Mathf.Max(v1, uv.y);
+            }
+            int rx = Mathf.Clamp(Mathf.FloorToInt(u0 * texW) - 1, 0, texW - 1);
+            int ry = Mathf.Clamp(Mathf.FloorToInt(v0 * texH) - 1, 0, texH - 1);
+            int rw = Mathf.Clamp(Mathf.CeilToInt(u1 * texW) + 1, rx + 1, texW) - rx;
+            int rh = Mathf.Clamp(Mathf.CeilToInt(v1 * texH) + 1, ry + 1, texH) - ry;
+            RenderTexture.active = rt;
+            var region = new Texture2D(rw, rh, TextureFormat.RGBA32, false, false);
+            try
+            {
+                region.ReadPixels(new Rect(rx, ry, rw, rh), 0, 0, false);
+                return new Raw { Src = src, Pixels = region.GetPixels32(), TexW = texW, TexH = texH, X = rx, Y = ry, W = rw, H = rh };
+            }
+            finally
+            {
+                Object.Destroy(region);
+            }
         }
         finally
         {
-            Object.Destroy(region);
+            RenderTexture.active = prev;
         }
+    }
 
-        // 输出大小：按精灵的世界尺寸，最长边不超过 MaxPixels，也不超过原图的清晰度。
-        // 清晰度按网格自己的包围盒和它在贴图上占的像素估（不受包围盒里透明留白影响；
-        // tk2d 的帧可能在图集里转了 90 度，取两边里长的那条比，取样时按三角形自动转回来）（Codex 审查 v0.6.3 低）。
-        Bounds b = src.Bounds;
-        float bw = Mathf.Max(0.01f, b.size.x), bh = Mathf.Max(0.01f, b.size.y);
-        Vector2 vmin = verts[0], vmax = verts[0];
-        foreach (Vector2 v in verts)
+    /// <summary>后台线程：原画铺开 → 画成石像 → 裁边 → 写磁盘缓存。画是空的返回 null。</summary>
+    private static StatuePixels? Carve(Raw raw, bool dark, string? dir)
+    {
+        Source src = raw.Src;
+        Vector2 min = src.Verts[0], max = src.Verts[0];
+        foreach (Vector2 v in src.Verts)
         {
-            vmin = Vector2.Min(vmin, v);
-            vmax = Vector2.Max(vmax, v);
+            min = Vector2.Min(min, v);
+            max = Vector2.Max(max, v);
         }
-        float meshLong = Mathf.Max(0.01f, Mathf.Max(vmax.x - vmin.x, vmax.y - vmin.y));
-        float srcPpu = Mathf.Max(Mathf.Max((u1 - u0) * texW, (v1 - v0) * texH) / meshLong, 1f);
-        float ppu = Mathf.Min(srcPpu, MaxPixels / Mathf.Max(bw, bh));
-        // 原画太小的（有的立绘只有一百来像素）放大取样到最少 MinPixels：双线性放大是糊一点，但不会一格一格的，浮雕也有地方刻。
-        // 按实心部分算：第一遍雕完实心部分还不够大（画在一大块透明里），按比例放大重雕一遍（zoom）。
-        ppu = Mathf.Max(ppu, MinPixels / Mathf.Max(bw, bh)) * zoom;
-        int w = Mathf.CeilToInt(bw * ppu) + Pad * 2;
-        int h = Mathf.CeilToInt(bh * ppu) + Pad * 2;
-        var r = new float[w * h];
-        var g = new float[w * h];
-        var bl = new float[w * h];
-        var a = new float[w * h];
-        Rasterize(verts, uvs, tris, b.min, ppu, texW, texH, rx, ry, rw, rh, px, w, h, r, g, bl, a, src.Premultiplied);
-
-        Color32[] full = Dark ? DarkStone(r, g, bl, a, w, h, src.Name.GetHashCode()) : Stone(r, g, bl, a, w, h, src.Name.GetHashCode());
+        // 先粗铺一遍找实心部分：有的立绘只有一小块、画在一大片透明里。大小按实心部分定，雕出来的每一尊一样清楚。
+        float rough = 256f / Mathf.Max(0.01f, Mathf.Max(max.x - min.x, max.y - min.y));
+        Art art = Spread(raw, min, max, rough);
+        if (!art.Solid(0.12f, out int x0, out int y0, out int x1, out int y1))
+        {
+            return null;
+        }
+        Vector2 from = min + new Vector2(x0 - Pad - 1, y0 - Pad - 1) / rough, to = min + new Vector2(x1 - Pad + 2, y1 - Pad + 2) / rough;
+        float ppu = StonePixels / Mathf.Max(0.01f, Mathf.Max(to.x - from.x, to.y - from.y));
+        art = Spread(raw, from, to, ppu);
+        int w = art.W, h = art.H;
+        if (src.Key.StartsWith("journal:Clover Dancer", StringComparison.Ordinal))
+        {
+            StatueStone.Firm(art.A);
+        }
+        Color32[] full = StatueStone.Paint(art.R, art.G, art.B, art.A, w, h, src.Name.GetHashCode(), dark);
         if (src.Pair)
         {
             // 双生：同一尊再雕一个镜像的放在右后方（暗一些），前面那尊位置不变（轴心不用改）。
             full = PairUp(full, ref w, h);
         }
-        // 裁到实心的部分（留 2 像素边）：摆放按包围盒算，这样石像的最低点正好落在底座上，不会悬空。
-        int x0 = w, y0 = h, x1 = -1, y1 = -1;
-        for (int y = 0; y < h; y++)
+        // 裁到实心的部分（留 2 像素边）：摆放按包围盒算，这样每尊石像的最低点离底座一样高。
+        x0 = w;
+        y0 = h;
+        x1 = y1 = -1;
+        for (int i = 0; i < full.Length; i++)
         {
-            for (int x = 0; x < w; x++)
+            if (full[i].a >= 24)
             {
-                if (full[y * w + x].a >= 24)
-                {
-                    x0 = Mathf.Min(x0, x);
-                    x1 = Mathf.Max(x1, x);
-                    y0 = Mathf.Min(y0, y);
-                    y1 = Mathf.Max(y1, y);
-                }
+                x0 = Mathf.Min(x0, i % w);
+                x1 = Mathf.Max(x1, i % w);
+                y0 = Mathf.Min(y0, i / w);
+                y1 = Mathf.Max(y1, i / w);
             }
         }
         if (x1 < 0)
@@ -413,26 +488,64 @@ internal static class StatueCarver
         x1 = Mathf.Min(w - 1, x1 + 2);
         y1 = Mathf.Min(h - 1, y1 + 2);
         int tw = x1 - x0 + 1, th = y1 - y0 + 1;
-        int solidLong = Mathf.Max(tw, th);
-        if (zoom == 1f && solidLong < MinPixels * 0.85f)
-        {
-            return Carve(src, rt, Mathf.Min(4f, MinPixels / (float)Mathf.Max(1, solidLong)));
-        }
         var rgba = new byte[tw * th * 4];
         for (int y = 0; y < th; y++)
         {
             MemoryMarshal.AsBytes(full.AsSpan((y + y0) * w + x0, tw)).CopyTo(rgba.AsSpan(y * tw * 4));
         }
         // 轴心放在原精灵的原点上（和原立绘的世界位置一致）；摆放代码按包围盒算，不依赖它。
-        float ox = Pad - b.min.x * ppu - x0, oy = Pad - b.min.y * ppu - y0;
+        float ox = Pad - from.x * ppu - x0, oy = Pad - from.y * ppu - y0;
         var image = new StatuePixels(tw, th, ox / tw, oy / th, ppu, rgba);
-        Sprite sprite = CreateSprite(src.Key, image);
-        if (diskDirectory is string dir)
+        if (dir != null)
         {
-            string key = src.Key;
-            diskWrite = Task.Run(() => StatueDiskCache.Write(dir, key, image));
+            StatueDiskCache.Write(dir, src.Key, image);
         }
-        return sprite;
+        return image;
+    }
+
+    /// <summary>铺开的原画：每个像素的颜色和透明度（0..1，第 0 行在最下面）。</summary>
+    private sealed class Art
+    {
+        internal readonly int W, H;
+        internal readonly float[] R, G, B, A;
+
+        internal Art(int w, int h)
+        {
+            W = w;
+            H = h;
+            R = new float[w * h];
+            G = new float[w * h];
+            B = new float[w * h];
+            A = new float[w * h];
+        }
+
+        /// <summary>透明度超过 level 的范围；一个像素都没有返回 false。</summary>
+        internal bool Solid(float level, out int x0, out int y0, out int x1, out int y1)
+        {
+            x0 = W;
+            y0 = H;
+            x1 = y1 = -1;
+            for (int i = 0; i < A.Length; i++)
+            {
+                if (A[i] > level)
+                {
+                    x0 = Mathf.Min(x0, i % W);
+                    x1 = Mathf.Max(x1, i % W);
+                    y0 = Mathf.Min(y0, i / W);
+                    y1 = Mathf.Max(y1, i / W);
+                }
+            }
+            return x1 >= 0;
+        }
+    }
+
+    /// <summary>原画里 from..to 这一块（精灵的本地坐标），按每单位 ppu 像素铺开，四周留 Pad。</summary>
+    private static Art Spread(Raw raw, Vector2 from, Vector2 to, float ppu)
+    {
+        var art = new Art(Mathf.CeilToInt((to.x - from.x) * ppu) + Pad * 2, Mathf.CeilToInt((to.y - from.y) * ppu) + Pad * 2);
+        Rasterize(raw.Src.Verts, raw.Src.Uvs, raw.Src.Tris, from, ppu, raw.TexW, raw.TexH, raw.X, raw.Y, raw.W, raw.H, raw.Pixels,
+            art.W, art.H, art.R, art.G, art.B, art.A, raw.Src.Premultiplied);
+        return art;
     }
 
     /// <summary>
@@ -597,261 +710,5 @@ internal static class StatueCarver
         r = (c00.r * a00 + c10.r * a10 + c01.r * a01 + c11.r * a11) / sa / 255f;
         g = (c00.g * a00 + c10.g * a10 + c01.g * a01 + c11.g * a11) / sa / 255f;
         b = (c00.b * a00 + c10.b * a10 + c01.b * a01 + c11.b * a11) / sa / 255f;
-    }
-
-    // ───────────────────────────── 雕刻 ─────────────────────────────
-
-    private static Color32[] Stone(float[] r, float[] g, float[] b, float[] a, int w, int h, int seed)
-    {
-        int n = w * h;
-        float s = Mathf.Max(w, h) / 512f;
-        var lum = new float[n];
-        var line = new float[n];
-        var lumA = new float[n];
-        for (int i = 0; i < n; i++)
-        {
-            lum[i] = 0.30f * r[i] + 0.59f * g[i] + 0.11f * b[i];
-            line[i] = (1f - Smooth(0.06f, 0.30f, lum[i])) * Smooth(0.3f, 0.9f, a[i]);
-            lumA[i] = lum[i] * a[i];
-        }
-        float[] lineBlur = Blur(line, w, h, 3f * s);
-        float[] aBig = Blur(a, w, h, 14f * s);
-        float[] aMid = Blur(a, w, h, 4f * s);
-        float[] aAo = Blur(a, w, h, 5f * s);
-        float[] aRim = Blur(a, w, h, 1.5f * s);
-        float[] lumBlur = Blur(lumA, w, h, 2f * s);
-        var height = new float[n];
-        var groove = new float[n];
-        var tone = new float[n];
-        for (int i = 0; i < n; i++)
-        {
-            float area = Smooth(0.55f, 0.9f, lineBlur[i]);
-            groove[i] = line[i] * (1f - 0.75f * area);
-            float t = 0.6f + 0.3f * (lum[i] - 0.5f);
-            tone[i] = t * (1f - area) + 0.32f * area;
-            height[i] = aBig[i] + aMid[i] * 0.5f + lumBlur[i] * 0.3f - groove[i] * 0.3f;
-        }
-        // 左上方的光（贴图 y 向上）
-        const float lx = -0.55f, ly = 0.65f, lz = 0.52f;
-        float ln = Mathf.Sqrt(lx * lx + ly * ly + lz * lz);
-        const float k = 9f;
-        var rng = new System.Random(seed);
-        float[] grain = Noise(w, h, rng);
-        var outPx = new Color32[n];
-        for (int y = 0; y < h; y++)
-        {
-            for (int x = 0; x < w; x++)
-            {
-                int i = y * w + x;
-                if (a[i] <= 0.002f)
-                {
-                    outPx[i] = new Color32(0, 0, 0, 0);
-                    continue;
-                }
-                float gx = (height[y * w + Mathf.Min(x + 1, w - 1)] - height[y * w + Mathf.Max(x - 1, 0)]) * 0.5f;
-                float gy = (height[Mathf.Min(y + 1, h - 1) * w + x] - height[Mathf.Max(y - 1, 0) * w + x]) * 0.5f;
-                float nx = -gx * k, ny = -gy * k, nz = 1f;
-                float nl = Mathf.Sqrt(nx * nx + ny * ny + nz * nz);
-                float diff = Mathf.Clamp01((nx * lx + ny * ly + nz * lz) / (nl * ln));
-                // 浮雕明暗拉开一些（远看也能看出是有体积的石头，不是平涂）。
-                float shade = 0.3f + 0.9f * diff;
-                shade *= 0.55f + 0.45f * Smooth(0.25f, 0.95f, aAo[i]);
-                float v = tone[i] * shade * (0.88f + 0.24f * grain[i]);
-                v *= 1f - 0.6f * groove[i];
-                float egx = (aRim[y * w + Mathf.Min(x + 1, w - 1)] - aRim[y * w + Mathf.Max(x - 1, 0)]) * 0.5f;
-                float egy = (aRim[Mathf.Min(y + 1, h - 1) * w + x] - aRim[Mathf.Max(y - 1, 0) * w + x]) * 0.5f;
-                float rim = Mathf.Clamp01((-egx * lx - egy * ly) * 6f) * a[i];
-                v = Mathf.Clamp01(v + 0.35f * rim * (1f - v));
-                // 石头没有半透明的羽毛、烟雾：把透明度收紧成实心的边（原画柔和的外缘变成石料的轮廓）。
-                float alpha = Smooth(0.1f, 0.55f, a[i]);
-                // 中性偏冷的灰石（圣所的光是暖的，暖色石料在里面会变成奶黄色）。
-                outPx[i] = new Color32((byte)(v * 0.88f * 255f), (byte)(v * 0.88f * 255f), (byte)(v * 0.9f * 255f), (byte)(alpha * 255f));
-            }
-        }
-        return outPx;
-    }
-
-    /// <summary>
-    /// 前作手办屋的深色石像（看前作原图和实机截图）：身体几乎是黑的，原画的轮廓线全黑；
-    /// 迎着头顶光的面、上沿的外缘、刻痕的迎光一侧是浅灰的细亮边，亮处带点石头颗粒；整体上亮下暗，略偏暖。
-    /// 亮度范围对着前作原图量的：中位数很低，最亮的一小部分到 0.3 左右，交给场景里的光去照亮。
-    /// </summary>
-    private static Color32[] DarkStone(float[] r, float[] g, float[] b, float[] a, int w, int h, int seed)
-    {
-        int n = w * h;
-        float s = Mathf.Max(w, h) / 512f;
-        var lum = new float[n];
-        var line = new float[n];
-        var lumA = new float[n];
-        var solid = new List<float>();
-        for (int i = 0; i < n; i++)
-        {
-            lum[i] = 0.30f * r[i] + 0.59f * g[i] + 0.11f * b[i];
-            line[i] = (1f - Smooth(0.06f, 0.30f, lum[i])) * Smooth(0.3f, 0.9f, a[i]);
-            lumA[i] = lum[i] * a[i];
-            if (a[i] > 0.5f)
-            {
-                solid.Add(lum[i]);
-            }
-        }
-        // 原画自己的明暗（白面具、亮色甲壳）按这尊的范围归一，只留一点点在石料里，认得出是谁。
-        float lo = 0f, hi = 1f;
-        if (solid.Count > 16)
-        {
-            solid.Sort();
-            lo = solid[(int)(solid.Count * 0.05f)];
-            hi = Mathf.Max(lo + 0.05f, solid[(int)(solid.Count * 0.95f)]);
-        }
-        float[] lineBlur = Blur(line, w, h, 3f * s);
-        float[] aBig = Blur(a, w, h, 14f * s);
-        float[] aMid = Blur(a, w, h, 4f * s);
-        float[] aRim = Blur(a, w, h, 1.5f * s);
-        float[] lumBlur = Blur(lumA, w, h, 2f * s);
-        var height = new float[n];
-        var groove = new float[n];
-        for (int i = 0; i < n; i++)
-        {
-            float area = Smooth(0.55f, 0.9f, lineBlur[i]);
-            groove[i] = line[i] * (1f - 0.75f * area);
-            height[i] = aBig[i] + aMid[i] * 0.5f + lumBlur[i] * 0.35f - groove[i] * 0.35f;
-        }
-        // 光从头顶来（光柱），略偏左、朝前（贴图 y 向上）。
-        const float lx = -0.25f, ly = 0.85f, lz = 0.45f;
-        float ln = Mathf.Sqrt(lx * lx + ly * ly + lz * lz);
-        const float k = 9f;
-        var rng = new System.Random(seed);
-        float[] grain = Noise(w, h, rng);
-        var outPx = new Color32[n];
-        for (int y = 0; y < h; y++)
-        {
-            float up = Mathf.Lerp(0.7f, 1.12f, y / (float)Mathf.Max(1, h - 1));
-            for (int x = 0; x < w; x++)
-            {
-                int i = y * w + x;
-                if (a[i] <= 0.002f)
-                {
-                    outPx[i] = new Color32(0, 0, 0, 0);
-                    continue;
-                }
-                float gx = (height[y * w + Mathf.Min(x + 1, w - 1)] - height[y * w + Mathf.Max(x - 1, 0)]) * 0.5f;
-                float gy = (height[Mathf.Min(y + 1, h - 1) * w + x] - height[Mathf.Max(y - 1, 0) * w + x]) * 0.5f;
-                float nx = -gx * k, ny = -gy * k, nz = 1f;
-                float nl = Mathf.Sqrt(nx * nx + ny * ny + nz * nz);
-                float diff = Mathf.Clamp01((nx * lx + ny * ly + nz * lz) / (nl * ln));
-                float egx = (aRim[y * w + Mathf.Min(x + 1, w - 1)] - aRim[y * w + Mathf.Max(x - 1, 0)]) * 0.5f;
-                float egy = (aRim[Mathf.Min(y + 1, h - 1) * w + x] - aRim[Mathf.Max(y - 1, 0) * w + x]) * 0.5f;
-                // 上沿迎光的外缘一道亮边；别的外缘一道弱一些的边（前作雕像的轮廓都有一圈浅色描边）。
-                float rimUp = Mathf.Clamp01((-egx * lx - egy * ly) * 6f) * a[i];
-                float edge = Mathf.Clamp01(Mathf.Sqrt(egx * egx + egy * egy) * 4f) * a[i];
-                float own = Mathf.Clamp01((lum[i] - lo) / (hi - lo));
-                // 系数按前作原图量的调过（2026-11-24 第二版）：前作中位数 0.00~0.01、亮的 20% 在 0.08~0.13 以上、
-                // 亮的 5% 在 0.23~0.32 以上；第一版身体偏亮（0.03~0.05）、亮边偏弱（5% 只到 0.10~0.14）。
-                float lit = Mathf.Pow(diff, 4f);
-                float tex = 0.8f + 0.4f * grain[i];
-                float v = 0.004f + 0.02f * own
-                    + (0.3f * lit * (0.6f + 0.4f * own) + 0.45f * rimUp + 0.18f * edge) * tex;
-                v *= up;
-                v *= 1f - 0.85f * groove[i];
-                v = Mathf.Clamp(v, 0f, 0.5f);
-                float alpha = Smooth(0.1f, 0.55f, a[i]);
-                outPx[i] = new Color32((byte)(v * 255f), (byte)(v * 0.93f * 255f), (byte)(v * 0.87f * 255f), (byte)(alpha * 255f));
-            }
-        }
-        return outPx;
-    }
-
-    private static float Smooth(float e0, float e1, float x)
-    {
-        float t = Mathf.Clamp01((x - e0) / (e1 - e0));
-        return t * t * (3f - 2f * t);
-    }
-
-    /// <summary>近似高斯模糊：三次可分离的盒式模糊。</summary>
-    private static float[] Blur(float[] src, int w, int h, float sigma)
-    {
-        if (sigma < 0.5f)
-        {
-            return (float[])src.Clone();
-        }
-        int radius = Mathf.Max(1, Mathf.RoundToInt(sigma * 0.9f));
-        float[] a = (float[])src.Clone();
-        float[] tmp = new float[a.Length];
-        for (int pass = 0; pass < 3; pass++)
-        {
-            BoxH(a, tmp, w, h, radius);
-            BoxV(tmp, a, w, h, radius);
-        }
-        return a;
-    }
-
-    private static void BoxH(float[] src, float[] dst, int w, int h, int r)
-    {
-        float inv = 1f / (r * 2 + 1);
-        for (int y = 0; y < h; y++)
-        {
-            int row = y * w;
-            float sum = 0f;
-            for (int x = -r; x <= r; x++)
-            {
-                sum += src[row + Mathf.Clamp(x, 0, w - 1)];
-            }
-            for (int x = 0; x < w; x++)
-            {
-                dst[row + x] = sum * inv;
-                sum += src[row + Mathf.Min(x + r + 1, w - 1)] - src[row + Mathf.Max(x - r, 0)];
-            }
-        }
-    }
-
-    private static void BoxV(float[] src, float[] dst, int w, int h, int r)
-    {
-        float inv = 1f / (r * 2 + 1);
-        for (int x = 0; x < w; x++)
-        {
-            float sum = 0f;
-            for (int y = -r; y <= r; y++)
-            {
-                sum += src[Mathf.Clamp(y, 0, h - 1) * w + x];
-            }
-            for (int y = 0; y < h; y++)
-            {
-                dst[y * w + x] = sum * inv;
-                sum += src[Mathf.Min(y + r + 1, h - 1) * w + x] - src[Mathf.Max(y - r, 0) * w + x];
-            }
-        }
-    }
-
-    /// <summary>三层值噪声（石头颗粒），0..1。</summary>
-    private static float[] Noise(int w, int h, System.Random rng)
-    {
-        var outN = new float[w * h];
-        (int Cell, float Amp)[] layers = { (8, 0.5f), (24, 0.3f), (64, 0.2f) };
-        foreach ((int cell, float amp) in layers)
-        {
-            int gw = w / cell + 2, gh = h / cell + 2;
-            var grid = new float[gw * gh];
-            for (int i = 0; i < grid.Length; i++)
-            {
-                grid[i] = (float)rng.NextDouble();
-            }
-            for (int y = 0; y < h; y++)
-            {
-                float fy = y / (float)cell;
-                int y0 = (int)fy;
-                float ty = fy - y0;
-                ty = ty * ty * (3f - 2f * ty);
-                for (int x = 0; x < w; x++)
-                {
-                    float fx = x / (float)cell;
-                    int x0 = (int)fx;
-                    float tx = fx - x0;
-                    tx = tx * tx * (3f - 2f * tx);
-                    float a0 = Mathf.Lerp(grid[y0 * gw + x0], grid[y0 * gw + x0 + 1], tx);
-                    float a1 = Mathf.Lerp(grid[(y0 + 1) * gw + x0], grid[(y0 + 1) * gw + x0 + 1], tx);
-                    outN[y * w + x] += amp * Mathf.Lerp(a0, a1, ty);
-                }
-            }
-        }
-        return outN;
     }
 }

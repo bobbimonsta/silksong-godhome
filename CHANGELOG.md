@@ -2,6 +2,38 @@
 
 Newest first. Release archives and full notes: https://github.com/passionsugar/silksong-godhome/releases
 
+## 0.26.1 (2026-12-25)
+
+- **The statues are painted now.** In 0.26.0 they were drawn by the game from the lines of each boss's picture, and bosses with many fine lines turned into a tangle. All 55 statues have been repainted one by one (with AI, from Silksong's boss art) in the style of Hollow Knight's statues: black stone, a few soft light strokes, and faces you can recognise. Poses, sizes and places are the same as before.
+- **Nothing is carved any more.** The pictures come with the mod, so there is no wait on your first visit to the Hall of Gods. The download is larger, about 9 MB instead of 7. Statues carved by older versions are removed from the cache after a few days.
+
+- **石像改成画好的。** 0.26.0 的石像是游戏按 Boss 原画的线条现画的，线条多的 Boss 会糊成一团。现在 55 尊全部照丝之歌的原画、按一代雕像的画法用 AI 逐张重画：黑色的石头，几道柔和的亮边，脸也认得出来。姿势、大小和位置都没变。
+- **不用再雕石像。** 图随模组一起装好，第一次进手办屋不用等。安装包大了一些，从约 7 MB 变成约 9 MB。以前版本雕好、存在缓存里的石像，过几天会自动清掉。
+
+## 0.26.0 (2026-12-25)
+
+- **The statues look like Hollow Knight's.** They are drawn the way the statues in Hollow Knight's Hall of Gods are painted: solid black bodies, a dark outline, and broad pale brush strokes along the lit edges. The flat grey, embossed look is gone. The Loom's own statue gallery uses the same style. The statues are also sharper.
+- **New version notice.** When a newer version is out on GitHub, two small lines under the version number at the bottom left of the main menu say so, in the game's own lettering. The mod asks GitHub once each time the game starts, and only reads the public release page. If you are offline, nothing shows. To turn it off, set `General.CheckForUpdates` to `false` in `BepInEx\config\local.silksong.godhome.cfg`.
+- **Carving no longer freezes the picture.** Because the look changed, all statues are carved again once, on your first visit after this update. That now happens in the background while you walk around.
+
+- **雕像换成一代的质感。** 照着《空洞骑士》手办屋的雕像重新画：身体纯黑，外面一圈黑描边，迎光的边上是宽宽的灰白笔触。以前那种灰扑扑、像压花的样子没有了。织忆圣所的长廊也是同一种画法。石像也更清晰了。
+- **有新版本时会提示。** GitHub 上有更新的版本时，主菜单左下角的版本号下面会多两行小字，和游戏自己的字一样。模组每次开游戏问一次 GitHub，只读公开的发布页；没联网就什么都不显示。不想要的话，在 `BepInEx\config\local.silksong.godhome.cfg` 里把 `General.CheckForUpdates` 改成 `false`。
+- **雕石像不再卡画面。** 样子变了，所以更新后第一次进手办屋会把石像全部重雕一次。现在是在后台雕，你可以照常走动。
+
+## 0.25.4 (2026-12-25)
+
+- **Disgraced Chef Lugoli comes down right away.** The gong used to ring by itself, and the boss took about ten seconds to arrive. The gong is gone now: the pipe shakes briefly, and the boss is down with its name in under two seconds. You start a little to the left instead of right under it.
+- **Crawfather comes down right away.** The court's own name and the crowd's roar before the fight are skipped, and so is the pause after them. The boss lands and its name shows about two seconds after you arrive, down from about ten. You start further from where it lands.
+- **The Hall of Gods no longer stutters after an update.** Every new version of the mod or the game used to carve all the statues again on your first visit. The statues you already have are now kept, including the ones carved by 0.25.3 and earlier, so this update does not carve them again either.
+
+Clear times for both fights are shorter by the time you no longer wait. This applies to single fights and pantheons.
+
+- **失格大厨卢戈利马上下来。** 以前钟自己响一声，要等十秒左右 Boss 才下来。现在钟收掉了：管道抖一小会，不到两秒 Boss 就砸下来，同时出名字。入场的位置也从它正下方往左挪了一些。
+- **鸦虫教父马上下来。** 开打前“鸦人法庭”的名字、全场吼叫和后面的停顿都跳过。以前要等十秒左右，现在进场约两秒它就落地，同时出名字。入场的位置离它的落点远了一些。
+- **更新以后进手办屋不再卡。** 以前每次更新模组或游戏，第一次进手办屋都要把全部石像重新雕一遍。现在雕好的石像一直留着用，0.25.3 及以前雕好的也接着用，所以这次更新也不用重雕。
+
+两场的通关用时会少掉这段等待，单场和万神殿都生效。
+
 ## 0.25.3 (2026-12-25)
 
 - **The Unravelled appears right away.** The name used to show in the corner long before the boss did. The waiting is gone: the ground shakes as soon as you arrive, and the boss and its name come up together. Applies to single fights and pantheons. Clear times are shorter by the time you no longer wait.

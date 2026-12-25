@@ -618,7 +618,7 @@ internal static class Arena
                 return;
             }
             string result = ApplyPatch(p, go);
-            PlayMakerFSM? pm = p.Type is "activate" or "deactivate" ? null : FsmOn(go, p.Fsm);
+            PlayMakerFSM? pm = p.Type is "activate" or "deactivate" or "battleDelay" ? null : FsmOn(go, p.Fsm);
             bool rewakes = pm != null && WillRewake(pm);
             bool failed = Failed(result);
             GodhomePlugin.Log.LogInfo($"[Godhome]   补丁 / patch {p} @ {scene.name}: {result}{(failed && rewakes ? "（模板 FSM 醒来后重打 / re-applied when the template FSM wakes）" : "")}");
@@ -846,6 +846,27 @@ internal static class Arena
                     return Bad($"开关没改成 / activeSelf is still {go.activeSelf}");
                 }
                 return go.activeInHierarchy == want ? "ok" : $"ok（自己开了，上层没开，跟着上层出现 / activeSelf set; a parent is off: {SceneTools.Describe(go)}）";
+            case "battleDelay":
+            {
+                // BattleScene 开战先等 battleStartPause，每一波再等自己的 startDelay（反编译 BattleScene.DoStartBattle / StartWave）。
+                // 只往短里改：原来就更短的不动。
+                BattleScene bs = go.GetComponent<BattleScene>();
+                if (bs == null)
+                {
+                    return Bad("物体上没有 BattleScene / no BattleScene");
+                }
+                float cap = p.Value!.ToObject<float>();
+                string before = $"{bs.battleStartPause:0.##}+{string.Join("/", bs.waves.Where(w => w != null).Select(w => w.startDelay.ToString("0.##")))}";
+                bs.battleStartPause = Mathf.Min(bs.battleStartPause, cap);
+                foreach (BattleWave w in bs.waves)
+                {
+                    if (w != null)
+                    {
+                        w.startDelay = Mathf.Min(w.startDelay, cap);
+                    }
+                }
+                return $"ok（原来 / was {before} s）";
+            }
         }
         PlayMakerFSM? pm = FsmOn(go, p.Fsm);
         if (pm == null)
@@ -975,6 +996,28 @@ internal static class Arena
                     target.Actions = target.Actions.Append(new ArenaBossTitle(p.Name)).ToArray();
                 }
                 return "ok";
+            }
+            case "wait":
+            {
+                // 把 state 里唯一一个启用的 Wait 改成 float 秒（0.25.4）。要完全不等，用 actionDisable 停用它：
+                // Wait 的时间写 0 会当场跳走，排在它后面的动作都不执行。
+                if (!f.Initialized)
+                {
+                    f.InitData();
+                }
+                FsmState? target = f.GetState(p.State);
+                if (target == null)
+                {
+                    return Bad($"没有状态 / no state '{p.State}'");
+                }
+                HutongGames.PlayMaker.Actions.Wait[] waits = target.Actions.OfType<HutongGames.PlayMaker.Actions.Wait>().Where(a => a.Enabled).ToArray();
+                if (waits.Length != 1)
+                {
+                    return Bad($"状态里应有一个启用的 / expected one enabled 'Wait' (found {waits.Length})");
+                }
+                string was = waits[0].time?.Value.ToString("0.##") ?? "-";
+                waits[0].time = p.Value!.ToObject<float>();
+                return $"ok（原来 / was {was} s）";
             }
             case "actionDisable":
             case "actionFirst":

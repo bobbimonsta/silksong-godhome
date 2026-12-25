@@ -76,6 +76,7 @@ BepInEx 5 插件。非官方粉丝作品，与 Team Cherry 无关。
 - **装了《空洞骑士》，进去还是织忆圣所？** 请先确认已安装 UnitySceneRepacker 0.3.0。前作不在 Steam 默认的位置时，在配置里填 `Experimental.Hk1GameDir`。还不行的话，请在 [Issues](https://github.com/passionsugar/silksong-godhome/issues) 附上 `BepInEx\LogOutput.log`。
 - **不想用前作神居？** 把配置里的 `Experimental.Hk1Godhome` 改成 `false`，就用丝之歌素材搭的织忆圣所。
 - **会影响普通存档吗？** 不会。模式只在神居存档里生效；普通存档照常玩，模组什么都不改。
+- **模组会联网吗？** 每次开游戏问一次 GitHub 有没有新版本，有就在主菜单左下角的版本号下面写两行小字。只读公开的发布页，不发送存档或个人信息。不想要的话，把配置里的 `General.CheckForUpdates` 改成 `false`，就完全不联网。
 - **遇到问题怎么反馈？** 关掉游戏后，在 [Issues](https://github.com/passionsugar/silksong-godhome/issues) 附上 `BepInEx\LogOutput.log`，写清楚用的是哪个版本、打的哪个 Boss、哪一档难度、出事前做了什么（比如是不是刚死、刚打完、刚按了暂停）。有截图更好。
 
 ## 从源码构建
@@ -98,4 +99,4 @@ BepInEx 5 插件。非官方粉丝作品，与 Team Cherry 无关。
 
 ## 许可
 
-MIT，见 [`LICENSE`](LICENSE)。《空洞骑士》《空洞骑士：丝之歌》和它们的素材归 Team Cherry 所有，不在 MIT 许可范围内。模组附带一小段《空洞骑士》的素材：连战转场的特效和音效（`src/Godhome/Hk1/gg_battle_transitions.bundle.gz`，编译后在 `Godhome.dll` 里），用织忆圣所或者读不到前作那一份时用，只支持 Windows 版游戏。除此之外，仓库和安装包不含游戏文件。截图仅用于展示模组效果。
+MIT，见 [`LICENSE`](LICENSE)。《空洞骑士》《空洞骑士：丝之歌》和它们的素材归 Team Cherry 所有，不在 MIT 许可范围内。模组附带一小段《空洞骑士》的素材：连战转场的特效和音效（`src/Godhome/Hk1/gg_battle_transitions.bundle.gz`，编译后在 `Godhome.dll` 里），用织忆圣所或者读不到前作那一份时用，只支持 Windows 版游戏。手办屋和长廊里的石像图（`src/Godhome/statues/`）是照《空洞骑士：丝之歌》的 Boss 原画、按前作雕像的画法用 AI 重画的。除此之外，仓库和安装包不含游戏文件。截图仅用于展示模组效果。

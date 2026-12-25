@@ -27,7 +27,7 @@ internal sealed class StatuePixels
 }
 
 /// <summary>
-/// [Godhome] 石像的磁盘缓存（0.10.8，PR #2）：BepInEx\cache\Godhome\statues\v1\&lt;构建&gt;\dark|light\&lt;键&gt;.rgba。
+/// [Godhome] 石像的磁盘缓存（0.10.8，PR #2）：BepInEx\cache\Godhome\statues\v1\carve-&lt;雕法编号&gt;-&lt;色彩空间&gt;\dark|light\&lt;键&gt;.rgba。
 /// 只读写这个目录下自己的文件，不碰游戏文件和存档。这里的方法都可以在后台线程调（只处理字节，不碰 Unity 对象）。
 ///
 /// 文件：32 字节 SHA-256（后面全部内容的校验和）+ 宽、高（int）+ 轴心 x、y、每单位像素数（float）+ RGBA 像素。
@@ -37,11 +37,13 @@ internal sealed class StatuePixels
 internal static class StatueDiskCache
 {
     /// <summary>
-    /// 一份缓存的目录。build 是“什么情况下雕出来的像素才一样”（StatueCarver.BeginSession：插件 DLL、游戏构建、色彩空间），
-    /// 取它的摘要当目录名；dark 是哪种石头。文件格式变了改 v1。
+    /// 一份缓存的目录。同一种雕法（StatueCarver.CarveRevision）、同一个色彩空间雕出来的像素才一样；dark 是哪种石头。
+    /// 文件格式变了改 v1。0.25.3 及以前按插件 DLL 和游戏版本分，目录名是 32 位十六进制的摘要。
     /// </summary>
-    internal static string DirectoryFor(string root, string build, bool dark) =>
-        Path.Combine(root, "Godhome", "statues", "v1", DigestName(build), dark ? "dark" : "light");
+    internal static string DirectoryFor(string root, int carveRevision, string colorSpace, bool dark) =>
+        Path.Combine(root, "Godhome", "statues", "v1", $"{CarvePrefix}{carveRevision}-{colorSpace}", dark ? "dark" : "light");
+
+    private const string CarvePrefix = "carve-";
 
     private const int DigestSize = 32;
     private const int HeaderSize = DigestSize + 5 * 4;
@@ -50,8 +52,8 @@ internal static class StatueDiskCache
     private const int MaxSide = 4096;
 
     /// <summary>
-    /// 别的构建的缓存多久没动过就清掉（天）。PR #2 原来是 30 天；缓存改成按 DLL 分以后开发时每次编译一份（约 14 MB），
-    /// 30 天会攒很多。玩家换版本以后旧版本的那份也用不上了，留几天只为来回切版本时不用重雕。
+    /// 别的目录（0.25.3 及以前每个版本一份、别的雕法编号）多久没动过就清掉（天）。每份约 40 MB，
+    /// 留几天只为来回切版本时不用重雕。
     /// </summary>
     private const int StaleDays = 3;
 
@@ -181,22 +183,36 @@ internal static class StatueDiskCache
     }
 
     /// <summary>
-    /// 清别的构建留下的石像（每次运行每个构建目录只查一次）：同一缓存格式（v1）下、超过 StaleDays 天没动过的构建目录，
+    /// 清别的目录留下的石像（每次运行每个目录只查一次）：同一缓存格式（v1）下、超过 StaleDays 天没动过、名字是我们起的目录，
     /// 只删我们自己起名的文件（32 位十六进制名的 .rgba），删空了再删目录。不认识的文件、目录链接都不动。
     /// </summary>
     private static void CheckOldBuilds(string dirPath)
     {
         string current = Directory.GetParent(dirPath)!.FullName;
-        if (Interlocked.Exchange(ref lastCleanedBuild, current) == current)
+        if (Interlocked.Exchange(ref lastCleanedBuild, current) != current)
         {
-            return;
+            Clean(new DirectoryInfo(current).Parent!, current);
         }
+    }
+
+    /// <summary>石像都有画好的图、不用缓存了：现在这种雕法的目录也一样清（同样要超过 StaleDays 天没动过）。</summary>
+    internal static void CleanUnused(string dirPath)
+    {
+        DirectoryInfo root = Directory.GetParent(dirPath)!.Parent!;
+        if (root.Exists && Interlocked.Exchange(ref lastCleanedBuild, "") != "")
+        {
+            Clean(root, null);
+        }
+    }
+
+    private static void Clean(DirectoryInfo root, string? current)
+    {
         try
         {
             DateTime cutoff = DateTime.UtcNow.AddDays(-StaleDays);
-            foreach (var build in new DirectoryInfo(current).Parent!.EnumerateDirectories())
+            foreach (var build in root.EnumerateDirectories())
             {
-                if (build.FullName == current || build.LastWriteTimeUtc >= cutoff || !IsDigest(build.Name)
+                if (build.FullName == current || build.LastWriteTimeUtc >= cutoff || !IsOurs(build.Name)
                     || (build.Attributes & FileAttributes.ReparsePoint) != 0)
                 {
                     continue;
@@ -236,6 +252,9 @@ internal static class StatueDiskCache
     }
 
     private static int cleanupWarned;
+
+    /// <summary>我们起的目录名：现在的 carve-…，或 0.25.3 及以前的摘要。</summary>
+    private static bool IsOurs(string name) => IsDigest(name) || name.StartsWith(CarvePrefix, StringComparison.Ordinal);
 
     private static bool IsDigest(string name) => name.Length == 32 && name.All(Uri.IsHexDigit);
 

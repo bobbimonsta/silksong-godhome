@@ -73,6 +73,7 @@
     "BINDING_OPTION_TOOLS":  "工具",
     "BINDING_OPTION_CREST":  "纹章",
     "BINDING_OPTION_DESC":  "工具：所有工具失去作用，丝技照常；纹章：黄、蓝槽封锁，只留少数主动槽。下一次挑战开始时生效",
+    "UPDATE_NOTICE":  "织忆圣所 {0}\nGitHub 有新版本 {1}",
     "BIND_NONE":  "无",
     "HK1_DLG_KNIGHT_STATUE_1":  "非虫，非兽，亦非神。",
     "HK1_DLG_KNIGHT_STATUE_2":  "虚空成形。",
