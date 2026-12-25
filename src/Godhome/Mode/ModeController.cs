@@ -2715,6 +2715,7 @@ internal sealed class ModeController : MonoBehaviour
             case LoomState.ToLobby:
                 if (Lobby.Is(scene))
                 {
+                    HeroRecovery.OnRoomEntered();
                     OnLobbyArrive(scene);
                 }
                 else if (++lobbyAttempts <= 3)
@@ -2764,6 +2765,7 @@ internal sealed class ModeController : MonoBehaviour
                         StartCoroutine(NextFrame(() => ReturnToLobby("unexpected scene / 进错场景", arenaFault: true)));
                         break;
                     }
+                    HeroRecovery.OnRoomEntered();
                     fightStart = Time.unscaledTime;
                     SetState(LoomState.Fight);
                     if (Run != null)
@@ -2825,6 +2827,7 @@ internal sealed class ModeController : MonoBehaviour
                     }));
                     break;
                 }
+                HeroRecovery.OnRoomEntered();
                 SaveGuard.SuppressLevelState = false;
                 SetState(LoomState.Rest);
                 SetDeathRespawnToLobby();
