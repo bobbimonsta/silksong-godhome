@@ -2,6 +2,12 @@
 
 Newest first. Release archives and full notes: https://github.com/passionsugar/silksong-godhome/releases
 
+## 0.26.4 (2026-12-26)
+
+- **The update notice on the main menu no longer overlaps other mods' text.** Modlist adds the number of mods to the game's version number and lists names on the line below (for example DebugMod). The notice now goes below whatever text is already there.
+
+- **主菜单的新版本提示不再和别的模组的字叠在一起。** Modlist 会在游戏版本号后面写模组数量，下一行再列名字（比如 DebugMod），正好压在提示上。现在提示会排在这些字的下面。
+
 ## 0.26.3 (2026-12-26)
 
 Boss entrances, medals for all three Lace fights, and a fix for silk skills. A community contribution (PR #28 by TwilightLZH). Saves need no changes.
