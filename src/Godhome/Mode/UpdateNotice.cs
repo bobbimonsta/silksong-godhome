@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.Linq;
 using Newtonsoft.Json.Linq;
 using UnityEngine;
@@ -139,7 +140,7 @@ internal static class UpdateNotice
                 GameObject go = Object.Instantiate(number.gameObject, place, false);
                 go.name = ObjectName;
                 Object.DestroyImmediate(go.GetComponent<SetVersionNumber>());
-                go.AddComponent<UpdateNoticeText>().PlaceBelow((RectTransform)number.transform);
+                go.AddComponent<UpdateNoticeText>();
             }
         }
         catch (Exception e)
@@ -152,21 +153,58 @@ internal static class UpdateNotice
 /// <summary>
 /// [Godhome] 主菜单上的新版本提示那两行字（装着的版本、GitHub 上的新版本），在游戏版本号下面。
 /// 每次主菜单露出来都重写一遍：在选项里换了语言回来，字也跟着换。
+/// 别的模组也会往这里写字（Silksong.Modlist 在版本号后面接“| 9 Mods”，下一行再列模组的名字），
+/// 什么时候写、写几行都说不准，所以每帧量一次这块地方别的字最低到哪，紧接着排在下面。
 /// </summary>
 internal sealed class UpdateNoticeText : MonoBehaviour
 {
-    /// <summary>离游戏版本号多远（主菜单的画布高 1080，版本号的字号 30）。</summary>
-    private const float Below = 50f;
+    /// <summary>和上面的字隔开一点（字号 30）：中文字比游戏的字体高，不隔开会碰到上一行的 g、y。</summary>
+    private const float Gap = 8f;
+
+    private readonly List<Text> texts = new();
+    private Text? mine;
 
     private void OnEnable()
     {
-        Text text = GetComponent<Text>();
-        if (text != null && UpdateNotice.Newer != null)
+        mine = GetComponent<Text>();
+        if (mine != null && UpdateNotice.Newer != null)
         {
-            text.text = L.F("UPDATE_NOTICE", GodhomePlugin.Version, UpdateNotice.Newer.ToString(3));
+            mine.text = L.F("UPDATE_NOTICE", GodhomePlugin.Version, UpdateNotice.Newer.ToString(3));
         }
     }
 
-    internal void PlaceBelow(RectTransform number)
-        => ((RectTransform)transform).anchoredPosition = number.anchoredPosition + new Vector2(0f, -Below);
+    private void LateUpdate()
+    {
+        Transform place = transform.parent;
+        place.GetComponentsInChildren(texts);
+        float lowest = float.MaxValue;
+        foreach (Text text in texts)
+        {
+            if (text != mine && text.isActiveAndEnabled && !string.IsNullOrWhiteSpace(text.text))
+            {
+                lowest = Mathf.Min(lowest, place.InverseTransformPoint(text.transform.TransformPoint(0f, Bottom(text), 0f)).y);
+            }
+        }
+        if (lowest == float.MaxValue)
+        {
+            return;
+        }
+        // 自己的字从框的上沿往下排。
+        RectTransform me = (RectTransform)transform;
+        float y = lowest - (me.rect.yMax + Gap) * me.localScale.y;
+        if (Mathf.Abs(me.localPosition.y - y) > 0.1f)
+        {
+            me.localPosition = new Vector3(me.localPosition.x, y, me.localPosition.z);
+        }
+    }
+
+    /// <summary>字的最后一行到哪（在它自己的坐标里）。字可以超出框，所以看字不看框；末尾的空行不算。</summary>
+    private static float Bottom(Text text)
+    {
+        Rect box = text.rectTransform.rect;
+        float height = text.cachedTextGeneratorForLayout.GetPreferredHeight(
+            text.text.TrimEnd(), text.GetGenerationSettings(new Vector2(box.width, 0f))) / text.pixelsPerUnit;
+        // TextAnchor 按上、中、下三行排：靠上的从上沿往下数，靠下的贴着下沿，居中的在两者正中。
+        return Mathf.Lerp(box.yMax - height, box.yMin, (int)text.alignment / 3 / 2f);
+    }
 }

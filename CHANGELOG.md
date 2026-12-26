@@ -2,6 +2,30 @@
 
 Newest first. Release archives and full notes: https://github.com/passionsugar/silksong-godhome/releases
 
+## 0.26.4 (2026-12-26)
+
+- **The update notice on the main menu no longer overlaps other mods' text.** Modlist adds the number of mods to the game's version number and lists names on the line below (for example DebugMod). The notice now goes below whatever text is already there.
+
+- **主菜单的新版本提示不再和别的模组的字叠在一起。** Modlist 会在游戏版本号后面写模组数量，下一行再列名字（比如 DebugMod），正好压在提示上。现在提示会排在这些字的下面。
+
+## 0.26.3 (2026-12-26)
+
+Boss entrances, medals for all three Lace fights, and a fix for silk skills. A community contribution (PR #28 by TwilightLZH). Saves need no changes.
+
+- **Silk skills after the Knight's inscription.** Once you had read it in the Hall of Gods, silk skills and the taunt no longer worked. They do now. The taunt could also fail now and then after a change of room; that is fixed too.
+- **Lace's statue shows three medals**, one for each of her three fights. It used to show only two of them at a time.
+- **Skull Tyrant (The Marrow) wakes up by itself** half a second after you arrive. The Pantheon of Pharloom now uses this fight as its third, the same as the first pantheon. The Bone Bottom invasion is still there as a statue fight.
+- **Some bosses come out sooner:** Groal the Great about 4.5 seconds earlier, Dreadclaw about 1.5 seconds.
+- **Some give you more time to get ready:** The Unravelled and Lugoli about 1.5 seconds more, Watcher at the Edge about 1 second. Dreadclaw and the Watcher now wait until you can move.
+
+Boss 出场时间的调整，蕾丝三场各有奖牌，修好丝技用不了的问题。来自社区贡献（PR #28，TwilightLZH）。存档不用动。
+
+- **读完小骑士碑文后能放丝技了。** 以前在手办屋读过碑文，丝技和挑战动作就一直用不了。换房间以后偶尔做不出挑战动作，也一起修好了。
+- **蕾丝的雕像有三枚奖牌**，三场各一枚。以前一次只看得到其中两枚。
+- **颅骨暴君（髓骨洞窟）会自己醒**，进场半秒后就开始。纺络万神殿第 3 场也改用这一场，和第一殿一样；入侵骸底镇的那场仍可在雕像单挑。
+- **出场变快的：** 伟大的格洛快了约 4.5 秒，恐怖之爪快了约 1.5 秒。
+- **多留准备时间的：** 失缚怨魂和卢戈利多约 1.5 秒，边陲守望者多约 1 秒。恐怖之爪和守望者会等你能操作了才开始。
+
 ## 0.26.2 (2026-12-26)
 
 - **Godhome works even when another mod fails as a room loads.** If another mod threw an error at that moment, Unity stopped telling everything after it that the room had loaded, including this mod and the game's own scripts. The pantheon doors kept shaking and would not open, empty spots offered "Talk" and led to a black screen, and the Hall of Gods was black or showed Hollow Knight's own bosses. (Issue #27) After dying in one of the memory arenas (Skarrsinger Karmelita, Crust King Khann, Nyleth, Clover Dancers, Palestag) the screen could stay black. Mods that keep a list of the game's sprite collections by name run into this in Hollow Knight's Godhome, because the two games share some names.
