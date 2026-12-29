@@ -700,6 +700,15 @@ internal sealed class ModeController : MonoBehaviour
         }
     }
 
+    private void LateUpdate()
+    {
+        // 让原版 Silk Specials 先处理这一帧的输入。
+        if (State == LoomState.Fight && GameManager.UnsafeInstance is { } gm && !gm.IsGamePaused())
+        {
+            heroRecovery.CheckFightTaunt(gm);
+        }
+    }
+
     /// <summary>赢了以后离开战场：万神殿去下一场（或结算），单场回大厅。</summary>
     private void FinishWon()
     {
@@ -1243,6 +1252,7 @@ internal sealed class ModeController : MonoBehaviour
             WorkshopBindings = Binding.None;
         }
         // 走门只在前作神居里算数：前作神居中途放弃了（转场超时），迟到的到达按正常回大厅处理（审查）。
+        string? diedAt = deathReturn;
         deathReturn = null;
         bool walk = hubWalk && Hk1Lobby.Active;
         hubWalk = false;
@@ -1297,6 +1307,10 @@ internal sealed class ModeController : MonoBehaviour
             if (scene == Hk1Lobby.Workshop && returnStatue != null)
             {
                 Hk1Hall.WatchReturn(returnStatue);
+            }
+            else if (scene == Hk1Lobby.Workshop && diedAt != null && KnightCompat.Active)
+            {
+                StartCoroutine(KnightCompat.CheckStatueRespawn(this, diedAt));
             }
         }
         else
@@ -1645,6 +1659,7 @@ internal sealed class ModeController : MonoBehaviour
         PlayerData pd = gm.playerData;
         PantheonRun run = Run;
         run.Carry = (pd.health, pd.silk, pd.healthBlue + gm.QueuedBlueHealth);
+        run.KnightCarry = KnightCompat.CaptureVitals();
         run.CarrySupply = new RunToolSupply(pd);
         // 蓝虫的吸收动画还没结束就走门时，游戏在 UnloadingLevel 才把这格蓝血排进 HUD。
         // 此时已击杀的蓝虫先收到事件，再补记它们交付的蓝血。
@@ -1698,6 +1713,7 @@ internal sealed class ModeController : MonoBehaviour
         int blue = pd.healthBlue;
         int queuedBlue = GameManager.instance.QueuedBlueHealth;
         bool rest = run.RestNext;
+        run.KnightCarry = KnightCompat.CaptureVitals();
         try
         {
             RunGear gear = RunGear.Take(pd);
@@ -1876,7 +1892,7 @@ internal sealed class ModeController : MonoBehaviour
     /// （按 pd.silk、silkParts 增减丝块，再放好缚丝刻度）；丝轴的长度和现在的上限对不上（束缚改过上限）就 DrawSpool 重画（它也会刷新丝块）。
     /// 只画 HUD，不加不减丝、不碰蓝血。HUD 收着（演出、转场）时不画，等它出来、还是这一场时再画，不提前把 HUD 叫出来。
     /// </summary>
-    private void SyncSilkHud(string why)
+    internal void SyncSilkHud(string why)
     {
         // HUD 收着、或者丝轴还没有：记下来，CheckSilkHud 每帧再试（Codex 审查：以前丝轴没就绪时这次对齐就丢了）。
         if (HudHidden() || !DrawSilkHud(why))
@@ -2413,6 +2429,8 @@ internal sealed class ModeController : MonoBehaviour
             return;
         }
         Run.Carry = null;
+        KnightCompat.RestoreVitals(Run.KnightCarry, refillVitals);
+        Run.KnightCarry = null;
         Run.CarrySupply?.Restore(pd);
         Run.CarrySupply = null;
         // 备用休息屋按束缚后的上限补血、补丝。HeroController.MaxHealth 会清蓝血和纹章状态。
@@ -2442,7 +2460,7 @@ internal sealed class ModeController : MonoBehaviour
     /// 不能拿来“刷新”（0.10.4 实测：发了它蓝血就没了）。加蓝血照游戏自己的做法：GameManager.AddBlueHealthQueued，
     /// HUD 一格一格加（healthBlue +1、画一个蓝面具）；要变少时先清零再加。
     /// </summary>
-    private static void SetBlueHealth(PlayerData pd, HeroController hero, int want)
+    internal static void SetBlueHealth(PlayerData pd, HeroController hero, int want)
     {
         GameManager gm = GameManager.instance;
         if (gm == null)

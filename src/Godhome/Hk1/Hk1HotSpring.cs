@@ -84,12 +84,16 @@ internal sealed class Hk1HotSpring : MonoBehaviour
         {
             return;
         }
-        if (body == null || body.gameObject != hero.gameObject)
+        // KeepHornet 每帧跟随小骑士，用正在操控的实体判断进出水，避免切换角色或两者错帧时误判。
+        var knight = KnightCompat.ActiveHero;
+        GameObject actor = knight != null ? knight.gameObject : hero.gameObject;
+        if (body == null || body.gameObject != actor)
         {
-            body = hero.GetComponent<Collider2D>();
+            ResetTimers();
+            body = actor.GetComponent<Collider2D>();
         }
         // 回复只算前作温泉自己的水域（前厅的水面连着整片湖，湖里别处不回复）；大黄蜂浮着时身体照样伸进这块水域。
-        if (body == null || !body.enabled || !water.Distance(body).isOverlapped)
+        if (body == null || !body.enabled || knight != null && KnightCompat.Busy || !water.Distance(body).isOverlapped)
         {
             ResetTimers();
             return;
@@ -104,7 +108,8 @@ internal sealed class Hk1HotSpring : MonoBehaviour
                 RunToolSupply.RefillAtRest(pd, spring: true);
                 refilledTools = true;
             }
-            if (pd.health < pd.CurrentMaxHealth)
+            // 连战的温泉只回正在玩的那一个：两人各有各的血。大厅里不分，回来都是满的。
+            if (pd.health < pd.CurrentMaxHealth && (knight == null || !restStop))
             {
                 // AddHealth 在最后一格会写回未束缚的 maxHealth。补一格后跟原生治疗一样通知空面具。
                 pd.health++;
@@ -118,7 +123,7 @@ internal sealed class Hk1HotSpring : MonoBehaviour
             silkRemaining = PantheonRestBench.SylphsongInterval;
             if (KnightCompat.Active)
             {
-                // 玩小骑士时大黄蜂的丝一直是满的，灵魂单独回。
+                // 玩小骑士时只回灵魂，大黄蜂的丝等切回来再回。
                 KnightCompat.RestSoul();
             }
             else if (pd.silk < pd.CurrentSilkMax)
