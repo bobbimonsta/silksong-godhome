@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using HarmonyLib;
 
 namespace Godhome;
@@ -55,5 +56,42 @@ internal static class CarryLateToolsPatch
         {
             ModeController.Instance?.NoteLateTools(PlayerData.instance, __state);
         }
+    }
+}
+
+/// <summary>
+/// 万神殿换场时，一次缚丝不回两份血（0.28.1，B 站评论：颅骨暴君 → 第四圣咏团之间缚丝“有可能直接回满”）。
+/// 主角的 Bind 状态机收到 LEAVING SCENE 就进 Leave Scene Bind?：Is Binding 还是真，就再调一次 AddHealth(Heal Amount)，
+/// 给“缚丝没做完就出了场景”的人补上。它不看这次缚丝是不是已经回过：Heal 以后还有约 0.2 秒收尾（Bind Burst），
+/// 这时离场就多回一份。原版缚丝时走不出场景的出口，碰不到；万神殿是模组自己换场，碰得到（2 格血缚丝一次成了 8 格）。
+///
+/// 判断：Bind Amount 是这次缚丝还剩几轮（多重缚丝 2 轮、Seafarer 纹章 3～4 轮，收尾完才减），Bind Amount Cap 是蓝血状态下最多几轮能回血，
+/// 取小的那个。从 Heal 以后的步骤离场就是这一轮回过了。
+/// 减掉以后一轮都不剩才拦；还没回血、或者多重缚丝只回了一半，照旧让它补。Witch、Shaman 纹章原版就不补。
+/// </summary>
+[HarmonyPatch(typeof(HeroController), nameof(HeroController.AddHealth), new[] { typeof(int) })]
+internal static class LeaveSceneBindHealPatch
+{
+    private static bool Prefix(HeroController __instance, int amount)
+    {
+        if (ModeController.Instance?.Run is not { CarryLate: true })
+        {
+            return true;
+        }
+        PlayMakerFSM? bind = __instance.GetComponents<PlayMakerFSM>().FirstOrDefault(f => f.FsmName == "Bind");
+        if (bind == null || bind.ActiveStateName != "Leave Scene Bind?" || bind.FsmVariables.FindFsmInt("Bind Amount") is not { } rounds
+            || bind.FsmVariables.FindFsmInt("Bind Amount Cap") is not { } cap)
+        {
+            return true;
+        }
+        string from = bind.Fsm.PreviousActiveState?.Name ?? "";
+        bool healed = from is "Heal" or "Bind Counter" or "Bind Bell Disappear?" or "Send Bind Event" or "Bind Burst" or "Queue Dash";
+        int left = System.Math.Min(rounds.Value, cap.Value);
+        if (left - (healed ? 1 : 0) > 0)
+        {
+            return true;
+        }
+        GodhomePlugin.Log.LogInfo($"[Godhome] 万神殿换场：这次缚丝已经回过血，离场不再补 {amount} 格 / pantheon: this bind has healed already, no second heal of {amount} for leaving the scene（{from}，剩 / rounds left {left}）");
+        return false;
     }
 }
