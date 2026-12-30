@@ -2,6 +2,17 @@
 
 Newest first. Release archives and full notes: https://github.com/passionsugar/silksong-godhome/releases
 
+## 0.28.1 (2026-12-31)
+
+Two fixes for Hornet. Saves need no changes.
+
+- **One bind no longer heals twice when a pantheon changes rooms.** If the next fight was loaded just as a bind was finishing, the game took the bind for interrupted and healed you a second time, sometimes to full health. A bind that really is cut short still heals you.
+- **You can clash with Lace's ground combo in the tower fight again after hitting her.** The first hit used to switch clashing off for that attack until the end of the fight. Her first and last fights never had this problem.
+
+两处修复，都是大黄蜂的。存档不用动。
+
+- **万神殿换场时，一次缚丝不会再回两份血。** 以前缚丝快收尾的时候正好进下一场，游戏会当成缚丝被打断，再补一次血，有时直接回满。真的没来得及回血就换场的，照旧补上。
+- **高塔的蕾丝，打中她以后，平地连斩也能拼刀了。** 以前打中她一次，这一招整场都拼不上。初见和失心的蕾丝没有这个问题。
 ## 0.28.0 (2026-12-29)
 
 Switch between Hornet and the Knight in the middle of a fight. Most of this version is about playing with the Knight in Silksong mod; the last two fixes in the list are for everyone. Saves need no changes.
