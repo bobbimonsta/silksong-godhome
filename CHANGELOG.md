@@ -2,7 +2,26 @@
 
 Newest first. Release archives and full notes: https://github.com/passionsugar/silksong-godhome/releases
 
-## 0.28.1 (2026-12-31)
+## 0.28.2 (2026-12-31)
+
+Three bosses start sooner, and the health display is right again with the mask binding (PR #34 by TwilightLZH). Saves need no changes.
+
+- **Lost Lace: you now drop in from above, as in the game's own rematch,** and she appears once you land. You can move about 4.5 seconds sooner. If you play as the Knight, you see him fall.
+- **Tormented Trobbio starts about 3.5 seconds sooner, Grand Mother Silk about 2 seconds.** Only the waiting is shorter; the shows themselves are complete. The first Trobbio fight is unchanged.
+- **Barbed Bracelet with the mask binding:** no more thorns on masks you cannot use. They also flickered when you were hit.
+- **Egg of Flealia:** its icon no longer keeps glowing when you are hurt or low on silk after changing equipment.
+- **Entering the Lifeblood state while swimming in a hot spring** takes effect at once and no longer interrupts the swimming.
+- Blue masks that were used up by the Lifeblood state should no longer stay on screen. We never saw this happen ourselves.
+
+三场 Boss 更快开打，面具束缚下的血条显示也对了（PR #34，TwilightLZH）。存档不用动。
+
+- **失心蕾丝：现在从上面落下来进场，和原版再战时一样，** 落地后她才现身，大约早 4.5 秒能动手。用小骑士玩，看到的就是小骑士落下来。
+- **痛苦的特罗比奥大约早 3.5 秒开打，崇高圣母灵丝大约早 2 秒。** 只缩短了等待，演出都是完整的。第一次打的特罗比奥没有变。
+- **棘刺手环加面具束缚：** 用不了的面具上不再多出刺，以前挨打时还会闪。
+- **蚤母卵：** 受伤或者丝不够的时候换装备，图标不会再一直亮着。
+- **在温泉里游泳时进入蓝血状态，** 马上生效，也不再打断游泳。
+- 进入蓝血状态时用掉的蓝面具，应该不会再留在屏幕上了。这个问题我们自己没有碰到过。
+## 0.28.1 (2026-12-30)
 
 Two fixes for Hornet. Saves need no changes.
 
