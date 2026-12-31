@@ -58,6 +58,7 @@ internal static class LostLaceIntro
         door.transform.position = at;
         door.customEntryFSM = entry;
         door.customFade = original.customFade;
+        KnightCompat.FixFall(gate.GetState("Fall In"), gate.Variables.FindFsmGameObject("Hornet Fall Dummy"));
         pd.EncounteredLostLace = true;
         return true;
     }

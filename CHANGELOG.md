@@ -2,7 +2,7 @@
 
 Newest first. Release archives and full notes: https://github.com/passionsugar/silksong-godhome/releases
 
-## 0.28.1 (2026-12-31)
+## 0.28.1 (2026-12-30)
 
 Two fixes for Hornet. Saves need no changes.
 
