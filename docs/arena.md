@@ -44,6 +44,7 @@
 - `BossLevel` 1 受到的伤害翻倍、2 一击死（HeroController.cs:5321）。
 - Boss 都死了 → `EndBossScene` → `OnBossesDead`（立刻判胜）→ 等 `bossesDeadWaitTime` → `OnBossSceneComplete`（回程或下一场）。人死了、正在转场时不触发（BossSceneController.cs:263-274），由死亡流程和转场过滤接管。
 - 本作很多 Boss 是“特殊死亡”（`HealthManager.hasSpecialDeath`：血量归零只发 `ZERO HP` 给 FSM，不调 `OnDeath`，HealthManager.cs:1645-1661）。这种 Boss 照前作的做法，在它 FSM 的死亡状态最前面插一个游戏自己的 `EndGGBossScene` 动作（EndGGBossScene.cs：`BossSceneController.Instance.EndBossScene()`），表里写在 `arena.end`。
+- 还有一种没有 `OnDeath` 的死法：状态机自己标记死亡、关掉本体（`SetIsDead`）。赞戈被储液针管抽死（`Extract Kill`）就是这样，要和正常打死的状态（`Record Journal Kill`）一起写进 `arena.end`（第七十二轮）。
 
 ### 1.3 入场门 `door_dreamEnter`
 

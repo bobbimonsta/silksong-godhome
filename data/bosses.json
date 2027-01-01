@@ -3631,7 +3631,7 @@
         "scene": "Crawl_10"
       },
       "arena": {
-        "$comment": "落点：原来的门 (16.8, 8.0) 和 Blue Assistant (16.6, 7.7) 重叠，进场就碰到（0.10.1 玩家反馈进场撞 Boss）。门往右挪到 26.7，朝左。",
+        "$comment": "落点：原来的门 (16.8, 8.0) 和 Blue Assistant (16.6, 7.7) 重叠，进场就碰到（0.10.1 玩家反馈进场撞 Boss）。门往右挪到 26.7，朝左。 判胜（第七十二轮）：他有两种死法。正常打死，血量归零发 ZERO HP，进 Record Journal Kill；用储液针管抽第四次，进 Extract Kill，原版在这里直接关掉本体、换成干尸（InstaDeath 是停用的），不走 HealthManager.Die，没有 OnDeath，以前这一场就不会结束。两个状态都登记成结束。",
         "sealAllExits": true,
         "door": [
           26.7,
@@ -3642,7 +3642,19 @@
           "path": "Area_States/Infected/Blue Assistant",
           "fsm": "Control",
           "state": "Rest"
-        }
+        },
+        "end": [
+          {
+            "path": "Area_States/Infected/Blue Assistant",
+            "fsm": "Control",
+            "state": "Record Journal Kill"
+          },
+          {
+            "path": "Area_States/Infected/Blue Assistant",
+            "fsm": "Control",
+            "state": "Extract Kill"
+          }
+        ]
       },
       "bossObjects": [
         "Blue Assistant"

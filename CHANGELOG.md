@@ -2,6 +2,16 @@
 
 Newest first. Release archives and full notes: https://github.com/passionsugar/silksong-godhome/releases
 
+## 0.28.3 (2027-01-01)
+
+One fix. Saves need no changes.
+
+- **Plasmified Zango: finishing him with the Needle Phial now counts as a win.** Drawing the last of his plasmium kills him in the base game without the usual death signal, so the fight never ended and you stayed in the arena.
+
+修复一个问题，存档不用动。
+
+- **生质异化的赞戈：用储液针管把他抽死，现在也算打赢了。** 抽最后一次时他会直接死，但原版在这里不发平常的死亡信号，所以这一场一直不结束，人会留在场地里。
+
 ## 0.28.2 (2026-12-31)
 
 Three bosses start sooner, and the health display is right again with the mask binding (PR #34 by TwilightLZH). Saves need no changes.
