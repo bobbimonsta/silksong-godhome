@@ -172,6 +172,7 @@
 - `title`（0.25.3）：第一次进 `state` 时弹出 Boss 名字（游戏自己的 `DisplayBossTitle`，靠右），`name` 写名字的文本键（例如 `WARD_BOSS`）。插在状态的最后面，Boss 的画面在同一帧里已经打开；这个状态以后再走到不会重复弹。原来弹名字的状态要用 `goto` 跳过，不然会弹两次。
 - `wait`（0.25.4）：把 `state` 里唯一一个启用的 `Wait` 改成 `float` 秒（要大于 0）。可选 `audioDelay` 指定同一状态里唯一启用的 `AudioPlayerOneShotSingle` 的播放延迟，须大于等于 0 且小于等待时间。配置了它就要两个动作都匹配才修改。完全不等用 `actionDisable` 停用它：`Wait` 写 0 会当场跳走，排在它后面的动作都不执行。
 - `battleDelay`（0.25.4）：`path` 上的 `BattleScene` 开战前的等待（`battleStartPause`）和每一波的出场延迟（`startDelay`）最多 `float` 秒，原来更短的不动。写了 `title` 或 `battleDelay` 的 Boss，自检默认检查 3 秒内弹名。可以用 `debug.titleWindow` 逐场指定最早和最晚时间。两种检查都要求弹名时 Boss 已现身。
+- `arrayGuard`：`state` 里有一个 `ArrayGetRandom`（从列表随机抽一个）时，在它前面先看列表，空的就发 `event`（状态里要有这条跳转），不去抽。原版的 `ArrayGetRandom` 抽空列表会抛越界异常：后面的动作都不执行，下一帧照样走 `FINISHED`；`FsmExecutionStack` 还会多留一层，之后同一帧里的第二个事件会被丢掉。失格大厨二阶段遁地用到（第七十四轮，issue #35）。63 个 Boss 场景里只有他是临时算的列表，别的抽签都是固定的图片。
 - `actionFirst` 和 `actionLast` 在一个状态内移动指定的已启用动作，保留其余动作的相对顺序。`holdInput` 在列出的演出状态内向角色申请独立输入锁，状态退出或本场清理时释放。
 - `arena.health` 按 `bossObjects` 中的名字给当前场景实例指定开场 HP。场景加载时会同步设置原生回满值，百分比阶段线由游戏在 FSM 启动时计算。顶层 `hp` 记录原作数值。
 - `hpCheck` 修改指定状态内 `CompareHP` 的比较值 `threshold`，沿用原来的比较符和跳转事件。如果原比较值来自 FSM 变量，`name` 填该变量名，覆盖仅作用于这一次比较。写入 `heal` 时，同一状态下的 `HealthManager.AddHP` 会使用该回复量和 `threshold` 上限。

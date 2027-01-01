@@ -924,7 +924,7 @@ function Move-OtherCopies([string]$game, [string]$backup, $pkg) {
     $plugins = Join-Path $game 'BepInEx\plugins'
     $dst = Join-Path $plugins 'Godhome'
     $mainDll = Join-Path $dst 'Godhome.dll'
-    $meta = @('manifest.json', 'icon.png', 'README.md', 'README.txt', 'CHANGELOG.md')
+    $meta = @('manifest.json', 'icon.png', 'README.md', 'README.txt', 'CHANGELOG.md', 'LICENSE.txt', 'NOTICE.md')
     # 只豁免标准位置的 Godhome.dll 这一个文件：同一个文件夹里改了名的另一份也要处理（Codex 审查）。
     foreach ($c in @(Get-GodhomeCopies $plugins | Where-Object { -not (Same-Path $_.File $mainDll) })) {
         if (-not (Test-Path -LiteralPath $c.File)) { continue }
