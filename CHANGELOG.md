@@ -2,6 +2,18 @@
 
 Newest first. Release archives and full notes: https://github.com/passionsugar/silksong-godhome/releases
 
+## 0.28.4 (2027-01-01)
+
+Fixes Disgraced Chef Lugoli flying out of the arena, and changes the license from MIT to MPL 2.0. Saves need no changes.
+
+- **Lugoli no longer flies out of the arena in his second phase** (issue #35). In one small stretch right of the middle, none of the three cauldrons was at a suitable distance for his jump. The base game doesn't handle that, so he flew off the left side of the screen, and after that he might also ignore being stunned. He now skips the jump there and uses a different attack.
+- **The code and data files are now under MPL 2.0.** Version 0.28.3 and earlier are still under MIT. The details are in `NOTICE.md`.
+
+修了失格大厨卢戈利会飞出场地的问题，许可证从 MIT 换成了 MPL 2.0。存档不用动。
+
+- **大厨进第二阶段后不会再飞出场地了**（issue #35）。场地中间偏右有一小段，站在那里三口锅都不合适他跳。原版没处理好，他就朝屏幕左边飞出去，之后把他打晕也可能没反应。现在他遇到这种情况就不跳了，换别的招。
+- **代码和数据文件改用 MPL 2.0。** 0.28.3 和以前的版本还是 MIT。详细的写在 `NOTICE.md` 里。
+
 ## 0.28.3 (2027-01-01)
 
 One fix. Saves need no changes.

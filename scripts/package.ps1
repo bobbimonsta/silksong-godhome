@@ -81,6 +81,11 @@ try {
     # 修改记录（0.10.5 起；发布说明里提到它）。和 README.txt 一样写成 UTF-8 带 BOM、CRLF，记事本能直接看。
     $changes = [IO.File]::ReadAllText((Join-Path $Godhome.Root 'CHANGELOG.md'), [Text.Encoding]::UTF8)
     [IO.File]::WriteAllText((Join-Path $root 'CHANGELOG.md'), $changes.Replace("`r`n", "`n").Replace("`n", "`r`n"), (New-Object Text.UTF8Encoding $true))
+    # 许可全文和说明（MPL 2.0 要求告诉拿到程序的人许可和源代码在哪）。
+    foreach ($lic in @(@('LICENSE', 'LICENSE.txt'), @('NOTICE.md', 'NOTICE.md'))) {
+        $text = [IO.File]::ReadAllText((Join-Path $Godhome.Root $lic[0]), [Text.Encoding]::UTF8)
+        [IO.File]::WriteAllText((Join-Path $root $lic[1]), $text.Replace("`r`n", "`n").Replace("`n", "`r`n"), (New-Object Text.UTF8Encoding $true))
+    }
 
     "---- 压缩 / zip"
     $outDir = Join-Path $Godhome.Root 'builds'

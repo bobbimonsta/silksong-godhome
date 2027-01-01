@@ -1297,7 +1297,7 @@ move_other_copies() {
     local dst_abs plugins_abs f odir odir_abs target v to known
     dst_abs="$(abs_dir "$plugins/Godhome" || true)"
     plugins_abs="$(abs_dir "$plugins")"
-    known="$(list_files "$PKG_LIST")"$'\n'"manifest.json"$'\n'"icon.png"$'\n'"README.md"$'\n'"README.txt"$'\n'"CHANGELOG.md"
+    known="$(list_files "$PKG_LIST")"$'\n'"manifest.json"$'\n'"icon.png"$'\n'"README.md"$'\n'"README.txt"$'\n'"CHANGELOG.md"$'\n'"LICENSE.txt"$'\n'"NOTICE.md"
     # 副本清单从 3 号描述符读：标准输入留给 ask 读玩家的回答（不然 ask 会把下一条路径当成回答，Codex 审查）。
     while IFS= read -r f <&3; do
         [ -n "$f" ] || continue

@@ -1392,7 +1392,7 @@
         "cue": "Enemy Battle Grind"
       },
       "arena": {
-        "$comment": "战斗由 Battle Scene 驱动。开战要玩家敲厨房的锣：Kitchen Pipe Gong::Gong Hit Reaction 收到全局 GONG HIT、确认人站在 Hero Detector 里，才锁门并调 Battle Scene 的 StartBattle。入场门放在 Hero Detector 里，进场后广播 GONG HIT。跳过第 1 波小厨子，收起锣并锁门。开战和第 2 波各等 0.15 秒，保留原版管道抖动的 2 秒预兆，给玩家时间避开落地时溅出的虫团。卢戈利从 x = 41.8 砸下，门在左边 6 格半。",
+        "$comment": "战斗由 Battle Scene 驱动。开战要玩家敲厨房的锣：Kitchen Pipe Gong::Gong Hit Reaction 收到全局 GONG HIT、确认人站在 Hero Detector 里，才锁门并调 Battle Scene 的 StartBattle。入场门放在 Hero Detector 里，进场后广播 GONG HIT。跳过第 1 波小厨子，收起锣并锁门。开战和第 2 波各等 0.15 秒，保留原版管道抖动的 2 秒预兆，给玩家时间避开落地时溅出的虫团。卢戈利从 x = 41.8 砸下，门在左边 6 格半。arrayGuard：二阶段遁地前三口锅的距离都不合适时，原版抽签抛异常，他会朝 x = 0 飞出场地，之后的眩晕也可能失效（issue #35）；改成照原版的意图取消这次遁地。",
         "health": {
           "Roachkeeper Chef (1)": 750
         },
@@ -1450,6 +1450,13 @@
             "type": "battleDelay",
             "path": "Battle Parent/Battle Scene",
             "float": 0.15
+          },
+          {
+            "type": "arrayGuard",
+            "path": "Battle Parent/Battle Scene/Wave 2/Roachkeeper Chef (1)",
+            "fsm": "Control",
+            "state": "Pick Point",
+            "event": "CANCEL"
           }
         ],
         "skipWaves": [

@@ -1,3 +1,7 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -1048,6 +1052,36 @@ internal static class Arena
                 string was = waits[0].time?.Value.ToString("0.##") ?? "-";
                 waits[0].time = p.Value!.ToObject<float>();
                 return $"ok（原来 / was {was} s）";
+            }
+            case "arrayGuard":
+            {
+                // 在 state 里唯一一个启用的 ArrayGetRandom 前面插一个检查：列表空了就发 event，走状态里原有的那条跳转。
+                if (!f.Initialized)
+                {
+                    f.InitData();
+                }
+                FsmState? target = f.GetState(p.State);
+                if (target == null)
+                {
+                    return Bad($"没有状态 / no state '{p.State}'");
+                }
+                if (target.Transitions.All(x => x.EventName != p.Event))
+                {
+                    return Bad($"状态里没有这个跳转 / no transition '{p.Event}' in the state");
+                }
+                if (target.Actions.Any(a => a is ArenaArrayGuard))
+                {
+                    return "ok";
+                }
+                HutongGames.PlayMaker.Actions.ArrayGetRandom[] draws = target.Actions.OfType<HutongGames.PlayMaker.Actions.ArrayGetRandom>().Where(a => a.Enabled).ToArray();
+                if (draws.Length != 1)
+                {
+                    return Bad($"状态里应有一个启用的 / expected one enabled 'ArrayGetRandom' (found {draws.Length})");
+                }
+                var guarded = target.Actions.ToList();
+                guarded.Insert(guarded.IndexOf(draws[0]), new ArenaArrayGuard(draws[0], FsmEvent.GetFsmEvent(p.Event)));
+                target.Actions = guarded.ToArray();
+                return "ok";
             }
             case "actionDisable":
             case "actionFirst":

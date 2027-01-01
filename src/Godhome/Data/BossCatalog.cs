@@ -1,3 +1,7 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -291,6 +295,7 @@ internal sealed class FsmRef
 /// "title"（第一次进 state 时弹出 Boss 名字，name 是名字的文本键，见 ArenaBossTitle）、
 /// "wait"（把 state 里唯一一个 Wait 改成 float 秒）、"battleDelay"（path 上的 BattleScene 开战和每一波的等待最多 float 秒）、
 /// "holdInput"（state 里的开场状态期间锁住玩家输入，多个状态用 | 分隔，见 ArenaIntroInput）、
+/// "arrayGuard"（state 里从列表随机抽一个之前先看列表，空的就发 event 走开，不去抽，见 ArenaArrayGuard）、
 /// "hpCheck"（改 state 里 CompareHP 的血线 threshold，配合 arena.health 用；写了 heal 就一起改同一状态里 AddHP 的回复量）。
 /// 字段的写法见 docs/arena.md。
 /// </summary>
@@ -338,6 +343,7 @@ internal sealed class ArenaPatch
         "title" => $"{Path}::{Fsm} [{State}] 弹名字 / show title {Name}",
         "wait" => $"{Path}::{Fsm} [{State}] Wait → {Value} s",
         "battleDelay" => $"{Path} 波次等待 / wave delays ≤ {Value} s",
+        "arrayGuard" => $"{Path}::{Fsm} [{State}] 列表空了就 / if the array is empty {Event}",
         "hpCheck" => $"{Path}::{Fsm} [{State}] 血线 / HP threshold {HpThreshold}{(HealAmount is int heal ? $"，回复 / heal {heal}" : "")}",
         _ => $"{Type} {Path}",
     };
@@ -719,7 +725,7 @@ internal static class BossCatalog
     private static int? PositiveInt(JToken? t) =>
         t is JValue { Type: JTokenType.Integer, Value: long n } && n is > 0 and <= int.MaxValue ? (int)n : null;
 
-    private static readonly HashSet<string> PatchTypes = new() { "start", "goto", "var", "activate", "deactivate", "actionLast", "actionFirst", "actionDisable", "holdInput", "holdInvincible", "hpCheck", "title", "wait", "battleDelay" };
+    private static readonly HashSet<string> PatchTypes = new() { "start", "goto", "var", "activate", "deactivate", "actionLast", "actionFirst", "actionDisable", "holdInput", "holdInvincible", "hpCheck", "title", "wait", "battleDelay", "arrayGuard" };
 
     private static List<ArenaPatch> Patches(JToken? t, string id)
     {
@@ -793,6 +799,7 @@ internal static class BossCatalog
                 _ when s["audioDelay"] != null && (type != "wait" || p.AudioDelay is not float delay
                     || delay < 0f || delay >= p.Value!.ToObject<float>()) => "audioDelay 只用于 wait，须非负且小于等待时间",
                 "battleDelay" when p.ValueType != "float" || p.Value!.ToObject<float>() < 0f => "battleDelay 要写不小于 0 的 float（秒）",
+                "arrayGuard" when p.State.Length == 0 || p.Event.Length == 0 => "arrayGuard 要写 state 和 event",
                 "holdInput" or "holdInvincible" when p.State.Length == 0 => $"{p.Type} 要写 state",
                 "hpCheck" when p.State.Length == 0 || p.HpThreshold == 0 || (s["heal"] != null && p.HealAmount == null)
                     => "hpCheck 要写 state 和正整数的 threshold；heal 可以不写，写了也要是正整数",

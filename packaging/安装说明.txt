@@ -61,6 +61,7 @@ Windows 版游戏里，圣所也放前作的连战转场，这一小段素材随
 
 【说明】
 - 压缩包里附带一小段《空洞骑士》的素材（连战转场的特效和音效，在 Godhome.dll 里），归 Team Cherry 所有；石像图（statues 文件夹）是照丝之歌的 Boss 原画用 AI 重画的；除此之外不含游戏文件。一键安装只从 thunderstore.io 下载上面列出的前置，并核对 SHA-256 校验和、包名与版本。
+- 源代码用 MPL 2.0 许可，全文见 LICENSE.txt，说明见 NOTICE.md；源代码在 https://github.com/passionsugar/silksong-godhome 。
 - 调试功能默认关闭，不用管配置文件里 [Debug] 那一段。
 - 还没手动实测的：几位 Boss 的入场点离 Boss 很近（进场时可能马上被撞到）；寡妇要按特殊挑战才开打。
 - 模式选择里没有「织忆圣所」：多半是 BepInEx 没启动。装了 MelonLoader 的，它在的时候游戏只启动 MelonLoader（0.7 起它还会盖掉
@@ -147,6 +148,8 @@ Notes
   were repainted with AI from Silksong's boss art. Apart from that it contains no game
   files. The installer downloads only the dependencies listed above, from
   thunderstore.io, and verifies each package's SHA-256 checksum, name and version.
+- The source code is licensed under the MPL 2.0 (see LICENSE.txt and NOTICE.md) and is available at
+  https://github.com/passionsugar/silksong-godhome .
 - Debug features are off by default; ignore the [Debug] section of the config file.
 - Not yet checked by hand: for a few bosses the entry point is very close to the boss; Widow needs
   the special challenge to start.
